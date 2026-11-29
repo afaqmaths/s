@@ -21,3 +21,6 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Browser regression with all production requests blocked
         run: python afaq-system-v6/tests/browser.py
+
+      - name: Cloud gateway denial and browser integration with synthetic API fixtures
+        run: python afaq-system-v6/tests/cloud_browser.py
