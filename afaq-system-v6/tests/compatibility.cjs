@@ -16,7 +16,8 @@ const resources = x=>[...x.matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1].spli
 assert.deepEqual(resources(html),resources(oldHtml));
 const missing=resources(html).filter(r=>!fs.existsSync(path.join('afaq-platform-v5',r)));
 const baselineMissing=resources(oldHtml).filter(r=>!old.includes(path.posix.join('afaq-platform-v5',r)));
-assert.deepEqual(missing,baselineMissing,'New missing local resources');
+assert(missing.every(r=>baselineMissing.includes(r)),'New missing local resources');
+for(const r of baselineMissing.filter(r=>!missing.includes(r)))console.log('REPAIRED BASELINE RESOURCE: '+r);
 console.log('PASS: legacy asset references/order unchanged; no new missing local assets');
 if(missing.length) console.log('KNOWN BASELINE MISSING RESOURCES: '+missing.join(', '));
 for(const f of ['portal.js','gradebook-v2.js']) cp.execFileSync(process.execPath,['--check','afaq-platform-v5/assets/'+f]);
