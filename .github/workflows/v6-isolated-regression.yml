@@ -1,0 +1,23 @@
+name: V6 isolated regression checks
+on:
+  push:
+    branches: ['development/afaq-system-v6']
+permissions:
+  contents: read
+jobs:
+  isolated-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check legacy file compatibility and run profile race tests
+        run: node afaq-system-v6/tests/compatibility.cjs
+      - name: Set up browser testing
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Browser regression with all production requests blocked
+        run: python afaq-system-v6/tests/browser.py
