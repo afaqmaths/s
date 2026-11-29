@@ -385,6 +385,7 @@ personalPanel=function(p){
 studentAdmin=function(){
  let page=gbOriginalStudentAdmin();
  if(!auth.selectedStudent)return page;
+ if(!auth.selectedProfile)return page.replace(/<form id="scoreForm">[\s\S]*?<\/form>/,'<p class="notice">انتظر تحميل ملف الطالب قبل إدخال الدرجات.</p>').replace(/<form id="noteForm">[\s\S]*?<\/form>/,'');
  if(auth.selectedProfile){
   const old=scoreTiles(scoreView(auth.selectedProfile));
   page=page.replace(old,gbSummary(auth.selectedProfile,true));
@@ -490,9 +491,7 @@ attachPortal=function(){
  document.querySelectorAll('[data-gb-open]').forEach(el=>el.addEventListener('click',async()=>{
   const pair=el.dataset.gbOpen.split('|'),student=(auth.students||[]).find(x=>x.class_name===pair[0]&&gbNum(x.serial_no)===pair[1]);
   if(!student)return;
-  auth.selectedStudent=student.student_id;auth.selectedProfile=null;auth.section='students';
-  try{auth.selectedProfile=(await api('profile',{student_id:student.student_id})).profile;auth.error=''}catch(err){auth.error=err.message}
-  render();
+  auth.section='students';await afaqV6SelectStudent(student.student_id);
  }));
  document.getElementById('gbKind')?.addEventListener('change',ev=>{
   const types=ev.target.value==='plus'?GB_PLUS:GB_MINUS;
