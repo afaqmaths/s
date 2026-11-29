@@ -47,6 +47,18 @@ try:
             elif action=='student_add':data['students'].append({'id':'new','display_name':d['name'],'section':d['section'],'short1':None})
             elif action=='nominate':data['awards'].append({'id':'award','student_id':d['student_id'],'activity':d['activity'],'status':'pending'})
             elif action=='approve':data['awards'][0]['status']='approved'
+            elif action=='template_add':data['grade_templates'].append(dict(d,id='template',version=1))
+            elif action=='register_save':
+                marks=d['marks'];cw=sum(v for k,v in marks.items() if k!='final')
+                data['register']=[dict(d,id='register',coursework=cw,final=marks['final'],total=cw+marks['final'],indicator=float(d['participation'])/2,status='draft',revision=int(d['revision'])+1)]
+            elif action in ('register_approve','register_reopen'):
+                data['register'][0]['status']='approved' if action=='register_approve' else 'draft'
+                data['register'][0]['revision']+=1
+            elif action=='question_add':data['questions'].append(dict(d,id='question',status='draft'))
+            elif action=='question_approve':data['questions'][0]['status']='approved'
+            elif action=='attendance_save':data['attendance']=[dict(d,id='attendance')]
+            elif action=='interface_save':data['interface_versions'].append(dict(d,id='version',state='draft'))
+            elif action=='interface_publish':data['interface_versions'][0]['state']='published'
             elif action.endswith('_add'):
                 table={'resource_add':'resources','news_add':'news','initiative_add':'initiatives','lesson_add':'lessons'}[action]
                 data[table].append(dict(d,id=table,status='draft'))
@@ -83,19 +95,31 @@ try:
     submit('event',{'kind':'plus','points':'1','reason':'اختبار'})
     expect(page.locator('tr.selected td').nth(3)).to_have_text('1')
     submit('score',{'score':'9'})
+    submit('template_add',{'title':'استمارة','academic_year':'2026/2027','subject':'الرياضيات','grade':'6','term':'1'})
+    submit('register_save',{'mark_oral':'8','mark_homework':'9','mark_short_questions':'8','mark_short_tests':'18','mark_project':'10','mark_final':'36','diagnostic':'7','participation':'32'})
+    expect(page.locator('#view')).to_contain_text('89 / 100')
+    expect(page.locator('#view')).to_contain_text('16')
+    submit('register_approve',{})
+    expect(page.locator('form[data-action=register_save]')).to_have_count(0)
+    submit('register_reopen',{})
+    expect(page.locator('form[data-action=register_save]')).to_have_count(1)
     go('awards');submit('nominate',{'student_id':student,'activity':'short1','threshold':'9'});approve('approve')
     expect(page.locator('[data-print]')).to_have_count(1)
     go('curriculum');submit('resource_add',{'grade':'6','subject':'الرياضيات','title':'ورقة','body':'محتوى'});approve('resource_publish')
+    submit('question_add',{'grade':'6','subject':'الرياضيات','unit':'الأعداد','prompt':'2+2','answer':'4','visibility':'school'});approve('question_approve')
     go('news');submit('news_add',{'title':'خبر','body':'محتوى'});approve('news_publish')
     go('initiatives');submit('initiative_add',{'kind':'competition','title':'نجوم','body':'محتوى'});approve('initiative_publish')
     go('lessons');submit('lesson_add',{'section':'6/4','title':'درس تجريبي'})
+    submit('attendance_save',{'lesson_id':'lessons','student_id':student,'state':'present'})
     page.locator('[data-screen]').click();expect(page.locator('#screen h2')).to_have_text('درس تجريبي')
     expect(page.locator('#screen')).not_to_contain_text('طالب اختبار')
     go('settings');submit('settings_save',{'headline':'آفاق التجريبية'});expect(page.locator('#view')).to_contain_text('آفاق التجريبية')
+    submit('interface_save',{'headline':'إصدار تجريبي'});approve('interface_publish')
+    expect(page.locator('#view')).to_contain_text('published')
     page.locator('#logout').click();expect(page.locator('#login')).to_be_visible()
-    assert len(calls)==13,calls
+    assert len(calls)==22,calls
     assert not errors,errors
-    print('PASS browser eight centers, 13 mocked writes, selected student, approval, screen privacy, logout')
+    print('PASS browser eight centers, 22 mocked writes, extended grade register, question bank, attendance, interface versions, selected student, approval, screen privacy, logout')
     browser.close()
 finally:
  server.shutdown();server.server_close()
