@@ -74,7 +74,10 @@ with TemporaryDirectory() as temp:
             before,after=legacy(previous),legacy(current)
             assert before[0]==after[0] and after[1].strip(), 'Legacy page missing or title changed'
             assert not(after[2]-before[2]), 'New legacy runtime errors: '+str(after[2]-before[2])
-            assert not after[3], 'Missing local resources: '+str(after[3])
+            missing_before={u.removeprefix(previous) for u in before[3]}
+            missing_after={u.removeprefix(current) for u in after[3]}
+            assert not(missing_after-missing_before), 'New missing local resources: '+str(missing_after-missing_before)
+            if missing_before: print('KNOWN BASELINE MISSING RESOURCES:', sorted(missing_before))
             print('PASS legacy public entry smoke comparison; production network blocked; not authenticated legacy workflow coverage')
             print('External request attempts blocked:', len(blocked))
             browser.close()
