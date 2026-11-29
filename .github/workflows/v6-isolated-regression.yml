@@ -24,3 +24,6 @@ jobs:
 
       - name: Cloud gateway denial and browser integration with synthetic API fixtures
         run: python afaq-system-v6/tests/cloud_browser.py
+
+      - name: Check all staging edge gateways reject unauthenticated requests
+        run: python afaq-system-v6/tests/legacy_gateway_denial.py
