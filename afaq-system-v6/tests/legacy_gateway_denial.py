@@ -10,6 +10,16 @@ for name in names:
         with urllib.request.urlopen(request,timeout=20) as response:
             raise AssertionError(f"{name}: unauthenticated response {response.status}")
     except urllib.error.HTTPError as exc:
-        assert exc.code in (401,403),f"{name}: unexpected HTTP {exc.code}"
-        print("PASS unauthenticated access denied:",name,exc.code)
+        body=exc.read(4096)
+        if exc.code in (401,403):
+            reason="gateway authorization"
+        elif exc.code==503 and name!="v6-centers":
+            assert json.loads(body).get("error")=="STAGING_LEGACY_LOCKED",f"{name}: unexpected 503 response"
+            reason="explicit staging quarantine"
+        elif exc.code==410 and name=="afaq-photo-resync-v50":
+            assert body.decode("utf-8").strip()=="Photo import completed. This endpoint is disabled."
+            reason="intentionally disabled endpoint"
+        else:
+            raise AssertionError(f"{name}: unexpected HTTP {exc.code}")
+        print("PASS unauthenticated access denied:",name,exc.code,reason)
 print("PASS all",len(names),"staging gateway denial checks. Not an authenticated functionality test.")
