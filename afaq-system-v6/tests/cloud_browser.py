@@ -21,7 +21,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 local=f'http://127.0.0.1:{server.server_port}'
 school='00000000-0000-4000-8000-000000000101'
 student='00000000-0000-4000-8000-000000000201'
-data={'schools':[{'id':school,'name':'مدرسة اصطناعية'}],'memberships':[{'school_id':school,'role':'supervisor'}],'assignments':[],'students':[{'id':student,'display_name':'طالب اختبار','section':'6/4','short1':10}],'events':[],'awards':[],'resources':[],'news':[],'initiatives':[],'lessons':[],'home_settings':[],'audit':[]}
+data={'schools':[{'id':school,'name':'مدرسة اصطناعية'}],'memberships':[{'school_id':school,'role':'supervisor'}],'assignments':[],'students':[{'id':student,'display_name':'طالب اختبار','section':'6/4','short1':10}],'events':[],'awards':[],'resources':[],'news':[],'initiatives':[],'lessons':[],'home_settings':[],'audit':[],'questions':[],'grade_templates':[],'register':[],'attendance':[],'interface_versions':[]}
 calls=[]
 try:
  with sync_playwright() as p:
