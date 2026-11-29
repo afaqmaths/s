@@ -96,7 +96,7 @@ begin
  select * into r from public.v6_register where student_id=sid and template_id=tid;
  if found then
  if r.status<>'draft' or r.revision<>prev then raise exception 'STALE_OR_APPROVED' using errcode='23505';end if;
- update public.v6_register set marks=m,coursework=cw,final=fin,diagnostic=(p_data->>'diagnostic')::numeric,participation=(p_data->>'participation')::numeric,actor=p_actor,revision=revision+1,updated_at=now() where id=r.id returning id into row_id;
+ update public.v6_register set marks=m,coursework=cw,final=fin,diagnostic=(p_data->>'diagnostic')::numeric,participation=(p_data->>'participation')::numeric,actor=p_actor,revision=revision+1,updated_at=now() where id=r.id and status='draft' and revision=prev returning id into row_id;
  else
  if prev<>0 then raise exception 'STALE' using errcode='23505';end if;
  insert into public.v6_register(school_id,student_id,template_id,marks,coursework,final,diagnostic,participation,actor) values(p_school,sid,tid,m,cw,fin,(p_data->>'diagnostic')::numeric,(p_data->>'participation')::numeric,p_actor) returning id into row_id;
