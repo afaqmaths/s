@@ -210,7 +210,7 @@ function gbForm(p){
   '<div><label>سبب الرصد</label><select id="gbCategory" name="category">'+GB_PLUS.map(x=>'<option value="'+e(x)+'">'+e(x)+'</option>').join('')+'</select></div>'+
   '<div><label>عدد النقاط</label><input name="points" type="number" min="1" max="20" value="1" required></div>'+
   '<div><label>توضيح اختياري</label><input name="note" type="text" maxlength="400" placeholder="مثال: إجابة مميزة في دائرة الضوء"></div></div>'+
-  '<button class="soft" type="submit">إضافة نقاط متكررة مع سببها إلى الرصيد التراكمي</button></form>'+
+  '<button class="soft" type="submit">إضافة نقاط متكررة مع سببها إلى الرصيد التراكمي</button><p role="status" aria-live="polite" data-gb-event-status></p></form>'+
   '<button class="outline" type="button" data-ss-open-comm>💬 مشاركة الرصد الأخير اختياريًا مع ولي الأمر أو إدارة المدرسة</button></section>';
  const finalStatus='<p class="gb-approval '+(finalApproved?'gb-approved':'gb-draft')+'">'+
   (finalApproved?'✓ تم اعتماد الدرجة الحقيقية والشهادة الثانية.':
@@ -430,10 +430,11 @@ staffOverview=function(){
  const html=gbOriginalStaffOverview();
  return html.replaceAll('تقييمًا، المتوسط','نتيجة معتمدة، المتوسط').replaceAll('التقييم: لم يرصد','التقييم: لم يُعتمد');
 };
-const gbRefresh=async (profile,message)=>{
+const gbRefresh=async (profile,message,student=auth.selectedStudent,token=auth.token)=>{
+ if(auth.token!==token||auth.selectedStudent!==student||auth.section!=='students')return;
  auth.selectedProfile=profile;auth.error='';auth.message=message;
- try{const [d,r]=await Promise.all([api('dashboard'),api('public_roster')]);auth.stats=d;auth.roster=r.students||[]}catch{}
- render();
+ try{const [d,r]=await Promise.all([api('dashboard'),api('public_roster')]);if(auth.token===token){auth.stats=d;auth.roster=r.students||[]}}catch{}
+ if(auth.token===token&&auth.selectedStudent===student&&auth.section==='students')render();
 };
 const gbSelected=()=>auth.selectedStudent;
 
@@ -535,16 +536,37 @@ attachPortal=function(){
   });
  }
 
- document.getElementById('gbEventForm')?.addEventListener('submit',async ev=>{
-  ev.preventDefault();const student=gbSelected();if(!student)return;
-  const data=new FormData(ev.currentTarget);
-  try{const result=await api('record_a_event',{student_id:student,
-   expected_updated_at:auth.selectedProfile?.assessment?.updated_at||null,
-   kind:data.get('kind'),category:data.get('category'),points:Number(data.get('points')),
-   note:String(data.get('note')||'')});
-   await gbRefresh(result.profile,'حُفظت نقاط A+ أو A− مع السبب، دون تغيير الدرجة النهائية المعتمدة من ٤٠.')}
-  catch(err){auth.error=gbErr(err.message);render()}
- });
+ const eventForm=document.getElementById('gbEventForm');
+ if(eventForm){
+  const student=gbSelected(), token=auth.token;
+  eventForm.dataset.student=student||'';
+  eventForm.addEventListener('submit',async ev=>{
+   ev.preventDefault();
+   if(!student||auth.selectedStudent!==student||auth.token!==token||!auth.selectedProfile||gbEventPending.has(student))return;
+   const form=ev.currentTarget,data=new FormData(form);
+   const status=form.querySelector('[data-gb-event-status]');
+   gbEventPending.add(student);gbSyncEventControls();
+   if(status)status.textContent='جارٍ حفظ النقاط…';
+   try{
+    const result=await api('record_a_event',{student_id:student,
+     expected_updated_at:auth.selectedProfile?.assessment?.updated_at||null,
+     kind:data.get('kind'),category:data.get('category'),points:Number(data.get('points')),
+     note:String(data.get('note')||'')});
+    if(auth.token===token&&auth.selectedStudent===student&&auth.section==='students'){
+     auth.selectedProfile=result.profile;auth.error='';auth.message='حُفظت نقاط A+ أو A− للطالب المحدد.';
+     render();
+     const current=document.querySelector('#gbEventForm [data-gb-event-status]');
+     if(current)current.textContent='تم الحفظ بنجاح.';
+    }
+   }catch(err){
+    if(auth.token===token&&auth.selectedStudent===student){
+     const current=document.querySelector('#gbEventForm [data-gb-event-status]');
+     if(current)current.textContent='تعذر تأكيد الحفظ: '+gbErr(err.message)+' — تحقق من السجل قبل إعادة المحاولة.';
+    }
+   }finally{gbEventPending.delete(student);gbSyncEventControls()}
+  });
+  gbSyncEventControls();
+ }
  for(const [id,action,success] of [['gbApprove','approve_assessment','تم اعتماد درجة التوقع ونشر الشهادة الأولى للطالب.'],
                                   ['gbReopen','reopen_assessment','أعيد فتح التوقع للمراجعة وأوقفت شهادته مؤقتًا.']]){
   document.getElementById(id)?.addEventListener('click',async()=>{
@@ -563,4 +585,30 @@ attachPortal=function(){
     (r.events||[]).map(x=>'<p>'+e(x.action)+' • '+e(x.actor_username)+' • '+gbDate(x.created_at)+'</p>').join('')||'لا توجد عمليات';
   }catch(err){auth.error=gbErr(err.message);render()}
  });
+};
+
+/* V6: keep A± editor context through unrelated asynchronous renders. */
+const gbEventPending=new Set();
+function gbSyncEventControls(){const f=document.getElementById('gbEventForm');if(!f)return;const pending=gbEventPending.has(f.dataset.student);const b=f.querySelector('button[type=submit]');if(b)b.disabled=pending||!auth.selectedProfile;if(pending){const p=f.querySelector('[data-gb-event-status]');if(p)p.textContent='جارٍ حفظ النقاط…'}}
+const gbV6OldRender=render;
+render=function(){
+ const old=document.getElementById('gbEventForm'), select=document.getElementById('studentSelect');
+ const same=old&&old.dataset.student===auth.selectedStudent&&auth.section==='students'&&state.page==='dashboard';
+ const vals=same?Object.fromEntries(new FormData(old)):null;
+ const active=same&&old.contains(document.activeElement)?document.activeElement.name:'';
+ const y=window.scrollY,x=window.scrollX;
+ const lookupClass=document.getElementById('studentLookupClass')?.value;
+ const lookup=document.getElementById('studentLookup')?.value;
+ gbV6OldRender();
+ const current=document.getElementById('gbEventForm');
+ if(same&&current&&current.dataset.student===auth.selectedStudent){
+  current.elements.kind.value=vals.kind;
+  current.elements.kind.dispatchEvent(new Event('change'));
+  for(const k of ['category','points','note'])if(current.elements[k]&&vals[k]!=null)current.elements[k].value=vals[k];
+  if(lookupClass&&document.getElementById('studentLookupClass'))document.getElementById('studentLookupClass').value=lookupClass;
+  if(lookup!=null&&document.getElementById('studentLookup'))document.getElementById('studentLookup').value=lookup;
+  if(active&&current.elements[active])current.elements[active].focus({preventScroll:true});
+  window.scrollTo(x,y);
+ }
+ gbSyncEventControls();
 };
