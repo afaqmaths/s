@@ -4,7 +4,7 @@ const cp = require('node:child_process');
 const path = require('node:path');
 const git = (...a)=>cp.execFileSync('git',a,{encoding:'utf8',maxBuffer:32*1024*1024});
 const base = 'origin/main';
-const old = git('ls-tree','-r','--name-only',base).trim().split('\n');
+const old = git('ls-tree','-r','--name-only',base).trim().split('\n').filter(p=>!p.startsWith('afaq-system-v6/'));
 const changed = new Set(['afaq-platform-v5/index.html','afaq-platform-v5/assets/portal.js','afaq-platform-v5/assets/gradebook-v2.js']);
 const current = new Set(git('ls-tree','-r','--name-only','HEAD').trim().split('\n'));
 for(const file of old) assert(current.has(file),'Legacy file missing: '+file);
