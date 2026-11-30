@@ -190,13 +190,32 @@
   "cutover_allowed": false,
   "target_total_tables": 109,
   "target_total_edge_functions": 18,
-  "legacy_tables_are_empty": true,
   "legacy_edge_status": "deployed, JWT required, runtime quarantine (photo endpoint remains disabled); not functionally approved",
   "blockers": [
-    "Independent verified backup and restore of real data and storage",
-    "Confirmed Auth users and end-to-end authenticated tests",
-    "Legacy gateway authorization review and synthetic authenticated compatibility tests",
-    "Private migration of records and storage; compare counts and checksums",
+    "Independent verified backup and restore of both projects, including storage",
+    "Legacy authentication and gateway authorization review; full role and workflow tests",
+    "Private migration and reconciliation of records and files",
     "Remaining V6 detailed requirements"
-  ]
+  ],
+  "legacy_data_status": "partial: five educational tables copied and reverified; no student or grade rows",
+  "verified_educational_tables": {
+    "afaq_v2_models": 88,
+    "afaq_adaptive_questions_v7": 15,
+    "afaq_intervention_questions": 64,
+    "afaq_learning_tasks": 96,
+    "afaq_v2_questions": 3344
+  },
+  "verified_counts": {
+    "source_students": 100,
+    "source_grades": 98,
+    "source_storage_buckets": 6,
+    "source_storage_objects": 6,
+    "target_students": 0,
+    "target_grades": 0,
+    "target_storage_buckets": 0,
+    "target_storage_objects": 0,
+    "target_auth_users": 1
+  },
+  "browser_acceptance": "one verified authenticated news save, readback, publish and audit; full production workflow coverage not achieved",
+  "latest_passing_regression": 46441694649
 }
