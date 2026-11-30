@@ -19,9 +19,19 @@ except urllib.error.HTTPError as e:
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(ROOT)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 local=f'http://127.0.0.1:{server.server_port}'
-school='00000000-0000-4000-8000-000000000101'
+school='b5886c2f-d17f-49d2-a334-f16325ecf221'
 student='00000000-0000-4000-8000-000000000201'
 data={'schools':[{'id':school,'name':'مدرسة اصطناعية','code':'DEMO-A'}],'memberships':[{'school_id':school,'role':'supervisor'}],'assignments':[],'students':[{'id':student,'display_name':'طالب اختبار','section':'6/4','short1':10}],'events':[],'awards':[],'resources':[],'news':[],'initiatives':[],'lessons':[],'home_settings':[],'audit':[],'questions':[],'grade_templates':[],'register':[],'attendance':[],'interface_versions':[]}
+data['admin_links']=[]
+home_js=(ROOT/'afaq-system-v6/homepage-config.js').read_text()
+home_payload=json.loads(re.search(r'const V6_HOME_DEFAULT=(\{[^\n]+\});',home_js).group(1))
+public_home=[{'payload':home_payload,'revision':1}]
+# Read-only live test; no actual user records.
+public_req=urllib.request.Request(base+'/rest/v1/v6_homepage_public?select=payload,revision&id=eq.1',headers={'apikey':key})
+with urllib.request.urlopen(public_req,timeout=20) as response:
+    actual=json.load(response)
+    assert len(actual)==1 and len(actual[0]['payload']['categories'])==6
+    print('PASS public homepage configuration is readable through the real REST API')
 calls=[]
 try:
  with sync_playwright() as p:
@@ -31,12 +41,20 @@ try:
         url=r.request.url
         if url.startswith(local+'/'):return r.continue_()
         if not url.startswith(base+'/'):return r.abort()
-        headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST,GET,OPTIONS'}
+        headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,prefer','Access-Control-Allow-Methods':'POST,GET,PATCH,OPTIONS'}
         if r.request.method=='OPTIONS':return r.fulfill(status=204,headers=headers)
         path=urlparse(url).path
         if path=='/auth/v1/token':out={'access_token':'synthetic-browser-token'}
         elif path=='/auth/v1/logout':out={}
         elif path=='/auth/v1/user':out={'id':'mock-supervisor'}
+        elif path=='/rest/v1/v6_homepage_public':
+            if r.request.method=='PATCH':
+                assert r.request.headers.get('authorization')=='Bearer synthetic-browser-token'
+                body=r.request.post_data_json
+                assert body['revision']==public_home[0]['revision']+1
+                public_home[0]=body
+            out=public_home
+        elif path.startswith('/storage/v1/object/list/'):out=[]
         elif path.startswith('/rest/v1/v6_'):out=data[path.split('v6_',1)[1]]
         elif path=='/functions/v1/v6-centers':
             body=r.request.post_data_json;action=body['action'];d=body['data'];calls.append(action)
@@ -125,6 +143,26 @@ try:
     go('settings');submit('settings_save',{'headline':'آفاق التجريبية'});expect(page.locator('#view')).to_contain_text('آفاق التجريبية')
     submit('interface_save',{'headline':'إصدار تجريبي'});approve('interface_publish')
     expect(page.locator('#view')).to_contain_text('published')
+    studio=page.locator('#v6-home-studio')
+    expect(studio.locator('[role=status]')).to_contain_text('تم تحميل الإصدار')
+    lf=studio.locator('#v6-home-link')
+    lf.locator('[name=title]').fill('رابط اختبار الصفحة')
+    lf.locator('[name=url]').fill('https://example.org/')
+    lf.locator('button[type=submit],button:not([type])').first.click()
+    expect(studio).to_contain_text('رابط اختبار الصفحة')
+    studio.locator('#v6-home-publish').click()
+    expect(studio.locator('[role=status]')).to_contain_text('تم النشر والتحقق')
+    public=ctx.new_page();public.on('pageerror',lambda e:errors.append(str(e)))
+    public.goto(local+'/afaq-system-v6/index.html')
+    expect(public.locator('.afaq-gilded-blackhole')).to_have_count(1)
+    expect(public.locator('.afa2-track')).to_have_count(6)
+    expect(public.locator('.afa2-planet')).to_have_count(12)
+    expect(public.locator('#honor-board .tile')).to_have_count(6)
+    expect(public.get_by_role('link',name='رابط اختبار الصفحة')).to_be_visible()
+    expect(public.locator('img[src*="afaq-math-hero-20261113"]')).to_have_count(0)
+    public.locator('[data-home-motion]').first.click()
+    expect(public.locator('.v6-home')).to_have_class(re.compile('motion-off'))
+    public.close()
     page.locator('#acceptance-check').click()
     expect(page.locator('#acceptance-result')).to_contain_text('نجح الاختبار: تسجيل الدخول')
     expect(page.locator('#status')).to_have_text('تم تحميل البيانات من قاعدة V6.')
