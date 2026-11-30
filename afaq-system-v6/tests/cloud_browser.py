@@ -21,7 +21,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 local=f'http://127.0.0.1:{server.server_port}'
 school='00000000-0000-4000-8000-000000000101'
 student='00000000-0000-4000-8000-000000000201'
-data={'schools':[{'id':school,'name':'مدرسة اصطناعية'}],'memberships':[{'school_id':school,'role':'supervisor'}],'assignments':[],'students':[{'id':student,'display_name':'طالب اختبار','section':'6/4','short1':10}],'events':[],'awards':[],'resources':[],'news':[],'initiatives':[],'lessons':[],'home_settings':[],'audit':[],'questions':[],'grade_templates':[],'register':[],'attendance':[],'interface_versions':[]}
+data={'schools':[{'id':school,'name':'مدرسة اصطناعية','code':'DEMO-A'}],'memberships':[{'school_id':school,'role':'supervisor'}],'assignments':[],'students':[{'id':student,'display_name':'طالب اختبار','section':'6/4','short1':10}],'events':[],'awards':[],'resources':[],'news':[],'initiatives':[],'lessons':[],'home_settings':[],'audit':[],'questions':[],'grade_templates':[],'register':[],'attendance':[],'interface_versions':[]}
 calls=[]
 try:
  with sync_playwright() as p:
@@ -36,11 +36,20 @@ try:
         path=urlparse(url).path
         if path=='/auth/v1/token':out={'access_token':'synthetic-browser-token'}
         elif path=='/auth/v1/logout':out={}
+        elif path=='/auth/v1/user':out={'id':'mock-supervisor'}
         elif path.startswith('/rest/v1/v6_'):out=data[path.split('v6_',1)[1]]
         elif path=='/functions/v1/v6-centers':
             body=r.request.post_data_json;action=body['action'];d=body['data'];calls.append(action)
             assert body['school_id']==school
-            if action=='event':
+            result_id='synthetic'
+            if action=='news_add' and d['title'].startswith('اختبار المتصفح V6 '):
+                result_id='acceptance-news'
+                data['news'].append(dict(d,id=result_id,status='draft'))
+                data['audit'].append({'object_id':result_id,'action':'news_add','actor':'mock-supervisor'})
+            elif action=='news_publish' and d.get('id')=='acceptance-news':
+                next(x for x in data['news'] if x['id']=='acceptance-news')['status']='published'
+                data['audit'].append({'object_id':'acceptance-news','action':'news_publish','actor':'mock-supervisor'})
+            elif action=='event':
                 assert d['student_id']==student and d['request_id']
                 data['events'].append({'student_id':student,'kind':d['kind'],'points':int(d['points'])})
             elif action=='score':data['students'][0]['short1']=int(d['score'])
@@ -67,7 +76,7 @@ try:
                 data[table][0]['status']='published'
             elif action=='settings_save':data['home_settings']=[{'headline':d['headline']}]
             else:raise AssertionError(action)
-            out={'id':'synthetic','duplicate':False}
+            out={'id':result_id,'duplicate':False}
         else:return r.abort()
         return r.fulfill(status=200,headers=headers,json=out)
     ctx.route('**/*',route)
@@ -116,10 +125,13 @@ try:
     go('settings');submit('settings_save',{'headline':'آفاق التجريبية'});expect(page.locator('#view')).to_contain_text('آفاق التجريبية')
     submit('interface_save',{'headline':'إصدار تجريبي'});approve('interface_publish')
     expect(page.locator('#view')).to_contain_text('published')
+    page.locator('#acceptance-check').click()
+    expect(page.locator('#acceptance-result')).to_contain_text('نجح الاختبار: تسجيل الدخول')
+    expect(page.locator('#status')).to_have_text('تم تحميل البيانات من قاعدة V6.')
     page.locator('#logout').click();expect(page.locator('#login')).to_be_visible()
-    assert len(calls)==22,calls
+    assert len(calls)==24,calls
     assert not errors,errors
-    print('PASS browser eight centers, 22 mocked writes, extended grade register, question bank, attendance, interface versions, selected student, approval, screen privacy, logout')
+    print('PASS browser eight centers, 24 mocked writes including authenticated acceptance flow, extended grade register, question bank, attendance, interface versions, selected student, approval, screen privacy, logout')
     browser.close()
 finally:
  server.shutdown();server.server_close()
