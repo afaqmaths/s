@@ -180,12 +180,22 @@ function ssLessonCatalogView(){
  '<button class="soft" type="submit">إضافة الدرس إلى قائمة الاختيار</button></form></details></section>';
 }
 function ssLessonForm(){
- const r=ssCurrentEdit('lesson_plan'),b=r?.body||{};
+ const r=ssCurrentEdit('lesson_plan');
  const all=ssAllLessons(),units=ssUniq([...Object.keys(SS_CATALOG[ssState.term]||{}),...ssCustomLessons().map(x=>x.unit)]);
  const unit=ssState.lessonUnit||r?.unit||units[0]||'وحدة جديدة',
  lessons=ssUniq(all.filter(x=>x.unit===unit).map(x=>x.lesson));
  const lesson=ssState.lessonName||r?.lesson||lessons[0]||'درس جديد';
  const goals=(SS_OBJECTIVES[lesson]||ssState.records.find(x=>x.record_type==='custom_lesson'&&x.lesson===lesson)?.body?.objectives||ssSuggestedObjectives(lesson));
+ const previous=ssState.records.find(x=>x.record_type==='lesson_plan'&&x.unit===unit&&x.lesson===lesson&&x.semester===ssState.term);
+ const geo=/مثلث|مضلع|مجسم|الشبكات|انعكاس|انسحاب|دوران|زاوي|الأشكال/.test(lesson);
+ const proposals={
+ 'النظام العشري':{can_do:'أستطيع تحديد القيمة المكانية.\nأستطيع قراءة العدد العشري وكتابته وتحليله.',warmup:'أي العددين أكبر: ٣٫٥ أم ٣٫٠٥؟',prior_learning:'القيمة المكانية للأعداد الصحيحة والكسور العشرية.',main_activity:'مثّل ٤٫٢٧ على لوحة المنازل ثم قارنه بـ٤٫٧٢.',final_assessment:'حدد قيمة الرقم ٧ في ٤٫٢٧، ثم قارن ٤٫٢٧ و٤٫٧٢.',enrichment:'كوّن أكبر وأصغر عدد من ٢،٥،٨ مع منزلتين عشريتين.',remedial:'مثّل ٠٫٣ و٠٫٠٣ على شبكة المئة.'},
+ 'الزوايا في المثلثات':{can_do:'أستطيع استنتاج مجموع زوايا المثلث.\nأستطيع حساب زاوية مجهولة.',warmup:'هل للمثلث زاويتان قائمتان؟',main_activity:'قص زوايا مثلث ورقي ورتبها على خط مستقيم.',final_assessment:'مثلث زاويتاه ٥٥° و٦٥°؛ احسب الثالثة.',enrichment:'مثلث زاويتان فيه متساويتان والثالثة ٤٠°؛ أوجد الزاويتين.',remedial:'أكمل ٦٠ + ٦٠ + □ = ١٨٠.'},
+ 'الدوران على الشبكة':{can_do:'أستطيع تحديد مركز الدوران وزاويته واتجاهه.\nأستطيع تدوير شكل ٩٠ درجة.',main_activity:'دوّر شكلًا على شبكة حول نقطة باستخدام ورق شفاف أو GeoGebra.',final_assessment:'ارسم صورة الشكل بعد دوران ٩٠° مع عقارب الساعة.',remedial:'مثّل دوران عقرب ساعة ربع دورة.',enrichment:'قارن صورتين بدوران ٩٠° في اتجاهين مختلفين.'},
+ 'العمليات على الأعداد العشرية':{can_do:'أستطيع ترتيب الفواصل عند الجمع والطرح.\nأستطيع التحقق من معقولية الناتج.',warmup:'اشترى طالب قلمًا بـ٠٫٧٥ ودفترًا بـ١٫٢٥ ريال؛ كم دفع؟',main_activity:'مثّل الجمع والطرح بلوحة المنازل ثم طبق الخوارزمية.',final_assessment:'احسب ٥٫٤ − ٢٫٧٥ وتحقق بالتقدير.',enrichment:'صمم مسألة حياتية يكون ناتجها ٣٫٤٥.',remedial:'استخدم جدول المنازل لجمع ١٫٢ و٠٫٣٥.'}
+ };
+ const reuse={};for(const k of ['learning_objectives','can_do','warmup','prior_learning','main_activity','activities','activity_details','strategies','extra_strategies','physical_resources','extra_physical_resources','digital_resources','apps','extra_apps','resource_links','presentation_url','worksheet_url','worksheet_text','assessment_types','diagnostic_assessment','formative','final_assessment','inductive_questions','assessment_questions','homework','enrichment','remedial','reinforcement','worksheet_answers','app_project_url'])if(previous?.body?.[k]!==undefined)reuse[k]=previous.body[k];
+ const b=r?.body||{learning_objectives:goals,can_do:'أستطيع شرح مفهوم '+lesson+' وتطبيقه في مثال صحيح.\nأستطيع تفسير خطوات الحل والتحقق من النتيجة.',strategies:geo?['التعلم بالنمذجة','التعلم بالاكتشاف','فكر–زاوج–شارك']:['حل المشكلات','التعلم التعاوني','فكر–زاوج–شارك'],apps:geo?['Lovable','GeoGebra']:['Lovable'],physical_resources:geo?['الكتاب المدرسي','شبكات مربعات']:['الكتاب المدرسي','سبورات صغيرة'],digital_resources:['السبورة الذكية','أنشطة تفاعلية'],activities:['فردي','ثنائي','ختامي'],assessment_types:['تكويني','ختامي','عبارات أستطيع'],...(proposals[lesson]||{}),...reuse};
  const oldGoals=Array.isArray(b.learning_objectives)?b.learning_objectives:[];
  const suggested=goals.length?'<div class="ss-catalog-objectives"><h4>أهداف قابلة للاختيار'+(SS_OBJECTIVES[lesson]?' (مستخرجة من نموذج التحضير المرفق)':' (مقترحة، تُراجع وفق وثيقة الدرس)')+'</h4>'+
  ssOptChecks('learning_objectives',goals,oldGoals)+'</div>':
@@ -193,23 +203,23 @@ function ssLessonForm(){
  const customGoals=oldGoals.filter(x=>!goals.includes(x)).join('\n');
  const checked=(key,list)=>ssOptChecks(key,list,Array.isArray(b[key])?b[key]:[]);
  const free=(label,key,rows=3)=>ssTxt(label,key,b[key]||'',rows);
- return '<section class="ss-card"><h3>التحضير اليومي الشامل للدرس</h3>'+
+ return '<style>.ss-studio-fold{border:1px solid #c5d8e4;border-radius:12px;margin:10px 0;background:#fff}.ss-studio-fold>summary{cursor:pointer;padding:14px;font-weight:800;color:#17465e;background:#edf5fa;border-radius:12px}.ss-studio-content{padding:12px}.ss-studio-content .ss-checks{max-height:150px;overflow:auto}.ss-studio-save{position:sticky;bottom:0;background:#fff;padding:12px;z-index:2;border-top:1px solid #c5d8e4}</style><section class="ss-card"><h3>استوديو آفاق للدروس</h3>'+
  '<p>مرجع عملي مستخلص من نماذج المساحة والمحيط، وتمييز المضلعات، والمجسمات ومقاطعها: تعلم قبلي، أهداف، نشاط أساسي، أنشطة متنوعة، تقويم تكويني وختامي، واجب، تمايز وإثراء وعلاج.</p>'+
- ssNewButton()+ssLessonCatalogView()+
+ ssNewButton()+'<details class="ss-studio-fold"><summary>فهرس الكتاب وإدارة الدروس</summary><div class="ss-studio-content">'+ssLessonCatalogView()+'</div></details>'+
  '<form id="ssRecordForm" data-type="lesson_plan">'+
  '<div class="ss-grid">'+
  ssFieldSelect('الوحدة / المجال','unit',units.length?units:[unit],unit)+
  ssFieldSelect('الدرس','lesson',lessons.length?lessons:[lesson],lesson)+
  ssInp('عنوان الخطة','title',r?.title||('تحضير درس: '+lesson),'text','required')+
  ssInp('تاريخ الإعداد','date_prepared',b.date_prepared||'','date')+
- '</div><div class="ss-grid">'+
+ '</div><details class="ss-studio-fold" open><summary>١. أساسيات الدرس والأهداف</summary><div class="ss-studio-content"><div class="ss-grid">'+
  '<div class="ss-field"><span>الفصول المستهدفة</span>'+checked('classes',['السادس / ٤','السادس / ٥','السادس / ٦'])+'</div>'+
  '<label class="ss-field"><span>أيام التدريس (تاريخ في كل سطر)</span>'+
  '<textarea name="teach_days" id="ssTeachDays" rows="3">'+ssEsc((b.teach_days||[]).join('\n'))+'</textarea>'+
  '<div class="ss-date-helper"><input type="date" id="ssDayPicker"><button type="button" class="soft" id="ssAddDay">إضافة يوم</button></div></label></div>'+
  suggested+free('أهداف إضافية / مخرجات التعلم (هدف في كل سطر)','custom_objectives',4)+free('عبارات أستطيع (الفهم، التطبيق، الاستدلال)','can_do',4)+
  '<div class="ss-grid">'+free('التمهيد / إثارة الدافعية','warmup',3)+free('التعلم القبلي','prior_learning',3)+
- free('النشاط الأساسي: المهمة، السؤال، خطوات التنفيذ','main_activity',5)+'</div>'+
+ '</div></div></details><details class="ss-studio-fold"><summary>٢. تنفيذ الدرس والاستراتيجيات والوسائل</summary><div class="ss-studio-content">'+free('النشاط الأساسي: المهمة، السؤال، خطوات التنفيذ','main_activity',5)+
  '<h4>أنماط الأنشطة التعليمية (اختيار متعدد)</h4>'+checked('activities',SS_ACTIVITIES)+
  free('وصف النشاط الفردي والثنائي والجماعي','activity_details',4)+
  '<h4>استراتيجيات التعلم (اختيار متعدد)</h4>'+checked('strategies',SS_STRATEGIES)+
@@ -217,20 +227,20 @@ function ssLessonForm(){
  '<h4>وسائل تعليمية محسوسة</h4>'+checked('physical_resources',SS_MATERIALS)+
  free('وسائل محسوسة إضافية','extra_physical_resources',2)+
  '<h4>وسائل تعليمية غير محسوسة ورقمية</h4>'+checked('digital_resources',SS_DIGITAL)+
- '<h4>البرامج والتطبيقات التعليمية</h4><div class="lp56-lovable"><strong>Lovable — البرنامج الأساسي لصياغة الدروس التفاعلية</strong><p>افتح البرنامج، صغ الدرس ثم انشر المشروع وألصق رابط عرضه المنشور هنا.</p><a href="https://lovable.dev/" target="_blank" rel="noopener noreferrer">فتح Lovable ↗</a></div>'+ssInp('رابط عرض الدرس المنشور HTTPS','presentation_url',b.presentation_url||'','url','maxlength="1000" placeholder="https://..."')+checked('apps',SS_APPS)+
+ '<h4>البرامج والتطبيقات التعليمية</h4><div class="lp56-lovable"><strong>Lovable — البرنامج الأساسي لصياغة الدروس التفاعلية</strong><p>افتح البرنامج، صغ الدرس ثم انشر المشروع وألصق رابط عرضه المنشور هنا.</p><a href="https://lovable.dev/" target="_blank" rel="noopener noreferrer">فتح Lovable ↗</a></div>'+ssInp('رابط مشروع Lovable الخاص بالمعلم','app_project_url',b.app_project_url||'','url','maxlength="1000"')+ssInp('رابط عرض الدرس المنشور HTTPS','presentation_url',b.presentation_url||'','url','maxlength="1000" placeholder="https://..."')+checked('apps',SS_APPS)+
  free('برامج وتطبيقات إضافية','extra_apps',2)+
  free('روابط العروض والألعاب والمحاكاة والفيديو والمرفقات (رابط لكل سطر)','resource_links',3)+
- '<h4>التقويم بأنواعه (اختيار متعدد)</h4>'+checked('assessment_types',SS_ASSESSMENTS)+
+ '</div></details><details class="ss-studio-fold"><summary>٣. التقويم والتمايز والأسئلة</summary><div class="ss-studio-content"><h4>التقويم بأنواعه (اختيار متعدد)</h4>'+checked('assessment_types',SS_ASSESSMENTS)+
  '<div class="ss-grid">'+free('التقويم القبلي','diagnostic_assessment',2)+
  free('التقويم التكويني أثناء الدرس','formative',3)+
  free('التقويم الختامي / تذكرة الخروج','final_assessment',3)+
  free('الأسئلة الاستقرائية / الاستدلالية','inductive_questions',4)+free('أسئلة الدرس وأسئلة الاختبارات بحسب الأهداف','assessment_questions',4)+
- free('الواجب المنزلي','homework',3)+
+ 
  free('نشاط إثرائي للطلاب المتفوقين','enrichment',3)+
- free('أسئلة ونشاط علاجي للطلاب ذوي الصعوبات','remedial',3)+free('ورقة العمل (نص قابل للطباعة)','worksheet_text',6)+ssInp('رابط ورقة العمل أو PDF (اختياري)','worksheet_url',b.worksheet_url||'','url','maxlength="1000" placeholder="https://..."')+
+ free('أسئلة ونشاط علاجي للطلاب ذوي الصعوبات','remedial',3)+free('التعزيز','reinforcement',3)+'</div></div></details><details class="ss-studio-fold"><summary>٤. ورقة العمل والواجب والمخرجات</summary><div class="ss-studio-content"><div class="ss-grid">'+free('الواجب المنزلي','homework',3)+free('نموذج إجابة المعلم (خاص)','worksheet_answers',4)+free('ورقة العمل (نص قابل للطباعة)','worksheet_text',6)+ssInp('رابط ورقة العمل أو PDF (اختياري)','worksheet_url',b.worksheet_url||'','url','maxlength="1000" placeholder="https://..."')+
  free('تأمل المعلم والتغذية الراجعة','reflection',3)+
  free('ملاحظات / أدلة وشواهد','notes',3)+'</div>'+
- '<button type="submit" class="primary">💾 حفظ تحضير الدرس في سجل المعلم</button></form>'+
+ '</div></details><div class="ss-studio-save"><button type="submit" class="primary">حفظ التحضير</button>'+(r?'<button type="button" class="outline" data-lp56-open="'+ssEsc(r.id)+'">فتح الحصة المحفوظة</button>':'')+'</div></form><h3>دروسي المحفوظة</h3>'+
  ssRecordList('lesson_plan')+'</section>';
 }
 function ssResourceView(mode){
@@ -284,7 +294,7 @@ function ssCollectForm(form){
  if(type==='lesson_plan'){
   const arr=['classes','activities','strategies','physical_resources','digital_resources','apps','assessment_types'];
   for(const key of arr)body[key]=f.getAll(key).map(ssStr).filter(Boolean);
-  for(const key of ['presentation_url','worksheet_url']){const val=ssStr(f.get(key));if(val){try{const u=new URL(val);if(u.protocol!=='https:'||u.username||u.password)throw Error('url')}catch{throw Error('استخدم رابط HTTPS صالحًا للعرض وورقة العمل.')}}}
+  for(const key of ['presentation_url','worksheet_url','app_project_url']){const val=ssStr(f.get(key));if(val){try{const u=new URL(val);if(u.protocol!=='https:'||u.username||u.password)throw Error('url')}catch{throw Error('استخدم رابط HTTPS صالحًا للعرض وورقة العمل.')}}}
   const selected=f.getAll('learning_objectives').map(ssStr);
   body.learning_objectives=ssUniq([...selected,...ssItems(f.get('custom_objectives'))]);
   body.teach_days=ssUniq(ssItems(f.get('teach_days')));
@@ -723,11 +733,10 @@ attachPortal=function(){
  });
  const lessonForm=document.querySelector('#ssRecordForm[data-type="lesson_plan"]');
  lessonForm?.querySelector('select[name="unit"]')?.addEventListener('change',ev=>{
-  ssLessonFormChange(ev);ssState.lessonUnit=ev.target.value;
-  ssState.lessonName='';ssState.editing=null;render();
+  if((ssState.editing||ssState.lessonDraft)&&!confirm('الانتقال إلى درس آخر دون حفظ التعديلات الحالية؟')){ev.target.value=[...ev.target.options].find(o=>o.defaultSelected)?.value||ev.target.options[0]?.value;return} ssState.lessonUnit=ev.target.value;ssState.lessonName='';ssState.editing=null;ssState.lessonDraft=null;render();
  });
  lessonForm?.querySelector('select[name="lesson"]')?.addEventListener('change',ev=>{
-  ssLessonFormChange(ev);ssState.lessonName=ev.target.value;ssState.editing=null;render();
+  if((ssState.editing||ssState.lessonDraft)&&!confirm('الانتقال إلى درس آخر دون حفظ التعديلات الحالية؟')){ev.target.value=[...ev.target.options].find(o=>o.defaultSelected)?.value||ev.target.options[0]?.value;return} ssState.lessonName=ev.target.value;ssState.editing=null;ssState.lessonDraft=null;render();
  });
  ssRestoreLessonDraft();
  document.getElementById('ssAddDay')?.addEventListener('click',()=>{
