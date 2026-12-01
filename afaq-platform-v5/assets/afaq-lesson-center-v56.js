@@ -35,19 +35,19 @@ function drawRoster(){
  history.innerHTML=events.length?'<table class="lp56-table"><thead><tr><th>الطالب</th><th>التاريخ</th><th>النشاط</th><th>النقاط</th><th>الصافي عند الرصد</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+safe(named.get(e.student_id)||'طالب')+'</td><td>'+safe(e.lesson_date)+'</td><td>'+safe(e.activity)+'</td><td>'+safe((e.kind==='plus'?'+':'−')+e.points)+'</td><td>'+safe(e.after_a?.net??'—')+'</td></tr>').join('')+'</tbody></table>':'<p>لا توجد مشاركات محفوظة لهذا الدرس والشعبة.</p>';
 }
 async function loadRoster(){
- if(!active())return;const n=++generation,k=owner,cls=dlg.querySelector('#lp56-class').value,id=record.id;roster=[];events=[];batch=null;
+ if(!active())return;const n=++generation,k=owner,cls=dlg.querySelector('#lp56-class').value,id=record.id,scroll=dlg.querySelector('#lp56-students').scrollTop;roster=[];events=[];batch=null;
  dlg.querySelector('#lp56-students').textContent='جارٍ التحميل…';message('lp56-point-status','');
- try{const d=await ofCall('lesson_participation_list',{lesson_id:id,class_name:cls});if(n!==generation||!active()||k!==owner)return;roster=d.report?.students||[];events=d.events||[];drawRoster()}catch(e){if(n===generation&&active())message('lp56-point-status','تعذر تحميل الكشف: '+ofError(e))}
+ try{const d=await ofCall('lesson_participation_list',{lesson_id:id,class_name:cls});if(n!==generation||!active()||k!==owner)return;roster=d.report?.students||[];events=d.events||[];drawRoster();dlg.querySelector('#lp56-students').scrollTop=scroll}catch(e){if(n===generation&&active())message('lp56-point-status','تعذر تحميل الكشف: '+ofError(e))}
 }
 async function award(quick=null){
  if(!active()||busy)return;const cls=dlg.querySelector('#lp56-class').value,date=dlg.querySelector('#lp56-date').value,activity=dlg.querySelector('#lp56-activity').value,kind=quick?.kind||dlg.querySelector('#lp56-kind').value,points=Number(dlg.querySelector('#lp56-points').value),students=quick?[quick.serial]:[...dlg.querySelectorAll('[name=lp56-student]:checked')].map(x=>Number(x.value));
  if(record.academic_year!=='2026/2027'||!students.length||!date||!Number.isInteger(points)||points<1||points>100){message('lp56-point-status','حدد الطلاب والتاريخ وعدد النقاط الصحيح من 1 إلى 100.');return}
  const payload={lesson_id:record.id,class_name:cls,lesson_date:date,activity,kind,points,students};const key=JSON.stringify(payload);
  if(!batch||batch.key!==key){if((!quick||kind==='minus')&&!confirm('تأكيد '+(kind==='plus'?'إضافة':'خصم')+' '+points+' نقطة لكل طالب من '+students.length+' طالب؟'))return;batch={key,id:crypto.randomUUID()}}
- const k=owner,n=generation;busy=true;const btn=dlg.querySelector('[data-lp56="award"]');btn.disabled=true;
+ const k=owner,n=generation;busy=true;const btn=dlg.querySelector('[data-lp56="award"]'),classSelect=dlg.querySelector('#lp56-class');btn.disabled=true;classSelect.disabled=true;
  try{const d=await ofCall('lesson_participation',{...payload,batch_id:batch.id});if(!active()||owner!==k||n!==generation)return;batch=null;if(!ofChangedStudents().length){ofState.reportKey='';ofState.attemptedKey=''}await loadRoster();if(active())message('lp56-point-status','تم حفظ الرصد في كشف الدرجات الفعلي لعدد '+d.result.count+' طالب.')}
  catch(e){if(active()&&owner===k){const msg=String(e?.message||'');message('lp56-point-status',msg.startsWith('positive_cap')?'تجاوز أحد الطلاب مجموع 100 نقطة موجبة؛ لم تُحفظ العملية.':msg.startsWith('negative_cap')?'تجاوز أحد الطلاب حد الخصم 100؛ لم تُحفظ العملية.':msg.startsWith('approved_reopen_first')?'يوجد سجل معتمد؛ يجب فتحه من المشرف الرئيسي قبل التعديل.':'تعذر الحفظ: '+ofError(e)+' — أعد المحاولة دون تغيير الاختيارات إن كان الرد قد انقطع.')}}
- finally{if(owner===k){busy=false;btn.disabled=false}}
+ finally{if(owner===k){busy=false;btn.disabled=false;classSelect.disabled=false}}
 }
 async function loadMembers(){
  if(!active()||auth.user?.role!=='supervisor')return;const k=owner;message('lp56-club-status','جارٍ تحميل الأعضاء…');
