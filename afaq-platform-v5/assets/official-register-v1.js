@@ -72,7 +72,7 @@ function ofAssessmentInput(field,max,row,serial){
  const current=row[field]??'';
  return '<input class="of-number-input" aria-label="'+ofSafe(field)+' للطالب '+ofSafe(serial)+
  '" data-of-field="'+field+'" type="number" min="0" max="'+max+'" step="1" inputmode="numeric" '+
- 'value="'+(current===''?'':ofSafe(current))+'" '+(!ofEdit()||row.status==='approved'?'disabled':'')+' placeholder="—">';
+ 'value="'+(current===''?'':ofSafe(current))+'" '+(!ofEdit()||row.status==='approved'||ofState.savingAll||ofState.loading?'disabled':'')+' placeholder="—">';
 }
 
 function ofCategory(s){
@@ -171,7 +171,11 @@ async function ofLoadBehavior(force=false){
   if(token===auth.token)b.error='تعذر تحميل الملاحظات السلوكية: '+String(err?.message||err);
  }finally{
   b.loading=false;
-  if(token===auth.token&&state.page==='dashboard'&&auth.section==='official_register')render();
+  if(token===auth.token&&state.page==='dashboard'&&auth.section==='official_register'){
+   const cells=document.querySelectorAll('[data-of-behavior-cell]');
+   if(cells.length)cells.forEach(cell=>{const student=ofFindStudent(cell.dataset.ofBehaviorCell);if(student)cell.innerHTML=ofBehaviorContent(student)});
+   else render();
+  }
  }
 }
 async function ofOpenBehavior(serial,mode){
@@ -211,13 +215,13 @@ function ofRow(s){
  const base=OF_FIELDS.slice(0,9).map(([key,,max])=>mark(key,max));
  const diag='<td><div class="of-diag-cell">'+
  '<input class="of-number-input" type="number" data-of-field="diagnostic_score" min="0" max="10" step="0.5" '+
- 'value="'+(marks.diagnostic_score??'')+'" placeholder="—" '+(!ofEdit()||locked?'disabled':'')+' aria-label="الاختبار التشخيصي من ١٠"></div></td>';
+ 'value="'+(marks.diagnostic_score??'')+'" placeholder="—" '+(!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+' aria-label="الاختبار التشخيصي من ١٠"></div></td>';
  const aPlus=marks.a_plus_points,aMinus=marks.a_minus_points;
  const indicator=(aPlus===null||aPlus===undefined||aPlus==='' )&&
   (aMinus===null||aMinus===undefined||aMinus==='')?null:
   Math.min(40,Math.max(0,Number(aPlus||0)-Number(aMinus||0)))/2;
  const aInput=(key,label)=>'<label>'+label+' <input type="number" data-of-field="'+key+'" min="0" max="500" step="1"'+
-  ' value="'+(marks[key]??'')+'" placeholder="—" '+(!ofEdit()||locked?'disabled':'')+'></label>';
+  ' value="'+(marks[key]??'')+'" placeholder="—" '+(!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+'></label>';
  const status=locked?'معتمد':marks.status==='draft'?'مسودة':'لم يُرصد';
  const controls=!ofEdit()?'للاطلاع':locked?
  (ofAdmin()?'<button type="button" data-of-reopen="'+s.serial_no+'" class="of-soft">إعادة فتح</button>':'معتمد'):
@@ -237,7 +241,7 @@ function ofRow(s){
  '<div class="of-a-inputs">'+aInput('a_plus_points','A+')+aInput('a_minus_points','A−')+'</div></td>'+
  '<td class="of-behavior" data-of-behavior-cell="'+s.serial_no+'">'+ofBehaviorContent(s)+'</td>'+ 
  '<td class="of-remarks"><textarea data-of-field="remarks" rows="1" maxlength="500" aria-label="ملاحظات الطالب" '+
- (!ofEdit()||locked?'disabled':'')+'>'+ofSafe(marks.remarks||'')+'</textarea></td>'+
+ (!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+'>'+ofSafe(marks.remarks||'')+'</textarea></td>'+
  '<td class="of-actions"><small data-of-status="'+s.serial_no+'">'+status+'</small>'+controls+'</td></tr>';
 }
 function ofTable(report){
