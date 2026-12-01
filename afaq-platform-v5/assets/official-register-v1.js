@@ -328,16 +328,16 @@ function ofPage(){
 }
 async function ofLoad(force=false){
  if(!ofRead()||ofState.loading)return;
- const key=ofKey();
+ const key=ofKey(),loadToken=auth.token;
  if(!force&&(ofState.reportKey===key||ofState.attemptedKey===key))return;
  ofState.loading=true;ofState.attemptedKey=key;ofState.error='';ofState.message='';
  if(ofState.reportKey!==key)ofState.report=null;
  render();
  try{
   const d=await ofCall('class_report',{class_name:ofState.className,term:ofState.term});
-  if(key!==ofKey())return;
+  if(key!==ofKey()||auth.token!==loadToken)return;
   ofState.report=d.report;ofState.reportKey=key;
- }catch(err){if(key===ofKey())ofState.error=ofError(err)}
+ }catch(err){if(key===ofKey()&&auth.token===loadToken)ofState.error=ofError(err)}
  finally{ofState.loading=false;if(state.page==='dashboard'&&auth.section==='official_register')render()}
 }
 function ofFindStudent(serial){return ofState.report?.students?.find(x=>Number(x.serial_no)===Number(serial))}
@@ -418,9 +418,9 @@ function ofValidatedPayload(s,values){
  }
  return fields;
 }
-async function ofSaveAll(){
- if(!ofEdit()||ofState.savingAll||!ofState.report)return;
- const changed=ofChangedStudents();
+async function ofSaveAll(onlySerial){
+ if(!ofEdit()||ofState.savingAll||ofState.loading||!ofState.report||ofState.reportKey!==ofKey())return;
+ const changed=ofChangedStudents().filter(s=>typeof onlySerial!=='number'||Number(s.serial_no)===onlySerial);
  if(!changed.length){ofUpdateSaveIndicator();return}
  let rows;
  try{
@@ -432,18 +432,21 @@ async function ofSaveAll(){
   });
  }catch(err){ofState.error=String(err.message||err);window.alert(ofState.error);return}
  const scroll=document.querySelector('.of-table-scroll'),top=scroll?.scrollTop??0,left=scroll?.scrollLeft??0;
+ const activityScroll=document.querySelector('.v54-entry-list'),activityTop=activityScroll?.scrollTop??0,pageY=window.scrollY;
+ const saveToken=auth.token,saveKey=ofKey(),saveReport=ofState.report;
+ const sameContext=()=>auth.token===saveToken&&ofKey()===saveKey&&ofState.report===saveReport;
  ofState.savingAll=true;ofState.error='';ofState.message='';
- document.querySelectorAll('[data-of-field], [data-of-approve], [data-of-reopen], [data-of-term], #ofClassSelect, #ofRefresh')
+ document.querySelectorAll('[data-of-field], [data-of-approve], [data-of-reopen], [data-of-term], #ofClassSelect, #ofRefresh, [data-v54-field], [data-v54-mode], [data-v54-step], [data-v54-save], #v54-student, #v54-group')
   .forEach(el=>el.disabled=true);
  ofUpdateSaveIndicator();
  try{
   const key=ofKey();
   const data=await ofCall('save_batch',{class_name:ofState.className,term:ofState.term,rows});
-  if(key!==ofKey())throw Error('تغيرت الشعبة أثناء حفظ الدرجات.');
+  if(!sameContext())return;
   const saved=data.saved||[],failed=data.failed||[];
   for(const item of saved){
    const student=ofFindStudent(item.serial_no);
-   if(!student)continue;
+   if(!student||!item.marks||!changed.some(x=>Number(x.serial_no)===Number(item.serial_no)))continue;
    student.marks=item.marks;
    if(item.differentiation)student.differentiation=item.differentiation;
    delete ofState.drafts[ofRowKey(item.serial_no)];
@@ -455,13 +458,16 @@ async function ofSaveAll(){
    '. بقيت تعديلاتهم غير المحفوظة متاحة لإعادة المحاولة.';
   if(!saved.length&&!failed.length)ofState.error='لم تؤكد الخدمة حفظ أي درجات، ولم تُحذف المدخلات.';
  }catch(err){
-  ofState.error=ofError(err)+'. بقيت درجات الطلاب المدخلة متاحة لإعادة المحاولة.';
-  window.alert(ofState.error);
+  if(sameContext()){ofState.error=ofError(err)+'. بقيت درجات الطلاب المدخلة متاحة لإعادة المحاولة.';window.alert(ofState.error);}
  }finally{
-  ofState.savingAll=false;render();
-  const next=document.querySelector('.of-table-scroll');
-  if(next){next.scrollTop=top;next.scrollLeft=left}
-  ofUpdateSaveIndicator();
+  ofState.savingAll=false;
+  if(auth.token===saveToken&&state.page==='dashboard'&&auth.section==='official_register'){
+   render();
+   const next=document.querySelector('.of-table-scroll');
+   if(next){next.scrollTop=top;next.scrollLeft=left}
+   const nextActivity=document.querySelector('.v54-entry-list');if(nextActivity)nextActivity.scrollTop=activityTop;
+   window.scrollTo(0,pageY);ofUpdateSaveIndicator();
+  }
  }
 }
 async function ofApproval(serial,reopen){
