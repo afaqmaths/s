@@ -3,13 +3,16 @@
 "use strict";
 var API="https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-school-live-sessions";
 var classes=["السادس / ٤","السادس / ٥","السادس / ٦"];
-var cache=[],busy=false,lastError="",pending=false,editingId="",lastRole="";
+var cache=[],busy=false,lastError="",pending=false,editingId="",lastRole="",activeToken="",requestVersion=0,saving=false;
+var STAFF_SECTION="school_live_schedule";
 function $(s){return document.querySelector(s)}
 function safe(x){return String(x===null||x===undefined?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function account(){try{return typeof auth!=="undefined"&&auth.user?auth.user:null}catch(e){return null}}
 function token(){try{return typeof auth!=="undefined"?auth.token||"":""}catch(e){return ""}}
 function page(){try{return typeof state!=="undefined"?state.page:""}catch(e){return ""}}
-function editor(){var a=account();return a&&["supervisor","supervisor_assistant"].includes(a.role)}
+function editor(){var a=account();return !!(a&&token()&&["supervisor","supervisor_assistant"].includes(a.role))}
+function staffHere(){return page()==="dashboard"&&editor()&&auth.section===STAFF_SECTION}
+function syncSession(){var k=token();if(k!==activeToken){activeToken=k;requestVersion++;cache=[];busy=false;saving=false;editingId="";lastError=""}}
 function formattedTime(value){
  try{return new Intl.DateTimeFormat("ar-OM",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Muscat"}).format(new Date(value))}
  catch(e){return "الموعد غير محدد"}
@@ -61,12 +64,12 @@ function showAdmin(){
  }).join("");
 }
 async function refresh(){
- if(busy)return;var a=account();if(!a||!token())return;
+ syncSession();if(busy)return;var a=account();if(!a||!token())return;
  var widget=a.role==="student"||a.role==="demo"?$("#afaq-school-student-widget"):$("#afaq-school-admin-widget");if(!widget)return;
- busy=true;lastError="";
- try{var result=await request(editor()?"admin_list":"list");cache=result.sessions||[]}
- catch(e){lastError=e.message;cache=[]}
- finally{busy=false;showStudent();showAdmin()}
+ var k=token(),version=++requestVersion;busy=true;lastError="";
+ try{var result=await request(editor()?"admin_list":"list");if(k!==token()||version!==requestVersion)return;cache=result.sessions||[]}
+ catch(e){if(k===token()&&version===requestVersion){lastError=e.message;cache=[]}}
+ finally{if(k===token()&&version===requestVersion){busy=false;showStudent();if(staffHere())showAdmin()}}
 }
 function setAdminStatus(msg){var x=$("#afaq-school-admin-status");if(x)x.textContent=msg}
 function clearForm(){
@@ -75,7 +78,7 @@ function clearForm(){
  setAdminStatus("يمكنك الآن إدخال حصة جديدة.");
 }
 function startEdit(id){
- if(!editor())return;
+ if(!staffHere()||saving)return;
  var row=cache.find(function(x){return x.id===id}),f=$("#afaq-school-schedule-form");if(!row||!f)return;
  editingId=id;["title","subject","teacher_name","class_name","duration_minutes","details","meeting_url"].forEach(function(k){var el=f.elements.namedItem(k);if(el)el.value=row[k]||""});
  f.elements.namedItem("duration_minutes").value=row.duration_minutes;
@@ -84,28 +87,58 @@ function startEdit(id){
  setAdminStatus("جارٍ تعديل الحصة: "+row.title);f.scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function saveForm(f){
- if(!editor()){setAdminStatus("هذا الإجراء مخصص للمشرفين المخولين.");return}
+ if(!staffHere()||saving){return}
  var d=new FormData(f),time=String(d.get("starts_at")||"");if(!time){setAdminStatus("أدخل موعد الحصة.");return}
  var date=new Date(time+"+04:00");if(Number.isNaN(date.getTime())){setAdminStatus("موعد الحصة غير صالح.");return}
  var out={id:editingId||undefined,title:String(d.get("title")||"").trim(),subject:String(d.get("subject")||"").trim(),
   class_name:String(d.get("class_name")||"")||null,grade:6,teacher_name:String(d.get("teacher_name")||"").trim(),details:String(d.get("details")||"").trim(),
   duration_minutes:Number(d.get("duration_minutes")),starts_at:date.toISOString(),meeting_url:String(d.get("meeting_url")||"").trim(),published:d.has("published")};
- setAdminStatus("جارٍ حفظ الحصة...");var button=f.querySelector('button[type=submit]');button.disabled=true;
- try{await request("save",{session:out});setAdminStatus("تم حفظ الحصة بنجاح.");clearForm();await refresh()}
- catch(e){setAdminStatus("تعذر الحفظ: "+e.message)}
- finally{button.disabled=false}
+ if(out.meeting_url&&!isUrl(out.meeting_url)){setAdminStatus("أدخل رابط اجتماع آمن يبدأ بـ HTTPS.");return}
+ var k=token();var button=f.querySelector('button[type=submit]');saving=true;button.disabled=true;setAdminStatus("جارٍ حفظ الحصة...");
+ try{await request("save",{session:out});if(k!==token())return;if(staffHere()&&f.isConnected){clearForm();setAdminStatus("تم حفظ الحصة بنجاح.");await refresh()}}
+ catch(e){if(k===token()&&staffHere())setAdminStatus("تعذر الحفظ: "+e.message)}
+ finally{if(k===token()){saving=false;button.disabled=false}}
 }
 function inject(){
- var a=account(),p=page();if(p!=="dashboard"||!a)return;
+ syncSession();var a=account(),p=page();if(p!=="dashboard"||!a)return;
  if(a.role==="student"||a.role==="demo"){
   var host=$("#studyStudentDashboard");
   if(host&&!$("#afaq-school-student-widget")){host.insertAdjacentHTML("afterend",studentShell());refresh()}
- }else if(editor()){
-  var banner=$("#app .dashboard-banner");
-  if(banner&&!$("#afaq-school-admin-widget")){banner.insertAdjacentHTML("afterend",staffShell());editingId="";refresh()}
+ }else if(staffHere()){
+  var host=$("#afaq-school-admin-host");
+  if(host&&!$("#afaq-school-admin-widget")){host.innerHTML=staffShell();editingId="";refresh()}
  }
 }
 function install(){
+ /* Independent authenticated staff center. */
+ if(typeof staffPanel==="function"&&typeof hubStaffNav==="function"&&typeof hubStaffDashboard==="function"){
+  var previousNav=hubStaffNav,previousDashboard=hubStaffDashboard,previousPanel=staffPanel,previousRender=render;
+  hubStaffNav=function(){
+   var html=previousNav();
+   if(!editor()||html.includes('data-tab="'+STAFF_SECTION+'"'))return html;
+   var button='<button type="button" class="'+(auth.section===STAFF_SECTION?'selected':'')+'" data-tab="'+STAFF_SECTION+'">الفصول المباشرة والمواعيد</button>';
+   var end=html.lastIndexOf('</div>');return end<0?html+button:html.slice(0,end)+button+html.slice(end);
+  };
+  hubStaffDashboard=function(){
+   var html=previousDashboard();
+   if(!editor()||html.includes('data-live-schedule-gate'))return html;
+   var card='<section class="hub-staff-group" data-live-schedule-gate><div class="hub-heading"><h2>الفصول المباشرة والمواعيد</h2></div><div class="hub-gate-grid">'+hubGate('إدارة الفصول المباشرة والمواعيد','calendar','تنظيم الحصص المجانية، الشعب المستهدفة، نشر المواعيد وروابط الجلسات','data-tab="'+STAFF_SECTION+'"','blue')+'</div></section>';
+   var anchor='<details class="hub-staff-old">';return html.includes(anchor)?html.replace(anchor,card+anchor):html+card;
+  };
+  staffPanel=function(){
+   if(auth.section!==STAFF_SECTION)return previousPanel();
+   if(!editor())return '<div class="container"><p class="notice">إدارة الفصول المباشرة متاحة للمشرف الرئيسي والمساعد فقط.</p></div>';
+   return '<div class="container hub-admin-page" dir="rtl">'+(typeof ssBanner==="function"?ssBanner('إدارة الفصول المباشرة والمواعيد','مركز مستقل لتنظيم الحصص المجانية وإتاحتها للشعب المحددة'):'<div class="dashboard-banner"><h2>إدارة الفصول المباشرة والمواعيد</h2><button id="portalLogout" type="button">خروج آمن</button></div>')+hubStaffNav()+'<div id="afaq-school-admin-host"></div></div>';
+  };
+  render=function(){
+   var old=staffHere()&&activeToken===token()?$("#afaq-school-admin-widget"):null,oldToken=token();
+   var result=previousRender.apply(this,arguments);
+   if(old&&staffHere()&&oldToken===token()){
+    var host=$("#afaq-school-admin-host");if(host)host.replaceChildren(old);
+   }
+   return result;
+  };
+ }
  if(!$("#afaq-school-to-top")){document.body.insertAdjacentHTML("beforeend",'<button type="button" id="afaq-school-to-top" class="afaq-school-to-top" aria-label="العودة إلى أعلى الصفحة" title="العودة إلى الأعلى">↑</button>')}
  var top=$("#afaq-school-to-top"),onScroll=function(){top.classList.toggle("visible",scrollY>400)};
  window.addEventListener("scroll",onScroll,{passive:true});onScroll();
@@ -114,8 +147,8 @@ function install(){
   if(e.target.closest("[data-afaq-schedule-refresh]")){refresh();return}
   var r=e.target.closest("[data-afaq-schedule-route]");if(r){var routeName=r.dataset.afaqScheduleRoute;if(["learning","library","contests","grade"].includes(routeName)&&typeof route==="function")route(routeName);return}
   r=e.target.closest("[data-afaq-schedule-edit]");if(r){startEdit(r.dataset.afaqScheduleEdit);return}
-  r=e.target.closest("[data-afaq-schedule-delete]");if(r&&editor()){var id=r.dataset.afaqScheduleDelete;if(!confirm("هل تريد حذف هذه الحصة نهائيًا من الجدول؟"))return;request("delete",{id:id}).then(function(){setAdminStatus("تم حذف الحصة.");refresh()}).catch(function(err){setAdminStatus(err.message)});return}
-  if(e.target.id==="afaq-school-schedule-clear"){clearForm()}
+  r=e.target.closest("[data-afaq-schedule-delete]");if(r&&staffHere()&&!saving){var id=r.dataset.afaqScheduleDelete;if(!confirm("هل تريد حذف هذه الحصة نهائيًا من الجدول؟"))return;var k=token();saving=true;r.disabled=true;request("delete",{id:id}).then(function(){if(k===token()&&staffHere()){setAdminStatus("تم حذف الحصة.");refresh()}}).catch(function(err){if(k===token()&&staffHere())setAdminStatus(err.message)}).finally(function(){if(k===token()){saving=false;r.disabled=false}});return}
+  if(e.target.id==="afaq-school-schedule-clear"&&staffHere()&&!saving){clearForm()}
  });
  document.addEventListener("submit",function(e){if(e.target.id==="afaq-school-schedule-form"){e.preventDefault();saveForm(e.target)}});
  var observer=new MutationObserver(function(){if(pending)return;pending=true;queueMicrotask(function(){pending=false;inject()})});
