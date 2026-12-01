@@ -208,6 +208,17 @@ async function ofOpenBehavior(serial,mode){
  }
 }
 
+// A points are a separate term score: green 50 + yellow 50 − red 100.
+function ofA100(m){
+ const fields=[m.a_plus_points,m.a_plus_second,m.a_minus_points];
+ return fields.every(v=>v===null||v===undefined||v==='')?null:Math.max(0,Math.min(100,Number(fields[0]||0)+Number(fields[1]||0)-Number(fields[2]||0)));
+}
+function ofAOverflow(row){
+ const a=row.querySelector('[data-of-field="a_plus_points"]'),b=row.querySelector('[data-of-field="a_plus_second"]');
+ if(!a||!b||a.disabled||b.disabled||a.value==='')return;
+ const n=Number(a.value);
+ if(Number.isInteger(n)&&n>50&&n<=100){a.value='50';b.value=String(n-50)}
+}
 function ofRow(s){
  const marks={...s.marks,...(ofState.drafts[ofRowKey(s.serial_no)]||{})};
  const result=ofCourse(marks),locked=marks.status==='approved',category=ofCategory(s);
@@ -216,12 +227,8 @@ function ofRow(s){
  const diag='<td><div class="of-diag-cell">'+
  '<input class="of-number-input" type="number" data-of-field="diagnostic_score" min="0" max="10" step="0.5" '+
  'value="'+(marks.diagnostic_score??'')+'" placeholder="—" '+(!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+' aria-label="الاختبار التشخيصي من ١٠"></div></td>';
- const aPlus=marks.a_plus_points,aMinus=marks.a_minus_points;
- const indicator=(aPlus===null||aPlus===undefined||aPlus==='' )&&
-  (aMinus===null||aMinus===undefined||aMinus==='')?null:
-  Math.min(40,Math.max(0,Number(aPlus||0)-Number(aMinus||0)))/2;
- const aInput=(key,label)=>'<label>'+label+' <input type="number" data-of-field="'+key+'" min="0" max="500" step="1"'+
-  ' value="'+(marks[key]??'')+'" placeholder="—" '+(!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+'></label>';
+ const indicator=ofA100(marks);
+ const aInput=(key,label,max,cls)=>'<td class="'+cls+'"><input class="of-number-input" type="number" data-of-field="'+key+'" aria-label="'+label+'" min="0" max="'+max+'" step="1" inputmode="numeric" value="'+ofSafe(marks[key]??'')+'" placeholder="—" '+(!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+'></td>';
  const status=locked?'معتمد':marks.status==='draft'?'مسودة':'لم يُرصد';
  const controls=!ofEdit()?'للاطلاع':locked?
  (ofAdmin()?'<button type="button" data-of-reopen="'+s.serial_no+'" class="of-soft">إعادة فتح</button>':'معتمد'):
@@ -236,9 +243,10 @@ function ofRow(s){
  mark('final_exam',40)+
  '<td class="of-total" data-of-total="'+s.serial_no+'">'+(result.total===null?'—':ofNumber(result.total))+'</td>'+
  '<td data-of-level="'+s.serial_no+'" data-of-band="'+(result.level?result.level[0]:'')+'" class="of-level">'+(result.level||'—')+'</td>'+
- '<td class="of-a-indicator" title="مؤشر A موجب وسالب: صافي الرصيد الحالي المحدد بسقف ٤٠ ثم القسمة على اثنين. لا يدخل في المجموع.">'+
- '<b data-of-indicator="'+s.serial_no+'">'+(indicator===null?'—':ofNumber(indicator))+' / ٢٠</b>'+
- '<div class="of-a-inputs">'+aInput('a_plus_points','A+')+aInput('a_minus_points','A−')+'</div></td>'+
+ aInput('a_plus_points','A+ الأول من 50 (أدخل إجماليًا حتى 100 لتوزيعه)','100','of-a-green')+
+ aInput('a_plus_second','A+ الثاني من 50','50','of-a-yellow')+
+ aInput('a_minus_points','A− خصم من 100','100','of-a-red')+
+ '<td class="of-a-indicator of-a-white"><b data-of-indicator="'+s.serial_no+'">'+(indicator===null?'—':ofNumber(indicator))+'</b></td>'+
  '<td class="of-behavior" data-of-behavior-cell="'+s.serial_no+'">'+ofBehaviorContent(s)+'</td>'+ 
  '<td class="of-remarks"><textarea data-of-field="remarks" rows="1" maxlength="500" aria-label="ملاحظات الطالب" '+
  (!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+'>'+ofSafe(marks.remarks||'')+'</textarea></td>'+
@@ -246,7 +254,7 @@ function ofRow(s){
 }
 function ofTable(report){
  const students=report?.students||[];
- const cols=['serial','name','diagnostic',...Array(9).fill('mark'),'subtotal','final','total','level','indicator','behavior','remarks','actions'];
+ const cols=['serial','name','diagnostic',...Array(9).fill('mark'),'subtotal','final','total','level','a-green','a-yellow','a-red','indicator','behavior','remarks','actions'];
  return '<div class="of-table-scroll"><table class="of-table" dir="rtl">'+
  '<colgroup>'+cols.map(c=>'<col class="of-col-'+c+'">').join('')+'</colgroup>'+
  '<thead><tr class="of-group-row">'+
@@ -255,11 +263,11 @@ function ofTable(report){
  '<th colspan="2">الأسئلة القصيرة</th><th colspan="2">الاختبارات القصيرة</th>'+
  '<th rowspan="2">المشروع<br>١٠</th><th rowspan="2" class="of-summary-head">مجموع<br>٦٠</th>'+
  '<th rowspan="2">النهائي<br>٤٠</th><th rowspan="2" class="of-summary-head">المجموع<br>١٠٠</th>'+
- '<th rowspan="2">المستوى</th><th rowspan="2" class="of-indicator-head">A+ و A−<br>مؤشر /٢٠<br><small>خارج المجموع</small></th>'+
+ '<th rowspan="2">المستوى</th><th colspan="4" class="of-indicator-head">نقاط A — مستقلة عن الدرجات</th>'+
  '<th rowspan="2" class="of-behavior-head">ملاحظات سلوكية ويومية<br><small>العدد والسجل السابق</small></th><th rowspan="2">الملاحظات</th><th rowspan="2">إجراء</th></tr>'+
  '<tr class="of-subhead">'+
  '<th>١ /٥</th><th>٢ /٥</th><th>١ /٥</th><th>٢ /٥</th>'+
- '<th>١ /٥</th><th>٢ /٥</th><th>١ /١٠</th><th>٢ /١٠</th></tr></thead>'+
+ '<th>١ /٥</th><th>٢ /٥</th><th>١ /١٠</th><th>٢ /١٠</th><th class="of-a-green">A+١ /٥٠</th><th class="of-a-yellow">A+٢ /٥٠</th><th class="of-a-red">A− /١٠٠</th><th class="of-a-white">الصافي /١٠٠</th></tr></thead>'+
  '<tbody>'+students.map(ofRow).join('')+'</tbody></table></div>';
 }
 function ofStats(report){
@@ -303,9 +311,9 @@ function ofPage(){
  '<button id="ofRefresh" type="button" class="of-soft">تحديث الكشف</button>'+ (ofEdit()?'<button id="ofBehaviorRefresh" type="button" class="of-soft">↻ تحديث الملاحظات السلوكية</button>':'')+
  '<button type="button" data-of-print="class" class="of-primary" '+(!r?'disabled':'')+'>🖨️ طباعة الشعبة الحالية / PDF</button>'+
  '<button type="button" data-of-print="all" class="of-soft">طباعة الشعب الثلاث</button>'+
- '<button type="button" data-of-print="both" class="of-soft">طباعة الفصلين للشعبة</button></div>'+
+ '<button type="button" data-of-print="both" class="of-soft">طباعة الفصلين للشعبة</button><button type="button" data-a100-results class="of-primary">نتائج وترتيب نقاط A والشهادات</button></div>'+
  '<div class="of-info"><b>تنبيه:</b> التشخيص مستقل عن المجموع، ومؤشر A+ وA− بعد المجموع من ١٠٠، ولا يحتسب ضمن الدرجة.<br>'+
- 'المؤشر = صافي النقاط التراكمية الموجبة والسالبة (بحد أقصى ٤٠) ÷ ٢؛ يستخدمه المعلم للاستئناس عند رصد شفوي ٥ + ٥.<br>'+
+ 'نقاط A = الموجب الأول (٥٠) + الموجب الثاني (٥٠) − السالب (١٠٠)، بحد أدنى صفر وأقصى ١٠٠. إذا أدخلت رصيدًا إجماليًا أكبر من ٥٠ في الأول، يُوزع تلقائيًا بين الموجبين؛ ويمكن تعديل كل عمود مستقلًا.<br>'+
  'يظهر التقدير (أ، ب، ج، د، هـ) تلقائيًا فور اكتمال الدرجات التسع للأعمال الفصلية والاختبار النهائي من ٤٠، حتى قبل الحفظ. وتُحفظ درجات جميع الطلاب التي تغيّرت بضغطة واحدة على زر «حفظ جميع التعديلات» أسفل الكشف.<br>'+
   'تظهر أنشطة العلاج عند ≤٥٠٪ من أي بند، والإثراء عند ≥٨٥٪. (*) يعني مجموعًا جزئيًا غير مكتمل.<br>'+
   'الملاحظات السلوكية واليومية تُقرأ مباشرة من سجل «ملفات الطلاب والسلوك» بحسب تصنيفها المحفوظ؛ عددها لا يتأثر بإخفاء النص، وزر (+) للإضافة و(−) لفتح السجل وحذف ملاحظة بعد التأكيد.</div></section>'+
@@ -352,6 +360,7 @@ function ofDraft(row){
  return {serial,values};
 }
 function ofUpdateTotals(row){
+ ofAOverflow(row);
  const s=ofFindStudent(row.dataset.ofSerial);if(!s)return;
  const {serial,values}=ofDraft(row);
  ofState.drafts[ofRowKey(serial)]=values;
@@ -365,13 +374,11 @@ function ofUpdateTotals(row){
  if(level){level.textContent=totals.level||'—';level.dataset.ofBand=totals.level?totals.level[0]:'';}
  const indicator=row.querySelector('[data-of-indicator]');
  if(indicator){
-  const plus=values.a_plus_points,minus=values.a_minus_points;
-  indicator.textContent=plus===''&&minus===''?'— / ٢٠':
-   ofNumber(Math.min(40,Math.max(0,Number(plus||0)-Number(minus||0)))/2)+' / ٢٠';
+  const net=ofA100(values);indicator.textContent=net===null?'—':ofNumber(net);
  }
  ofUpdateSaveIndicator();
 }
-const OF_SAVE_FIELDS=['diagnostic_score','a_plus_points','a_minus_points','remarks',...OF_FIELDS.map(([k])=>k)];
+const OF_SAVE_FIELDS=['diagnostic_score','a_plus_points','a_plus_second','a_minus_points','remarks',...OF_FIELDS.map(([k])=>k)];
 function ofCompareValue(field,value){
  if(field==='remarks')return String(value??'').trim();
  if(value===null||value===undefined||value==='')return null;
@@ -408,10 +415,10 @@ function ofValidatedPayload(s,values){
  const fields={serial_no:Number(s.serial_no),expected_revision:s.marks?.revision||0,
   diagnostic_max:10,diagnostic_score:diag===''||diag==null?null:Number(diag),
   remarks:String(values.remarks||'').trim()};
- for(const key of ['a_plus_points','a_minus_points']){
+ for(const key of ['a_plus_points','a_plus_second','a_minus_points']){
   const v=values[key];
-  if(v!==''&&v!=null&&(!Number.isInteger(Number(v))||Number(v)<0||Number(v)>500))
-   throw Error(student+'درجة مؤشر A+ أو A− غير صحيحة (٠ إلى ٥٠٠).');
+  if(v!==''&&v!=null&&(!Number.isInteger(Number(v))||Number(v)<0||Number(v)>(key==='a_minus_points'?100:50)))
+   throw Error(student+'حد الموجب ٥٠ لكل عمود، وحد السالب ١٠٠.');
   fields[key]=v===''||v==null?null:Number(v);
  }
  for(const [key,label,max] of OF_FIELDS){
@@ -501,7 +508,7 @@ function ofPrintedTable(report){
  '<th colspan="2">الأسئلة القصيرة</th><th colspan="2">الاختبارات القصيرة</th>'+
  '<th rowspan="2">مشروع /١٠</th><th rowspan="2">المجموع /٦٠</th><th rowspan="2">النهائي /٤٠</th>'+
  '<th rowspan="2">الإجمالي /١٠٠</th><th rowspan="2">المستوى</th>'+
- '<th rowspan="2">مؤشر A± /٢٠</th><th rowspan="2">الملاحظات</th></tr>'+
+ '<th rowspan="2">A+١ /٥٠</th><th rowspan="2">A+٢ /٥٠</th><th rowspan="2">A− /١٠٠</th><th rowspan="2">صافي A /١٠٠</th><th rowspan="2">الملاحظات</th></tr>'+
  '<tr>'+[5,5,5,5,5,5,10,10].map((n,i)=>'<th>'+(i%2+1)+' /'+n+'</th>').join('')+'</tr></thead><tbody>'+
  rows.map(row=>{
   const v=row.marks||{},c=ofCourse(v),diag=v.diagnostic_score==null?'—':ofNumber(v.diagnostic_score)+'/١٠';
@@ -509,7 +516,7 @@ function ofPrintedTable(report){
   return '<tr class="'+ofCategory(row).css+'"><td>'+ofNumber(row.serial_no)+'</td><td class="of-print-name">'+ofSafe(row.full_name)+'</td>'+
    '<td>'+diag+'</td>'+fields+'<td>'+(c.seen===0?'—':ofNumber(c.sum)+(c.complete?'':'*'))+'</td>'+
    '<td>'+ofPrintMark(v.final_exam)+'</td><td>'+(c.total===null?'—':ofNumber(c.total))+'</td>'+
-   '<td>'+(c.level||'—')+'</td><td>'+(row.a_indicator20===null?'—':ofNumber(row.a_indicator20))+'</td>'+
+   '<td>'+(c.level||'—')+'</td><td>'+ofPrintMark(v.a_plus_points)+'</td><td>'+ofPrintMark(v.a_plus_second)+'</td><td>'+ofPrintMark(v.a_minus_points)+'</td><td>'+ofPrintMark(ofA100(v))+'</td>'+
    '<td>'+ofSafe(v.remarks||'')+'</td></tr>';
  }).join('')+'</tbody></table>';
 }
@@ -523,7 +530,7 @@ function ofPrintedCards(report){
   '<span>'+ofSafe(label)+': '+ofPrintMark(m[k])+' / '+max+'</span>').join('')+'</div>'+
   '<p>الأعمال الفصلية: '+ofNumber(c.sum)+' /٦٠'+(c.complete?'':' (غير مكتملة)')+
   ' | الإجمالي: '+(c.total===null?'—':ofNumber(c.total)+' /١٠٠')+
-  ' | المستوى: '+(c.level||'—')+'</p><p>A± غير الرسمي: '+ofNumber(row.a_indicator20||0)+' /٢٠'+
+  ' | المستوى: '+(c.level||'—')+'</p><p>A± غير الرسمي: '+ofPrintMark(ofA100(m))+' /١٠٠'+
   ' • الملاحظات: '+ofSafe(m.remarks||'—')+'</p></article>';
  }).join('')+'</div>';
 }
@@ -558,7 +565,7 @@ function ofPrintableDocument(reports,paper){
  '<span>آخر تحديث للرصد: '+ofSafe(ofDate(r.updated_at))+'</span>'+
  '<span>تاريخ الطباعة: '+ofSafe(ofDate(new Date().toISOString()))+'</span></div>'+
  (portrait?ofPrintedCards(r):ofPrintedTable(r))+
- '<p class="of-legend">(*) مجموع جزئي لم تكتمل عناصره. الاختبار التشخيصي ومؤشر A± من ٢٠ خارج حساب الإجمالي. '+
+ '<p class="of-legend">(*) مجموع جزئي لم تكتمل عناصره. الاختبار التشخيصي ومؤشر A± من ١٠٠ خارج حساب الإجمالي. '+
  'المستويات: أ ٩٠–١٠٠؛ ب ٨٠–٨٩؛ ج ٦٥–٧٩؛ د ٥٠–٦٤؛ هـ ٠–٤٩. الألوان: أخضر إثراء أكثر من ٣؛ أصفر إثراء ١–٣؛ وردي علاج؛ أزرق عادي.</p>'+ofSignatureTable()+
  '<footer><span>الإعداد والإشراف: الأستاذ سعيد بن جمعة بن عبدالله البريكي</span>'+
  '<span>مدير المدرسة: الأستاذ عبد الله بن علي العيسائي</span></footer></section>').join('')+
@@ -572,9 +579,7 @@ function ofCertificateDocument(s){
  const notes=shown&&ofEdit()?ofBehaviorNotes(s):[];
  const remarks=shown?String(m.remarks||'').trim():'';
  const approved=m.status==='approved'&&r.total!==null;
- const aPlus=m.a_plus_points,aMinus=m.a_minus_points;
- const indicator=(aPlus===null||aPlus===undefined||aPlus==='')&&(aMinus===null||aMinus===undefined||aMinus==='')?
- '—':ofNumber(Math.min(40,Math.max(0,Number(aPlus||0)-Number(aMinus||0)))/2);
+ const indicator=ofPrintMark(ofA100(m));
  const rows=[
  ['تشخيصي خارج المجموع','الاختبار التشخيصي',ofCertificateMark(m.diagnostic_score),'١٠'],
  ...OF_FIELDS.slice(0,9).map(([key,label,max])=>['أعمال الفصل',label,ofCertificateMark(m[key]),ofNumber(max)]),
@@ -582,7 +587,7 @@ function ofCertificateDocument(s){
  ['النهائي','الاختبار النهائي',ofCertificateMark(m.final_exam),'٤٠'],
  ['المجموع النهائي','المجموع من ١٠٠',r.total===null?'غير مكتمل':ofNumber(r.total),'١٠٠'],
  ['المستوى','التقدير النهائي',r.level||'غير محدد','—'],
- ['مؤشر استرشادي','A+ و A− (خارج المجموع)',indicator,'٢٠']
+ ['نقاط A','A+ الأول',ofPrintMark(m.a_plus_points),'٥٠'],['نقاط A','A+ الثاني',ofPrintMark(m.a_plus_second),'٥٠'],['نقاط A','A− الخصم',ofPrintMark(m.a_minus_points),'١٠٠'],['مؤشر استرشادي','صافي A (خارج المجموع)',indicator,'١٠٠']
  ].map(([group,label,value,max])=>'<tr><td>'+ofSafe(group)+'</td><td>'+ofSafe(label)+'</td>'+
   '<td>'+ofSafe(value)+'</td><td>'+ofSafe(max)+'</td></tr>').join('');
  const history=notes.map((n,i)=>'<article class="of-cert-note"><b>'+ofNumber(i+1)+' ـ '+
@@ -626,7 +631,7 @@ function ofCertificateDocument(s){
  '<span><b>تاريخ الإصدار :</b> '+ofSafe(date)+'</span></div>'+
  '<table aria-label="درجات الطالب"><thead><tr><th>المجال</th><th>بند التقييم</th><th>الدرجة المرصودة</th><th>من</th></tr></thead><tbody>'+
  rows+'</tbody></table>'+
- '<p class="of-cert-tip">الاختبار التشخيصي ومؤشر A+ وA− من ٢٠ لا يدخلان في مجموع ١٠٠. البنود غير المرصودة تظهر بعلامة (—)، ولا يُعرض مجموع نهائي أو مستوى قبل اكتمال البنود المطلوبة. تصدر هذه الشهادة بالدرجات المحفوظة عند الإصدار.</p>'+
+ '<p class="of-cert-tip">الاختبار التشخيصي ومؤشر A+ وA− من ١٠٠ لا يدخلان في مجموع ١٠٠. البنود غير المرصودة تظهر بعلامة (—)، ولا يُعرض مجموع نهائي أو مستوى قبل اكتمال البنود المطلوبة. تصدر هذه الشهادة بالدرجات المحفوظة عند الإصدار.</p>'+
  noteSection+
  '<div class="of-cert-footer"><span>معلم المادة: سعيد جمعة عبدالله البريكي</span><span>مدير المدرسة: عبدالله بن علي العيسائي</span></div>'+
  '</main><div class="of-cert-tools"><button type="button" onclick="window.print()">🖨️ طباعة / حفظ PDF</button></div></body></html>';
@@ -763,7 +768,7 @@ hubStaffDashboard=function(){
  return h.replace('<details class="hub-staff-old">',
  '<section class="hub-staff-group"><div class="hub-heading"><h2>استمارة الرصد الفعلي — الفصلان الدراسيان</h2></div>'+
  '<div class="hub-gate-grid">'+hubGate('كشف الرصد الفعلي','clipboard-list',
- '٦٠ درجة للأعمال الفصلية، ٤٠ للنهائي، التشخيص والمستوى ومؤشر A± من ٢٠ خارج المجموع',
+ '٦٠ درجة للأعمال الفصلية، ٤٠ للنهائي، التشخيص والمستوى ومؤشر A± من ١٠٠ خارج المجموع',
  'data-tab="official_register"','gold')+'</div></section>'+
  '<details class="hub-staff-old">');
 };
