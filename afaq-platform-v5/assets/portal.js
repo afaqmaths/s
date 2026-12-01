@@ -43,6 +43,7 @@ function loginUi(){
 }
 function selectEntryGate(gate){
  const groups={
+  all:{roles:['student','demo','supervisor','supervisor_assistant','it_viewer','director','deputy'],start:'student',title:'اختر نوع الحساب — الطلاب والإشراف والإدارة'},
   student:{roles:['student'],start:'student',title:'دخول طلاب صف 6 — اسم المستخدم والرقم السري'},
   other_students:{roles:['demo'],start:'demo',title:'دخول طلاب الصفوف الأخرى (5، 7، 8)'},
   supervision:{roles:['supervisor','supervisor_assistant','it_viewer'],start:'supervisor',title:'دخول المشرفين — المشرف الرئيسي والمساعد وتقنية المعلومات'},
@@ -63,7 +64,7 @@ function selectEntryGate(gate){
  document.getElementById('loginGroupCaption').hidden=['student','other_students'].includes(gate);
  document.getElementById('loginGroupCaption').textContent=options.title;
  document.querySelectorAll('[data-login-gate]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.loginGate===gate?'true':'false'));
- loginUi();document.getElementById('loginStatus').textContent='';
+ loginUi();document.getElementById('loginPass').value='';document.getElementById('loginStatus').textContent='';
  if(!dialog.open)dialog.showModal();
 }
 async function doLogin(){const r=document.getElementById('loginRole').value;const status=document.getElementById('loginStatus');const pin=document.getElementById('loginPass').value;const user=document.getElementById('loginUser').value.trim();const grade=+document.getElementById('loginGrade').value;const cls=document.getElementById('loginClass').value;status.textContent='جارٍ التحقق من الحساب...';try{let username=r==='supervisor'?'':user;const x=await api('login',{role:r,username,pin,grade:r==='student'?6:grade});auth.token=x.token;auth.user=x.user;sessionStorage.setItem('afaq_access_token_v2',auth.token);document.getElementById('loginPass').value='';document.getElementById('authDialog').close();auth.section='overview';await reloadDashboard();document.getElementById('accountBtn').textContent='حسابي • '+(roleLabel[auth.user.role]||'مستخدم');route('dashboard')}catch(err){status.textContent=err.message}}
@@ -150,7 +151,7 @@ const oldLibrary=library;library=function(){const base=oldLibrary();const units=
 const oldGeneric=genericSection;genericSection=function(p){const s=oldGeneric(p);const filter={initiatives:'initiative',stars:'excellence',games:'game',minicontests:'contest',parents:'parent',faculty:'staff'}[p];if(!filter)return s;const items=(auth.publicItems||[]).filter(x=>x.kind===filter);return s+`<div class="container">${items.map(x=>`<div class="panel"><h3>${e(x.title)}</h3><p>${e(x.body)}</p>${x.resource_url?`<a class="outline" target="_blank" rel="noopener noreferrer" href="${e(x.resource_url)}">فتح الرابط</a>`:''}</div>`).join('')}</div>`};
 const oldFeedback=feedback;feedback=function(type){const suggestion=type==='suggestions';return `<div class="container">${head('مشاركة تربوية',suggestion?'إرسال اقتراح':'إرسال شكوى خاصة','تُحفظ الرسالة في حساب خاص بالمشرف الرئيسي ولا تظهر للطلاب أو الإدارة العامة.')}<div class="panel">${auth.user&&auth.user.role!=='demo'?`<form id="feedbackForm"><label>اسم المرسل</label><input id="feedbackName" required maxlength="100" placeholder="الاسم"><label>${suggestion?'الاقتراح':'الشكوى'}</label><textarea id="feedbackBody" required minlength="5" maxlength="2000" rows="6" placeholder="اكتب رسالتك باحترام ووضوح"></textarea><button class="primary" type="submit">إرسال ${suggestion?'الاقتراح':'الشكوى'} بشكل خاص</button></form>`:'<div class="notice">لإرسال رسالة خاصة يلزم تسجيل الدخول بحساب فردي. يمكن استخدام البريد أو الواتساب من قسم التواصل في حال عدم توفر حساب.</div>'}${auth.message?infoMessage():''}</div></div>`};
 const oldRender=render;render=function(){oldRender();attachPortal()};
-function attachPortal(){document.getElementById('showLogin')?.addEventListener('click',()=>document.getElementById('authDialog').showModal());document.getElementById('portalStudentPinForm')?.addEventListener('submit',async ev=>{
+function attachPortal(){document.getElementById('showLogin')?.addEventListener('click',()=>selectEntryGate('all'));document.getElementById('portalStudentPinForm')?.addEventListener('submit',async ev=>{
  ev.preventDefault();
  const current=document.getElementById('portalPinCurrent').value;
  const next=document.getElementById('portalPinNext').value;
@@ -169,8 +170,13 @@ document.getElementById('studentSelect')?.addEventListener('change',async ev=>{a
 document.querySelectorAll('[data-login-gate]').forEach(button=>
  button.addEventListener('click',()=>selectEntryGate(button.dataset.loginGate)));
 const loginRoles=document.getElementById('loginRole');
-Array.from(loginRoles.options).forEach(o=>{o.hidden=!['student','demo'].includes(o.value)});
-document.getElementById('loginGroupCaption').textContent='دخول الطالب والحسابات التدريبية';
-document.querySelectorAll('[data-login-gate=student]').forEach(b=>b.setAttribute('aria-pressed','true'));
+Array.from(loginRoles.options).forEach(o=>{o.hidden=false});
+loginRoles.hidden=false;
+document.getElementById('loginGroupCaption').hidden=false;
+document.getElementById('loginGroupCaption').textContent='اختر نوع الحساب — الطلاب والإشراف والإدارة';
+document.querySelectorAll('[data-login-gate]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.loginGate==='all'?'true':'false'));
+// The shared top-bar entry must not inherit a previous student-only gate.
+document.getElementById('accountBtn')?.addEventListener('click',()=>selectEntryGate('all'));
+document.getElementById('authDialog')?.addEventListener('close',()=>{document.getElementById('loginPass').value='';document.getElementById('loginStatus').textContent=''});
 document.getElementById('loginRole').addEventListener('change',loginUi);document.getElementById('loginGrade').addEventListener('change',loginUi);document.getElementById('demoBtn').addEventListener('click',doLogin);document.getElementById('loginPass').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();doLogin()}});loginUi();
 (async()=>{if(auth.token)try{const me=await api('me');auth.user=me.user;document.getElementById('accountBtn').textContent='حسابي • '+roleLabel[auth.user.role];await reloadDashboard()}catch{auth.token='';sessionStorage.removeItem('afaq_access_token_v2')}await publicContent()})();
