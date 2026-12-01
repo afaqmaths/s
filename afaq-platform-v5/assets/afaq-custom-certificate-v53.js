@@ -5,7 +5,7 @@ if(typeof hubPrintCenter!=='function'||typeof hubPrintableList!=='function'||typ
 const KEY='custom_appreciation';
 const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=k=>p.find(x=>x.type===k)?.value;return v('year')+'-'+v('month')+'-'+v('day')};
-const defaults=()=>({ministry:'وزارة التعليم',school:'مدرسة الحسين بن علي للتعليم الأساسي',issuer:'منصة آفاق ماث',title:'شهادة تقدير',name:'',section:'',activity:'',reason:'تقديرًا لجهوده المتميزة ومشاركته الفاعلة، مع أطيب الأمنيات له بدوام التفوق والنجاح.',date:today(),year:'2026 / 2027',sign1:'معلم المادة',name1:'الأستاذ سعيد بن جمعة بن عبدالله البريكي',sign2:'مدير المدرسة',name2:'الأستاذ عبد الله بن علي العيسائي',theme:'gold',orientation:'landscape',schoolLogoUrl:'',schoolLogoCaption:''});
+const defaults=()=>({ministry:'وزارة التعليم',school:'مدرسة الحسين بن علي للتعليم الأساسي',issuer:'منصة آفاق ماث',title:'شهادة تقدير',name:'',section:'',activity:'',reason:'تقديرًا لجهوده المتميزة ومشاركته الفاعلة، مع أطيب الأمنيات له بدوام التفوق والنجاح.',date:today(),year:'2026 / 2027',sign1:'معلم المادة',name1:'الأستاذ سعيد بن جمعة بن عبدالله البريكي',sign2:'مدير المدرسة',name2:'الأستاذ عبد الله بن علي العيسائي',theme:'gold',orientation:'landscape',schoolLogoUrl:'',schoolLogoCaption:'',schoolLogoData:''});
 let draft=defaults(),owner=null;
 const allowed=()=>canEdit()&&state.page==='dashboard'&&auth.section==='hub_print';
 const authorized=()=>canEdit()&&!!auth.token&&owner===auth.token;
@@ -23,8 +23,11 @@ function logoUrl(value){
  if(!raw||raw.length>2048)return '';
  try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
 }
+const LOGO_STORAGE='afaq_v5_school_logo_image_v1';
+function localLogo(value){const v=String(value||'');return v.length<=1400000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:''}
+function savedLogo(){try{return localLogo(localStorage.getItem(LOGO_STORAGE))}catch{return ''}}
 function schoolLogo(d){
- const url=logoUrl(d.schoolLogoUrl),caption=String(d.schoolLogoCaption||'').trim().slice(0,120);
+ const url=localLogo(d.schoolLogoData)||logoUrl(d.schoolLogoUrl),caption=String(d.schoolLogoCaption||'').trim().slice(0,120);
  return '<div class="ac53-school-slot">'+(url?'<img class="ac53-school-logo" src="'+safe(url)+'" alt="'+safe(caption||'شعار المدرسة')+'" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+(caption?'<small class="ac53-school-caption">'+safe(caption)+'</small>':'')+'</div>';
 }
 function paper(d,preview=false){
@@ -41,15 +44,15 @@ function editor(){
  (choices.length?'<label class="ac53-wide">اختيار طالب من القائمة المحمّلة (اختياري)<select id="ac53-roster"><option value="">إدخال يدوي</option>'+choices.map(s=>'<option value="'+s.i+'">'+safe(s.name)+(s.section?' — '+safe(s.section):'')+'</option>').join('')+'</select></label>':'')+
  input('عنوان الشهادة','title',70,true)+input('اسم الطالب / الطالبة','name',100,true)+input('الصف والشعبة (اختياري)','section',60)+input('النشاط أو الإنجاز','activity',120,true)+
  '<label class="ac53-wide">عبارة التقدير (نص حر)<textarea name="reason" maxlength="450">'+safe(draft.reason)+'</textarea></label>'+
- '<fieldset class="ac53-logo-fields"><legend>شعار المدرسة / الصورة العلوية اليمنى (اختياري)</legend><label>رابط الصورة المباشر (HTTPS)<input name="schoolLogoUrl" type="url" maxlength="2048" placeholder="https://example.org/logo.png" value="'+safe(draft.schoolLogoUrl)+'"></label>'+input('الوصف أسفل الصورة (اختياري)','schoolLogoCaption',120)+'<button type="button" data-ac53="clear-logo" class="hub-secondary">إزالة الصورة والوصف</button><small>عند ترك الحقلين فارغين، يبقى موضع شعار المدرسة فارغًا دون ظهور علم عُمان أو أي صورة بديلة.</small><span class="ac53-logo-status" role="status"></span></fieldset>'+
+ '<fieldset class="ac53-logo-fields"><legend>شعار المدرسة / الصورة العلوية اليمنى (اختياري)</legend><label>رابط الصورة المباشر (HTTPS)<input name="schoolLogoUrl" type="url" maxlength="2048" placeholder="https://example.org/logo.png" value="'+safe(draft.schoolLogoUrl)+'"></label>'+input('الوصف أسفل الصورة (اختياري)','schoolLogoCaption',120)+'<button type="button" data-ac53="clear-logo" class="hub-secondary">إزالة الصورة والوصف</button><label>إرفاق شعار المدرسة من الجهاز (JPG أو PNG أو WebP)<input id="ac53-logo-file" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" data-ac53="save-local-logo" class="hub-secondary">حفظ الصورة المرفقة كخيار جاهز</button><button type="button" data-ac53="use-local-logo" class="hub-secondary">استخدام شعار المدرسة المحفوظ</button><button type="button" data-ac53="forget-local-logo" class="hub-secondary">حذف الشعار المحفوظ من الجهاز</button><small>أرفق صورة من جهازك أو استخدم رابط HTTPS. يمكن حفظ صورة الشعار فقط في هذا المتصفح لاستخدامها لاحقًا. لا تُحفظ بيانات الطلاب ولا تُرفع الصورة إلى قاعدة البيانات. اترك الخيارات فارغة لطباعة الشهادة بلا شعار.</small><span class="ac53-logo-status" role="status"></span></fieldset>'+
  input('الوزارة (اختياري)','ministry',90)+input('المدرسة / الجهة','school',100)+input('اسم المنصة أو الجهة المانحة','issuer',90)+
  '<label>التاريخ<input type="date" name="date" value="'+safe(draft.date)+'"></label>'+input('العام الدراسي','year',30)+
  input('الصفة الأولى','sign1',60)+input('اسم الموقّع الأول','name1',100)+input('الصفة الثانية','sign2',60)+input('اسم الموقّع الثاني','name2',100)+
  '<label>ألوان التصميم'+select('theme',[['gold','القالب العُماني الأصلي'],['blue','أزرق'],['green','أخضر وذهبي']])+'</label><label>اتجاه الورق'+select('orientation',[['landscape','A4 أفقي'],['portrait','A4 عمودي']])+'</label></div>'+
  '<div class="ac53-actions"><button type="submit" class="hub-primary">طباعة الشهادة / حفظ PDF</button><button type="button" data-ac53="preview" class="hub-secondary">معاينة الشهادة</button><button type="button" data-ac53="word" class="hub-secondary">تصدير Word</button><button type="button" data-ac53="reset" class="hub-secondary">شهادة جديدة / مسح البيانات</button></div></form><p class="ac53-hint">هذه شهادة تحفيزية قابلة للتعبئة؛ لا تُعد شهادة درجات رسمية. لا تُحفظ بيانات الشهادة في قاعدة البيانات، وتبقى المسودة في هذه الجلسة فقط.</p><div id="ac53-preview" class="ac53-preview" aria-live="polite">'+paper(draft,true)+'</div></section>';
 }
-function read(){if(!authorized())return false;const f=document.getElementById('ac53-form');if(!f)return false;const d=new FormData(f);for(const k of Object.keys(draft)){if(d.has(k))draft[k]=String(d.get(k)).trim()}if(!palette[draft.theme])draft.theme='gold';draft.orientation=draft.orientation==='portrait'?'portrait':'landscape';return true}
-function preview(){if(!read())return;const area=document.getElementById('ac53-preview');if(area)area.innerHTML=paper(draft,true);const status=modal()?.querySelector('.ac53-logo-status');if(status)status.textContent=draft.schoolLogoUrl&&!logoUrl(draft.schoolLogoUrl)?'أدخل رابط صورة مباشرًا يبدأ بـ https:// أو اتركه فارغًا.':''}
+function read(){if(!authorized())return false;const f=document.getElementById('ac53-form');if(!f)return false;const d=new FormData(f);for(const k of Object.keys(draft)){if(d.has(k))draft[k]=String(d.get(k)).trim()}if(draft.schoolLogoUrl)draft.schoolLogoData='';if(!palette[draft.theme])draft.theme='gold';draft.orientation=draft.orientation==='portrait'?'portrait':'landscape';return true}
+function preview(){if(!read())return;const area=document.getElementById('ac53-preview');if(area)area.innerHTML=paper(draft,true);const status=modal()?.querySelector('.ac53-logo-status');if(status)status.textContent=draft.schoolLogoUrl&&!logoUrl(draft.schoolLogoUrl)?'أدخل رابط صورة مباشرًا يبدأ بـ https:// أو اتركه فارغًا.':localLogo(draft.schoolLogoData)?'الشعار المرفق جاهز للمعاينة والطباعة.':''}
 function valid(){if(!read())return false;const f=document.getElementById('ac53-form');if(!f.reportValidity())return false;if(draft.schoolLogoUrl&&!logoUrl(draft.schoolLogoUrl)){alert('رابط شعار المدرسة غير صالح. استخدم رابط HTTPS مباشرًا أو اتركه فارغًا.');return false;}if(!draft.title||!draft.name||!draft.activity){alert('أدخل عنوان الشهادة واسم الطالب والنشاط.');return false}return true}
 function printCert(){
  if(!valid())return;
@@ -66,6 +69,19 @@ function word(){
 }
 /* Keep the editor outside #app. It is not destroyed by background page render.
    Local listeners prevent generic navigation handlers from receiving editing events. */
+async function attachLocalLogo(file,d,form){
+ const status=d.querySelector('.ac53-logo-status');
+ if(!file)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){status.textContent='اختر صورة JPG أو PNG أو WebP بحجم لا يتجاوز 10 ميغابايت.';return}
+ const ticket=Symbol();d._logoTicket=ticket;status.textContent='جارٍ تجهيز الصورة…';
+ try{
+  const img=await createImageBitmap(file);let data;
+  try{const ratio=Math.min(1,650/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);data=canvas.toDataURL('image/png');if(!localLogo(data))data=canvas.toDataURL('image/jpeg',0.9)}finally{img.close()}
+  if(!authorized()||modal()!==d||d._logoTicket!==ticket)return;
+  if(!localLogo(data))throw Error('invalid image');
+  form.elements.namedItem('schoolLogoUrl').value='';draft.schoolLogoUrl='';draft.schoolLogoData=data;preview();
+ }catch{if(modal()===d&&d._logoTicket===ticket)status.textContent='تعذر قراءة الصورة؛ اختر ملف صورة صالحًا.'}
+}
 function closeEditor(){const d=modal();if(!d)return;if(d.open)d.close();d.remove()}
 function openEditor(){
  if(!allowed())return;
@@ -79,10 +95,10 @@ function openEditor(){
  const stop=e=>e.stopPropagation();
  for(const type of ['keydown','keyup','keypress','pointerdown','pointerup','mousedown','mouseup','focusin','focusout'])d.addEventListener(type,stop);
  d.addEventListener('input',e=>{e.stopPropagation();if(e.target.closest('#ac53-form'))preview()});
- d.addEventListener('change',e=>{e.stopPropagation();if(!authorized()){closeEditor();return}if(e.target.id==='ac53-roster'&&e.target.value!==''){const s=auth.students?.[Number(e.target.value)];if(s){form.elements.namedItem('name').value=s.full_name||s.display_name||'';form.elements.namedItem('section').value=s.class_name||''}}preview()});
+ d.addEventListener('change',e=>{e.stopPropagation();if(!authorized()){closeEditor();return}if(e.target.id==='ac53-logo-file'){void attachLocalLogo(e.target.files?.[0],d,form);return}if(e.target.name==='schoolLogoUrl')d._logoTicket=null;if(e.target.id==='ac53-roster'&&e.target.value!==''){const s=auth.students?.[Number(e.target.value)];if(s){form.elements.namedItem('name').value=s.full_name||s.display_name||'';form.elements.namedItem('section').value=s.class_name||''}}preview()});
  form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(authorized())printCert()});
  d.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const fields=[...form.querySelectorAll('input,textarea,select')];fields[fields.indexOf(e.target)+1]?.focus()}});
- d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ac53]');if(!b)return;if(b.dataset.ac53==='close'){read();closeEditor()}else if(!authorized()){closeEditor()}else if(b.dataset.ac53==='clear-logo'){form.elements.namedItem('schoolLogoUrl').value='';form.elements.namedItem('schoolLogoCaption').value='';preview()}else if(b.dataset.ac53==='preview'){preview();d.querySelector('#ac53-preview')?.scrollIntoView({block:'nearest'})}else if(b.dataset.ac53==='word')word();else if(b.dataset.ac53==='reset'){if(!confirm('مسح بيانات الطالب والنشاط وبدء شهادة جديدة مع الاحتفاظ بشعار المدرسة؟'))return;draft={...defaults(),schoolLogoUrl:draft.schoolLogoUrl,schoolLogoCaption:draft.schoolLogoCaption};closeEditor();openEditor()}});
+ d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ac53]');if(!b)return;if(b.dataset.ac53==='close'){read();closeEditor()}else if(!authorized()){closeEditor()}else if(b.dataset.ac53==='clear-logo'){d._logoTicket=null;draft.schoolLogoData='';form.elements.namedItem('schoolLogoUrl').value='';form.elements.namedItem('schoolLogoCaption').value='';d.querySelector('#ac53-logo-file').value='';preview()}else if(b.dataset.ac53==='save-local-logo'){read();const status=d.querySelector('.ac53-logo-status');const data=localLogo(draft.schoolLogoData);if(!data){status.textContent='أرفق شعار المدرسة من جهازك أولًا.';return}try{localStorage.setItem(LOGO_STORAGE,data);status.textContent='حُفظ شعار المدرسة في هذا المتصفح كخيار جاهز.'}catch{status.textContent='تعذر حفظ الصورة في المتصفح؛ يمكنك استخدامها في هذه الجلسة.'}}else if(b.dataset.ac53==='use-local-logo'){const data=savedLogo(),status=d.querySelector('.ac53-logo-status');if(!data){status.textContent='لا يوجد شعار محفوظ؛ أرفق الصورة أولًا.';return}d._logoTicket=null;form.elements.namedItem('schoolLogoUrl').value='';draft.schoolLogoUrl='';draft.schoolLogoData=data;preview()}else if(b.dataset.ac53==='forget-local-logo'){try{localStorage.removeItem(LOGO_STORAGE);d.querySelector('.ac53-logo-status').textContent='أزيل خيار الشعار المحفوظ من هذا المتصفح؛ يمكنك إزالة الشعار الحالي أيضًا.'}catch{d.querySelector('.ac53-logo-status').textContent='تعذر حذف الشعار المحفوظ.'}}else if(b.dataset.ac53==='preview'){preview();d.querySelector('#ac53-preview')?.scrollIntoView({block:'nearest'})}else if(b.dataset.ac53==='word')word();else if(b.dataset.ac53==='reset'){if(!confirm('مسح بيانات الطالب والنشاط وبدء شهادة جديدة مع الاحتفاظ بشعار المدرسة؟'))return;draft={...defaults(),schoolLogoUrl:draft.schoolLogoUrl,schoolLogoCaption:draft.schoolLogoCaption,schoolLogoData:draft.schoolLogoData};closeEditor();openEditor()}});
  d.addEventListener('cancel',e=>{e.preventDefault();read();closeEditor()});
  d.showModal();
 }
