@@ -82,11 +82,17 @@ function ac24MemberRoster(){
   '<strong>'+ac24Safe(m.name)+'</strong><small>'+ac24Safe(m.class_name)+'</small>'+
   '<p><b>المهام:</b> '+ac24Safe(m.role_tasks||'تُحدَّد مهام المنصب من المشرف الرئيسي')+'</p></article>').join('')+'</div>';
 }
+function ac24LessonPresentation(task){
+ const match=String(task.details||'').match(/(?:^|\n)رابط عرض الدرس:\s*(https:\/\/[^\s]+)/);
+ if(!match)return '';
+ try{const u=new URL(match[1]);if(u.protocol!=='https:'||u.username||u.password)return '';
+ return '<p><a class="ac24-lesson-open" href="'+ac24Safe(u.href)+'" target="_blank" rel="noopener noreferrer">فتح عرض الدرس — المعلم الصغير ↗</a></p>'}catch{return ''}
+}
 function ac24MemberTaskList(){
  if(!AC24.tasks.length)return '<p class="ac24-note">لا توجد مهام فردية مسندة لك حتى الآن.</p>';
  return '<div class="ac24-task-list">'+AC24.tasks.map(t=>
   '<article><div><strong>'+ac24Safe(t.title)+'</strong><span class="ac24-state">'+ac24Safe(ac24Status(t.status))+'</span></div>'+
-  (t.details?'<p>'+ac24Safe(t.details)+'</p>':'')+
+  (t.details?'<p>'+ac24Safe(t.details)+'</p>':'')+ac24LessonPresentation(t)+
   (t.due_date?'<small>الموعد المحدد: '+ac24Safe(t.due_date)+'</small>':'')+
   (t.status!=='completed'?'<button type="button" data-ac24-progress="'+ac24Safe(t.id)+'" data-status="'+(t.status==='assigned'?'in_progress':'completed')+'">'+
   (t.status==='assigned'?'بدأت تنفيذ المهمة':'تم إنجاز المهمة')+'</button>':'')+'</article>').join('')+'</div>';
