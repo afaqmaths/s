@@ -61,7 +61,7 @@ const SS_STRATEGIES=['دائرة الضوء (بقعة الضوء)','المعلم
 const SS_ACTIVITIES=['فردي','ثنائي','جماعي','تعاوني','تنافسي','تطبيقي','استقصائي','محسوس','رقمي','حركي','علاجي','إثرائي','ختامي'];
 const SS_MATERIALS=['الكتاب المدرسي','كتاب النشاط','بطاقات الأعداد','مجسمات ثلاثية الأبعاد','مكعبات العد','أشكال هندسية','مسطرة وفرجار','أكواب','لوحة المئة','شبكات مربعات','النقود التعليمية','ساعة تدريبية','نماذج ورقية','سبورات صغيرة'];
 const SS_DIGITAL=['السبورة الذكية','عرض تقديمي','صور ومقاطع','محاكاة رياضية','أنشطة تفاعلية','QR','رابط تعليم إلكتروني','ملف PDF'];
-const SS_APPS=['GeoGebra','Polypad (Amplify)','Microsoft Teams','Microsoft PowerPoint','Microsoft Sway','Microsoft Whiteboard','Google Classroom','Google Forms','Google Slides','Google Sheets','Google Docs','Canva','Desmos','Kahoot','Wordwall','Wayground / Quizizz','Scratch','YouTube','H5P'];
+const SS_APPS=['Lovable','GeoGebra','Polypad (Amplify)','Microsoft Teams','Microsoft PowerPoint','Microsoft Sway','Microsoft Whiteboard','Google Classroom','Google Forms','Google Slides','Google Sheets','Google Docs','Canva','Desmos','Kahoot','Wordwall','Wayground / Quizizz','Scratch','YouTube','H5P'];
 const SS_ASSESSMENTS=['قبلي','تشخيصي','شفوي','ملاحظة الأداء','تكويني','تقويم الأقران','تقييم ذاتي','عبارات أستطيع','ورقة عمل','تذكرة الخروج','ختامي','واجب منزلي','سؤال استدلالي','تصحيح فوري','مشروع وتطبيق'];
 const SS_EXAMS=[
  {name:'رياضيات السادس — امتحان الوزارة السابق (الدور الأول، الفصل الأول ٢٠٢٣/٢٠٢٤)',url:'https://main.moe.gov.om/images/zawity/file/Book287473.pdf',source:'ملف PDF من نطاق الوزارة'},
@@ -99,7 +99,7 @@ function ssRecordList(type){
  '<div><strong>'+ssEsc(r.title)+'</strong><small>'+ssEsc(r.unit||'')+(r.lesson?' • '+ssEsc(r.lesson):'')+
  (r.body?.is_sample?' • نموذج استرشادي مستخلص من الملف المرفق':'')+' • تحديث: '+ssEsc((r.updated_at||'').slice(0,10))+'</small></div>'+
  '<div><button type="button" class="soft" data-ss-edit="'+r.id+'">تحرير</button>'+
- '<button type="button" class="outline" data-ss-print="'+r.id+'">طباعة السجل A4</button>'+
+ '<button type="button" class="outline" data-ss-print="'+r.id+'">طباعة السجل A4</button>'+(type==='lesson_plan'?'<button type="button" class="primary" data-lp56-open="'+ssEsc(r.id)+'">العرض والباركود والمشاركة والتقويم</button>':'')+
  (auth.user?.role==='supervisor'?'<button type="button" class="outline" data-ss-archive="'+r.id+'">أرشفة</button>':'')+'</div></article>').join('')+'</div>';
 }
 function ssYearsAndTerm(){
@@ -207,8 +207,8 @@ function ssLessonForm(){
  '<label class="ss-field"><span>أيام التدريس (تاريخ في كل سطر)</span>'+
  '<textarea name="teach_days" id="ssTeachDays" rows="3">'+ssEsc((b.teach_days||[]).join('\n'))+'</textarea>'+
  '<div class="ss-date-helper"><input type="date" id="ssDayPicker"><button type="button" class="soft" id="ssAddDay">إضافة يوم</button></div></label></div>'+
- suggested+free('أهداف إضافية / مخرجات التعلم (هدف في كل سطر)','custom_objectives',4)+
- '<div class="ss-grid">'+free('التعلم القبلي / التهيئة / التمهيد','prior_learning',3)+
+ suggested+free('أهداف إضافية / مخرجات التعلم (هدف في كل سطر)','custom_objectives',4)+free('عبارات أستطيع (الفهم، التطبيق، الاستدلال)','can_do',4)+
+ '<div class="ss-grid">'+free('التمهيد / إثارة الدافعية','warmup',3)+free('التعلم القبلي','prior_learning',3)+
  free('النشاط الأساسي: المهمة، السؤال، خطوات التنفيذ','main_activity',5)+'</div>'+
  '<h4>أنماط الأنشطة التعليمية (اختيار متعدد)</h4>'+checked('activities',SS_ACTIVITIES)+
  free('وصف النشاط الفردي والثنائي والجماعي','activity_details',4)+
@@ -217,17 +217,17 @@ function ssLessonForm(){
  '<h4>وسائل تعليمية محسوسة</h4>'+checked('physical_resources',SS_MATERIALS)+
  free('وسائل محسوسة إضافية','extra_physical_resources',2)+
  '<h4>وسائل تعليمية غير محسوسة ورقمية</h4>'+checked('digital_resources',SS_DIGITAL)+
- '<h4>البرامج والتطبيقات التعليمية</h4>'+checked('apps',SS_APPS)+
+ '<h4>البرامج والتطبيقات التعليمية</h4><div class="lp56-lovable"><strong>Lovable — البرنامج الأساسي لصياغة الدروس التفاعلية</strong><p>افتح البرنامج، صغ الدرس ثم انشر المشروع وألصق رابط عرضه المنشور هنا.</p><a href="https://lovable.dev/" target="_blank" rel="noopener noreferrer">فتح Lovable ↗</a></div>'+ssInp('رابط عرض الدرس المنشور HTTPS','presentation_url',b.presentation_url||'','url','maxlength="1000" placeholder="https://..."')+checked('apps',SS_APPS)+
  free('برامج وتطبيقات إضافية','extra_apps',2)+
  free('روابط العروض والألعاب والمحاكاة والفيديو والمرفقات (رابط لكل سطر)','resource_links',3)+
  '<h4>التقويم بأنواعه (اختيار متعدد)</h4>'+checked('assessment_types',SS_ASSESSMENTS)+
  '<div class="ss-grid">'+free('التقويم القبلي','diagnostic_assessment',2)+
  free('التقويم التكويني أثناء الدرس','formative',3)+
  free('التقويم الختامي / تذكرة الخروج','final_assessment',3)+
- free('أسئلة الدرس وأسئلة الاختبارات بحسب الأهداف','assessment_questions',4)+
+ free('الأسئلة الاستقرائية / الاستدلالية','inductive_questions',4)+free('أسئلة الدرس وأسئلة الاختبارات بحسب الأهداف','assessment_questions',4)+
  free('الواجب المنزلي','homework',3)+
  free('نشاط إثرائي للطلاب المتفوقين','enrichment',3)+
- free('نشاط علاجي للطلاب ذوي الصعوبات','remedial',3)+
+ free('أسئلة ونشاط علاجي للطلاب ذوي الصعوبات','remedial',3)+free('ورقة العمل (نص قابل للطباعة)','worksheet_text',6)+ssInp('رابط ورقة العمل أو PDF (اختياري)','worksheet_url',b.worksheet_url||'','url','maxlength="1000" placeholder="https://..."')+
  free('تأمل المعلم والتغذية الراجعة','reflection',3)+
  free('ملاحظات / أدلة وشواهد','notes',3)+'</div>'+
  '<button type="submit" class="primary">💾 حفظ تحضير الدرس في سجل المعلم</button></form>'+
@@ -284,6 +284,7 @@ function ssCollectForm(form){
  if(type==='lesson_plan'){
   const arr=['classes','activities','strategies','physical_resources','digital_resources','apps','assessment_types'];
   for(const key of arr)body[key]=f.getAll(key).map(ssStr).filter(Boolean);
+  for(const key of ['presentation_url','worksheet_url']){const val=ssStr(f.get(key));if(val){try{const u=new URL(val);if(u.protocol!=='https:'||u.username||u.password)throw Error('url')}catch{throw Error('استخدم رابط HTTPS صالحًا للعرض وورقة العمل.')}}}
   const selected=f.getAll('learning_objectives').map(ssStr);
   body.learning_objectives=ssUniq([...selected,...ssItems(f.get('custom_objectives'))]);
   body.teach_days=ssUniq(ssItems(f.get('teach_days')));
@@ -304,11 +305,11 @@ function ssCollectForm(form){
   body};
 }
 async function ssSaveRecord(form){
- const payload=ssCollectForm(form);
+ let payload;try{payload=ssCollectForm(form)}catch(err){window.alert(err.message);return}
  if(!payload){ssState.error='يجب إدخال عنوان السجل.';render();return}
  try{
   await api('save_teacher_record',payload);
-  ssState.editing=null;ssState.error='';auth.message='تم حفظ السجل في قاعدة البيانات مع المحافظة على نسخ التعديلات السابقة.';
+  ssState.editing=null;ssState.lessonDraft=null;ssState.error='';auth.message='تم حفظ السجل في قاعدة البيانات مع المحافظة على نسخ التعديلات السابقة.';
   await ssLoadRecords();
  }catch(err){ssState.error=err.message;render()}
 }
@@ -533,7 +534,7 @@ function ssPrintableRecord(record){
  pacing:'التوزيع الزمني',teaching_methods:'طرائق التدريس',
  assessment_plan:'الخطة التقويمية',intervention:'المتابعة والتمايز',
  date_prepared:'تاريخ الإعداد',teach_days:'أيام التدريس',classes:'الشعب',
- learning_objectives:'الأهداف / المخرجات',prior_learning:'التعلم القبلي',
+ learning_objectives:'الأهداف / المخرجات',can_do:'عبارات أستطيع',warmup:'التمهيد',prior_learning:'التعلم القبلي',presentation_url:'رابط العرض المنشور',worksheet_text:'ورقة العمل',worksheet_url:'رابط ورقة العمل',inductive_questions:'الأسئلة الاستقرائية / الاستدلالية',
  main_activity:'النشاط الأساسي',activities:'أنماط الأنشطة',activity_details:'تفاصيل الأنشطة',
  strategies:'الاستراتيجيات',physical_resources:'المصادر المحسوسة',
  digital_resources:'المصادر غير المحسوسة',apps:'التطبيقات',
@@ -615,7 +616,7 @@ staffPanel=function(){
 const ssRefresh=()=>{auth.message='';render()};
 const ssChooseTeacherRecord=id=>{
  const item=ssState.records.find(x=>String(x.id)===String(id));if(!item)return;
- ssState.editing=item;
+ ssState.editing=item;ssState.lessonDraft=null;
  ssState.lessonUnit=item.unit||'';
  ssState.lessonName=item.lesson||'';
  const mapping={motto:'motto',egada_goal:'goals',initiative:'initiatives',annual_plan:'annual',
