@@ -153,6 +153,7 @@ function install(){
  document.addEventListener("submit",function(e){if(e.target.id==="afaq-school-schedule-form"){e.preventDefault();saveForm(e.target)}});
  var observer=new MutationObserver(function(){if(pending)return;pending=true;queueMicrotask(function(){pending=false;inject()})});
  var root=$("#app");if(root)observer.observe(root,{childList:true,subtree:true});
+ if(page()==="dashboard"&&editor())render();
  inject();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
