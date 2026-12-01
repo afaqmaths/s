@@ -7,7 +7,7 @@ const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const today=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=k=>p.find(x=>x.type===k)?.value;return v('year')+'-'+v('month')+'-'+v('day')};
 const defaults=()=>({ministry:'وزارة التعليم',school:'مدرسة الحسين بن علي للتعليم الأساسي',issuer:'منصة آفاق ماث',title:'شهادة تقدير',name:'',section:'',activity:'',reason:'تقديرًا لجهوده المتميزة ومشاركته الفاعلة، مع أطيب الأمنيات له بدوام التفوق والنجاح.',date:today(),year:'2026 / 2027',sign1:'معلم المادة',name1:'الأستاذ سعيد بن جمعة بن عبدالله البريكي',sign2:'مدير المدرسة',name2:'الأستاذ عبد الله بن علي العيسائي',theme:'gold',orientation:'landscape',schoolLogoUrl:'',schoolLogoCaption:'',schoolLogoData:''});
 let draft=defaults(),owner=null;
-const allowed=()=>canEdit()&&state.page==='dashboard'&&auth.section==='hub_print';
+const allowed=()=>canEdit()&&state.page==='dashboard'&&['hub_print','official_register'].includes(auth.section);
 const authorized=()=>canEdit()&&!!auth.token&&owner===auth.token;
 const modal=()=>document.getElementById('ac53-dialog');
 function session(){const t=auth.token||auth.user;if(owner!==t){draft=defaults();owner=t}}
@@ -102,6 +102,16 @@ function openEditor(){
  d.addEventListener('cancel',e=>{e.preventDefault();read();closeEditor()});
  d.showModal();
 }
+/* Launch the original Oman appreciation certificate with the saved A result and rank. */
+window.afaqOpenAPointsCertificate=function(row){
+ if(!allowed()||auth.section!=='official_register'||!row||!Number.isInteger(row.net)||row.net<0||row.net>100)return false;
+ session();if(!authorized())return false;
+ if(draft.name&&!confirm('استبدال بيانات مسودة الشهادة الحالية بنتيجة الطالب المختار؟'))return false;
+ closeEditor();
+ const logo={schoolLogoUrl:draft.schoolLogoUrl,schoolLogoCaption:draft.schoolLogoCaption,schoolLogoData:draft.schoolLogoData};
+ draft={...defaults(),...logo,name:String(row.name||'').slice(0,100),section:String(row.section||'').slice(0,80),activity:'التميز في نقاط A — الفصل الدراسي '+(row.term===2?'الثاني':'الأول'),reason:('تقديرًا لمشاركته الفاعلة وجهوده المتميزة. صافي نقاط A: '+row.net+' من 100. الترتيب في الشعبة: '+row.classRank+' من '+row.classCount+'، والترتيب بين الشعب الثلاث: '+row.allRank+' من '+row.allCount+' (بين الطلاب ذوي الرصد المحفوظ).').slice(0,450)};
+ openEditor();return !!modal()?.open;
+};
 const oldList=hubPrintableList;
 hubPrintableList=function(){const list=oldList();return canEdit()?[[KEY,'شهادة تقدير مخصصة — القالب العُماني','تعبئة حرة لأي نشاط'],...list]:list};
 const oldCenter=hubPrintCenter;
