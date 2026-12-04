@@ -76,6 +76,8 @@ function openDetail(row,key){
  dlg.addEventListener('cancel',()=>{setTimeout(closeDialog,0)});dlg.showModal();
 }
 ssLessonForm=function(){if(!allowed())return '<p class="notice">التحضير للحسابات المخوّلة فقط.</p>';resetContext();return register()+(ui.edit?'<section class="lm-editor"><header><h2>تحرير التحضير المحدد / الاستيراد</h2><button type="button" class="outline" data-lm-return>العودة إلى الجدول</button></header>'+originalForm()+'</section>':'')};
+const originalSave=ssSaveRecord;
+ssSaveRecord=async function(form){const matrix=scope()&&form?.dataset.type==='lesson_plan',token=auth.token,year=ssState.year,term=ssState.term;const ok=await originalSave(form);if(ok&&matrix&&scope()&&token===auth.token&&year===ssState.year&&term===ssState.term){ui.edit=false;ui.focus='';render()}return ok};
 const oldRender=render;render=function(...args){if(!scope())closeDialog();return oldRender.apply(this,args)};
 document.addEventListener('click',ev=>{
  if(!scope())return;
