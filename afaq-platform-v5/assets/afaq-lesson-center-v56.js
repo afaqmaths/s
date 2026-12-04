@@ -11,7 +11,7 @@ function close(){generation++;if(dlg){if(dlg.open)dlg.close();dlg.remove()}dlg=n
 function message(id,txt){const el=dlg?.querySelector('#'+id);if(el)el.textContent=txt}
 const txt=(v)=>Array.isArray(v)?v.join('، '):String(v??'');
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Muscat',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const labels=[['learning_objectives','أهداف التعلم'],['can_do','عبارات أستطيع'],['warmup','التمهيد'],['prior_learning','التعلم القبلي'],['main_activity','النشاط الأساسي'],['activity_details','الأنشطة الفردية والثنائية والجماعية'],['strategies','الاستراتيجيات'],['physical_resources','الوسائل المحسوسة'],['digital_resources','الوسائل الرقمية'],['apps','البرامج التعليمية'],['formative','التقويم التكويني'],['final_assessment','التقويم الختامي'],['inductive_questions','الأسئلة الاستقرائية / الاستدلالية'],['enrichment','النشاط الإثرائي'],['remedial','الأسئلة العلاجية'],['reinforcement','التعزيز'],['homework','الواجب المنزلي'],['assessment_questions','أسئلة الاختبارات'],['worksheet_text','ورقة العمل'],['worksheet_answers','نموذج إجابة المعلم']];
+const labels=[['learning_objectives','أهداف التعلم'],['can_do','عبارات أستطيع'],['warmup','التمهيد'],['prior_learning','التعلم القبلي'],['vocabulary','مفردات الدرس'],['exploration','لنستكشف'],['main_activity','النشاط الأساسي'],['activity_details','الأنشطة الفردية والثنائية والجماعية'],['strategies','الاستراتيجيات'],['physical_resources','الوسائل المحسوسة'],['digital_resources','الوسائل الرقمية'],['apps','البرامج التعليمية'],['formative','التقويم التكويني'],['final_assessment','التقويم الختامي'],['inductive_questions','الأسئلة الاستقرائية / الاستدلالية'],['enrichment','النشاط الإثرائي'],['remedial','الأسئلة العلاجية'],['reinforcement','التعزيز'],['homework','الواجب المنزلي'],['assessment_questions','أسئلة الاختبارات'],['worksheet_text','ورقة العمل'],['worksheet_answers','نموذج إجابة المعلم']];
 const activities=['التمهيد','التعلم القبلي','عبارات أستطيع','النشاط الأساسي','نشاط فردي','نشاط ثنائي','نشاط جماعي','المعلم الصغير','الأسئلة الاستقرائية','النشاط الإثرائي','النشاط العلاجي','التقويم الختامي','الواجب المنزلي','أسئلة الاختبارات','مشاركة أخرى'];
 function qr(link){
  if(!link||typeof QRCode!=='function')return '';
@@ -90,7 +90,7 @@ document.addEventListener('input',e=>{if(here()&&e.target.closest('#ssRecordForm
 /* Import is an explicit reviewable transfer; never fetch a private project with credentials in the browser. */
 let teaching=false,teachToken='',published=[],publishedToken='',publishedBusy=false,publishedLoaded=false,publishedError='';
 const importGroups=['learning_objectives','activities','strategies','physical_resources','digital_resources','apps','assessment_types'];
-const importText=['title','can_do','prior_learning','warmup','main_activity','activity_details','extra_strategies','extra_physical_resources','extra_apps','resource_links','diagnostic_assessment','formative','final_assessment','inductive_questions','assessment_questions','enrichment','remedial','reinforcement','homework','worksheet_text','worksheet_answers','app_project_url','presentation_url','worksheet_url'];
+const importText=['title','can_do','prior_learning','warmup','vocabulary','exploration','main_activity','activity_details','extra_strategies','extra_physical_resources','extra_apps','resource_links','diagnostic_assessment','formative','final_assessment','inductive_questions','assessment_questions','enrichment','remedial','reinforcement','homework','worksheet_text','worksheet_answers','app_project_url','presentation_url','worksheet_url'];
 function importLesson(){
  const form=document.querySelector('#ssRecordForm[data-type="lesson_plan"]'),status=document.getElementById('afaqImportStatus');
  if(!form||!allowed()||!status)return;
@@ -126,8 +126,8 @@ function importLesson(){
  }catch(e){status.textContent='تعذر الاستيراد: '+String(e.message||e)}
 }
 function lessonFeed(club=false){
- const rows=published.filter(x=>club?x.to_club:x.to_student);
- const textKeys=[['learning_objectives','الأهداف'],['can_do','عبارات أستطيع'],['prior_learning','التعلم السابق'],['warmup','التمهيد'],['main_activity','النشاط الأساسي'],['activity_details','الأنشطة'],['inductive_questions','أسئلة الاستقراء'],['final_assessment','التقويم الختامي'],['enrichment','الإثراء'],['remedial','العلاج'],['reinforcement','التعزيز'],['homework','الواجب'],['worksheet_text','ورقة العمل']];
+ const rows=published.filter(x=>club?x.to_club:x.to_student).sort(ssCurriculumSort);
+ const textKeys=[['learning_objectives','الأهداف'],['can_do','عبارات أستطيع'],['prior_learning','التعلم السابق'],['warmup','التمهيد'],['vocabulary','مفردات الدرس'],['exploration','لنستكشف'],['main_activity','النشاط الأساسي'],['activity_details','الأنشطة'],['inductive_questions','أسئلة الاستقراء'],['final_assessment','التقويم الختامي'],['enrichment','الإثراء'],['remedial','العلاج'],['reinforcement','التعزيز'],['homework','الواجب'],['worksheet_text','ورقة العمل']];
  const body=publishedError?'<p>'+safe(publishedError)+'</p>':!publishedLoaded?'<p>جارٍ تحميل الدروس المنشورة…</p>':!rows.length?'<p>لا توجد دروس منشورة لك حاليًا.</p>':rows.map(row=>{
   const b=row.content||{},link=url(b.presentation_url),worksheet=url(b.worksheet_url);
   return '<article class="lp56-section"><h3>'+safe(row.lesson||row.title)+'</h3><p>'+safe(row.unit||'')+'</p>'+(club?'<p>درس جاهز للتدريب على التدريس المصور بعد مراجعة المعلم.</p>':'')+(link?'<a class="primary" target="_blank" rel="noopener noreferrer" href="'+safe(link)+'">فتح الدرس التفاعلي</a>':'')+(worksheet?'<p><a target="_blank" rel="noopener noreferrer" href="'+safe(worksheet)+'">فتح ورقة العمل الأصلية</a></p>':'')+textKeys.filter(([k])=>txt(b[k]).trim()).map(([k,l])=>'<details><summary>'+safe(l)+'</summary><p style="white-space:pre-wrap">'+safe(txt(b[k]))+'</p></details>').join('')+'</article>';
@@ -157,7 +157,7 @@ hubStaffNav=function(){return teaching&&allowed()?teacherNav():prevNav()};
 hubStaffDashboard=function(){
  if(!allowed())return prevDash();
  if(!teaching)return prevDash()+'<section class="lp56-home"><h2>حساب المعلم</h2><p>واجهة أعمال التدريس ضمن الجلسة الحالية للمشرف.</p><button type="button" class="primary" data-afaq-teaching="enter">الدخول إلى صفحة المعلم</button></section>';
- return '<div class="container">'+ssBanner('صفحة المعلم','تحضير الدروس • التدريس • الدرجات • الطباعة')+teacherNav()+'<section class="lp56-home"><h2>منظومة آفاق للدروس</h2><p>دروسك المحفوظة في ورشة التحضير، وحساب Lovable.</p><button class="primary" type="button" data-tab="'+SECTION+'">ورشة التحضير ومكتبة الدروس</button> <a target="_blank" rel="noopener noreferrer" href="https://lovable.dev/">حساب Lovable</a></section><h3>آخر الدروس المحفوظة</h3>'+ (ssState.loadedYear===ssState.year?ssState.records.filter(r=>r.record_type==='lesson_plan').slice(0,15).map(r=>'<article class="lp56-section"><h3>'+safe(r.title)+'</h3><button type="button" data-afaq-teach-edit="'+safe(r.id)+'">تحرير التحضير</button> <button type="button" data-lp56-open="'+safe(r.id)+'">عرض وإدارة الحصة</button></article>').join(''):'<p>جارٍ جلب الدروس…</p>')+'<button class="outline" data-afaq-teaching="exit" type="button">العودة إلى حساب المشرف</button></div>';
+ return '<div class="container">'+ssBanner('صفحة المعلم','تحضير الدروس • التدريس • الدرجات • الطباعة')+teacherNav()+'<section class="lp56-home"><h2>منظومة آفاق للدروس</h2><p>دروسك المحفوظة في ورشة التحضير، وحساب Lovable.</p><button class="primary" type="button" data-tab="'+SECTION+'">ورشة التحضير ومكتبة الدروس</button> <a target="_blank" rel="noopener noreferrer" href="https://lovable.dev/">حساب Lovable</a></section><h3>آخر الدروس المحفوظة</h3>'+ (ssState.loadedYear===ssState.year?ssState.records.filter(r=>r.record_type==='lesson_plan').sort(ssCurriculumSort).map(r=>'<article class="lp56-section"><h3>'+safe(r.title)+'</h3><button type="button" data-afaq-teach-edit="'+safe(r.id)+'">تحرير التحضير</button> <button type="button" data-lp56-open="'+safe(r.id)+'">عرض وإدارة الحصة</button></article>').join(''):'<p>جارٍ جلب الدروس…</p>')+'<button class="outline" data-afaq-teaching="exit" type="button">العودة إلى حساب المشرف</button></div>';
 };
 staffPanel=function(){
  if(teaching&&allowed()&&!teacherRoutes.some(([id])=>id===auth.section))auth.section='overview';
@@ -177,5 +177,86 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-afaq-feed-refresh]'))void loadFeed(true);
  const b=ev.target.closest('[data-afaq-teaching]');
  if(b&&allowed()){teaching=b.dataset.afaqTeaching==='enter';teachToken=auth.token;auth.section='overview';render();}
+});
+
+let projectDraft=[],projectImportBusy=false;
+function projectEntries(x){
+ if(!x||typeof x!=='object'||!Array.isArray(x.lessons)||x.lessons.length<1||x.lessons.length>50)throw Error('أرفق ملف مشروع يحوي قائمة lessons من درس واحد إلى ٥٠ درسًا.');
+ if(Number(x.schema_version)!==1)throw Error('إصدار ملف المشروع غير مدعوم. استخدم schema_version: 1.');
+ if(typeof x.project_id!=='string'||!x.project_id.trim())throw Error('معرّف المشروع مطلوب.');
+ const seen=new Set(),keys=new Set();
+ return x.lessons.map((entry,i)=>{
+  try{
+   if(!entry||typeof entry!=='object'||Number(entry.grade)!==6||![1,2].includes(Number(entry.semester)))throw Error('حدد الصف السادس والفصل الدراسي.');
+   const semester=Number(entry.semester),unit=String(entry.unit||''),lesson=String(entry.lesson||'');
+   if(!(SS_CATALOG[semester]?.[unit]||[]).includes(lesson))throw Error('لم يطابق العنوان فهرس الكتاب: '+unit+' / '+lesson);
+   const key=String(entry.lesson_key||'').trim(),identity=JSON.stringify([semester,unit,lesson]);
+   if(!key||keys.has(key)||seen.has(identity))throw Error('معرّف أو درس مكرر في المشروع.');
+   keys.add(key);seen.add(identity);
+   const data=entry.body;
+   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('عناصر الدرس غير موجودة.');
+   const body={lesson_source:'Lovable',source_project_id:x.project_id.slice(0,200),source_lesson_key:key.slice(0,200),source_route:String(entry.source_route||'').slice(0,500),source_version:String(x.content_version||'').slice(0,200),lesson_number:String(entry.lesson_number||'').slice(0,50),publish_students:'لا',publish_club:'لا',classes:[],teach_days:[]};
+   for(const k of importGroups){
+    if(data[k]==null)continue;
+    if(!Array.isArray(data[k])||!data[k].every(v=>typeof v==='string'))throw Error('قائمة غير صالحة: '+k);
+    body[k]=data[k].map(v=>v.trim()).filter(Boolean);
+   }
+   for(const k of importText.filter(k=>k!=='title')){
+    if(data[k]==null)continue;
+    if(typeof data[k]==='string')body[k]=data[k].trim();
+    else if(Array.isArray(data[k])&&data[k].every(v=>typeof v==='string'))body[k]=data[k].join('\n');
+    else throw Error('عنصر غير صالح: '+k);
+    if(k.endsWith('_url')&&body[k]&&!url(body[k]))throw Error('رابط غير صالح: '+k);
+   }
+   if(!body.apps?.includes('Lovable'))body.apps=[...(body.apps||[]),'Lovable'];
+   if(!body.can_do&&!body.learning_objectives?.length&&!body.main_activity&&!body.worksheet_text&&!body.presentation_url)throw Error('لا يوجد محتوى تعليمي كافٍ.');
+   if(JSON.stringify(body).length>18000)throw Error('حجم المحتوى يتجاوز سعة سجل التحضير.');
+   return {valid:true,semester,unit,lesson,title:String(entry.title||lesson).slice(0,240),body};
+  }catch(err){return {valid:false,lesson:String(entry?.lesson||('الدرس '+(i+1))),error:err.message};}
+ }).sort((a,b)=>Number(b.valid)-Number(a.valid)||ssCurriculumSort(a,b));
+}
+async function previewProject(){
+ const host=document.getElementById('afaqProjectPreview'),input=document.getElementById('afaqLessonImport');
+ if(!host||!allowed()||projectImportBusy)return;
+ try{
+  projectDraft=projectEntries(JSON.parse(input.value));
+  const year=ssState.year,token=auth.token;
+  const fresh=await api('teacher_records',{academic_year:year});
+  if(token!==auth.token||year!==ssState.year||!host.isConnected)return;
+  const records=fresh.items||[];
+  projectDraft.forEach(item=>{if(item.valid)item.existing=records.some(r=>r.record_type==='lesson_plan'&&Number(r.semester)===item.semester&&r.unit===item.unit&&r.lesson===item.lesson)});
+  host.innerHTML='<h4>دروس المشروع مرتبة حسب فهرس الكتاب</h4>'+projectDraft.map((item,i)=>'<p><label><input type="checkbox" data-afaq-project-row="'+i+'" '+(item.valid&&!item.existing?'checked':'disabled')+'> '+safe(item.lesson)+'</label> — '+safe(!item.valid?item.error:item.existing?'موجود سابقًا؛ حرّره لتحديثه دون تكرار':item.unit+' • الفصل '+item.semester+' • '+(item.body.lesson_number||'رقم الدرس غير محدد'))+'</p>').join('')+'<button type="button" class="primary" id="afaqSaveProjectLessons">حفظ الدروس الجديدة كمسودات مستقلة</button><p>لن يتم استبدال أي درس سابق أو نشر درس للطلاب تلقائيًا.</p>';
+ }catch(err){projectDraft=[];host.textContent='تعذر استعراض المشروع: '+err.message}
+}
+async function saveProjectLessons(){
+ if(!allowed()||projectImportBusy)return;
+ const host=document.getElementById('afaqProjectPreview'),token=auth.token,year=ssState.year;
+ const selected=[...host.querySelectorAll('[data-afaq-project-row]:checked')].map(x=>projectDraft[Number(x.dataset.afaqProjectRow)]).filter(x=>x?.valid&&!x.existing);
+ if(!selected.length)return alert('اختر درسًا جديدًا أولًا.');
+ if(!confirm('حفظ '+selected.length+' درس كمسودات مستقلة دون نشر؟'))return;
+ projectImportBusy=true;let done=0,skipped=0;const errors=[];
+ host.querySelector('#afaqSaveProjectLessons').disabled=true;
+ try{
+  const fresh=await api('teacher_records',{academic_year:year});
+  const rows=fresh.items||[];
+  for(const item of selected){
+   if(token!==auth.token||year!==ssState.year)break;
+   if(rows.some(r=>r.record_type==='lesson_plan'&&Number(r.semester)===item.semester&&r.unit===item.unit&&r.lesson===item.lesson)){skipped++;continue;}
+   try{await api('save_teacher_record',{record_type:'lesson_plan',academic_year:year,semester:item.semester,unit:item.unit,lesson:item.lesson,title:item.title,body:item.body});done++;rows.push({...item,record_type:'lesson_plan'});}
+   catch(err){errors.push(item.lesson+': '+err.message)}
+  }
+ }catch(err){errors.push(err.message)}
+ finally{projectImportBusy=false;if(auth.token===token){alert('حُفظ '+done+' درس، وتُجاوز '+skipped+' درس موجود.'+(errors.length?'\n'+errors.join('\n'):''));await ssLoadRecords();}}
+}
+document.addEventListener('change',async ev=>{
+ if(ev.target.id!=='afaqLessonFile'||!allowed())return;
+ const file=ev.target.files?.[0],input=document.getElementById('afaqLessonImport');
+ if(!file||!input)return;
+ if(file.size>1000000){alert('ملف المشروع كبير؛ قسّمه إلى ملفات أصغر.');return;}
+ try{input.value=await file.text();await previewProject()}catch(err){alert(err.message)}
+});
+document.addEventListener('click',ev=>{
+ if(ev.target.closest('#afaqImportProject'))void previewProject();
+ if(ev.target.closest('#afaqSaveProjectLessons'))void saveProjectLessons();
 });
 })();
