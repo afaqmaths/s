@@ -78,3 +78,13 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 @media(max-width:820px){.academy-home-slide>.academy-theme-pair{grid-template-columns:minmax(140px,31%) minmax(0,1fr)}}
 @media(max-width:540px){.academy-home-slide>.academy-theme-pair{grid-template-columns:130px minmax(0,1fr);gap:8px}.academy-home-controls{padding:5px;gap:5px}.academy-home-controls-main strong{font-size:12px}.academy-home-controls button{font-size:11px;padding:4px 7px}}
 @media print{.academy-home-controls{display:none!important}}
+
+/* v64: compact home initiative directory; the original rich catalogue lives in math. */
+.academy-initiative-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px;margin:12px 0}
+.academy-initiative-summary-card{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid #c8dbe9;border-radius:12px;background:#fff;color:#194f78}
+.academy-initiative-summary-card>span{flex:0 0 42px;height:42px;display:grid;place-items:center;background:#e9f3fd;border-radius:9px;font-size:22px}
+.academy-initiative-summary-card strong,.academy-initiative-summary-card small{display:block;line-height:1.65}
+.academy-initiative-summary-card small{font-size:12px;color:#526c80}
+.academy-math-initiatives{margin:22px 0;scroll-margin-top:16px;min-width:0}
+.academy-math-initiatives .afaq-teacher-initiatives{width:100%;max-width:none}
+[data-academy-initiatives-entry]{margin:10px auto;display:block}
