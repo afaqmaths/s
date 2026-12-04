@@ -152,6 +152,8 @@ const prevClub=typeof ac24ModalContent==='function'?ac24ModalContent:null;
 if(prevClub)ac24ModalContent=function(){const h=prevClub.apply(this,arguments);return auth.user?.role==='student'&&AC24.member?h+lessonFeed(true):h};
 const prevNav=hubStaffNav,prevDash=hubStaffDashboard,prevPanel=staffPanel,prevRender=render;
 /* Use the original authenticated teaching workspace; no new credentials or role grants. */
+window.afaqTeacherNavigationView=()=>allowed()&&teaching&&teachToken===auth.token;
+window.afaqRestoreTeacherNavigation=value=>{teaching=value===true&&allowed();teachToken=auth.token;};
 window.afaqEnterTeacherWorkspace=function(){
  if(!allowed())return false;
  teaching=true;teachToken=auth.token;auth.section='overview';route('dashboard');return true;
