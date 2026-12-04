@@ -108,9 +108,48 @@ function tickHome(){
 
 const button=(route,title,desc,icon='✦')=>'<button class="academy-link-card" type="button" data-route="'+esc(route)+'"><span class="academy-card-icon">'+esc(icon)+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></button>';
 function directory(){
- return '<section class="academy-directory" aria-label="'+GROUP+'"><div class="academy-section-head"><h2>'+GROUP+'</h2><p>اختر المادة التعليمية، لكل بوابة محتواها وأقسامها المستقلة.</p></div><div class="academy-subject-grid">'+subjects.map(s=>{const a=settings(s.id);return button(PAGE+s.id,a.title||s.title,a.description||s.desc,s.icon)}).join('')+'</div>'+
+ return '<section id="academy-subject-directory" class="academy-directory" aria-label="'+GROUP+'"><div class="academy-section-head"><h2>'+GROUP+'</h2><p>اختر المادة التعليمية، لكل بوابة محتواها وأقسامها المستقلة.</p></div><div class="academy-subject-grid">'+subjects.map(s=>{const a=settings(s.id);return button(PAGE+s.id,a.title||s.title,a.description||s.desc,s.icon)}).join('')+'</div>'+
  (canManage()?'<button type="button" class="outline" data-academy-manage="home">إدارة ثيمات الرئيسية والبوابات التعليمية</button>':'')+'</section>';
 }
+
+/* Keep the existing educational cards, and add real entry points for academy-wide services. */
+function homeServiceCard(title,desc,tag,art,color,action,label){
+ return '<article class="afaq-about-rich-card afaq-about-rich-card--'+color+'"><div class="afaq-about-card-top"><span class="afaq-about-card-index">✦</span><span class="afaq-about-card-category">'+esc(tag)+'</span></div><span class="afaq-final-card-art academy-service-symbol" aria-hidden="true">'+esc(art)+'</span><div class="afaq-about-card-body"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p></div><button type="button" class="afaq-about-card-link" '+action+'>'+esc(label||'استكشف القسم')+' <span aria-hidden="true">↗</span></button></article>';
+}
+function enrichHomeServices(home){
+ const grid=home.querySelector('.afaq-about-rich-cards');if(!grid)return;
+ const original=[...grid.querySelectorAll('.afaq-about-rich-card')];
+ const brief={
+  learning:'دروس وأنشطة الرياضيات للصفوف الخامس إلى الثامن، وفق المحتوى المعتمد.',
+  question_bank:'أسئلة وتدريبات واختبارات تتدرج من الفهم إلى التطبيق والاستدلال.',
+  adaptive:'أنشطة علاجية وإثرائية وفق مستويات التعلم.',
+  teaching_initiatives:'خلاط الرياضيات وغربال الأعداد ومفتاح القسمة وغيرها من مبادرات الأستاذ سعيد.',
+  library:'كتب الرياضيات وتاريخ الأعداد والعلماء والمصادر المعرفية.',
+  contests:'نجوم آفاق والألعاب والتحديات الرياضية.',
+  audio:'القرآن الكريم والأحاديث والحكم والأناشيد والوسائط التعليمية.',
+  work:'أوراق العمل والمشروعات والمهام التطبيقية القابلة للطباعة.'
+ };
+ original.forEach(card=>{
+  const btn=card.querySelector('[data-route]'),route=btn?.dataset.route,desc=card.querySelector('.afaq-about-card-body p');
+  if(desc&&brief[route])desc.textContent=brief[route];
+  if(route==='teaching_initiatives'){btn.removeAttribute('data-route');btn.setAttribute('data-academy-initiatives','');btn.textContent='عرض المبادرات بالتفصيل ↗';}
+ });
+ grid.insertAdjacentHTML('afterbegin',
+  homeServiceCard('بوابات المناهج التعليمية','تسع بوابات مستقلة للرياضيات والعلوم واللغات والتربية الإسلامية وغيرها، تُضاف مواردها تدريجيًا.','مناهج ومعارف','▦','blue','data-academy-service="subjects"','استعرض بوابات المناهج')+
+  homeServiceCard('آفاق ماثس الرياضية','الرياضيات التفاعلية بجميع خدماتها الأصلية في بوابة مستقلة.','رياضيات','π','cyan','data-route="academy_math"','دخول بوابة الرياضيات')
+ );
+ const more=document.createElement('details');more.className='academy-services-more';more.innerHTML='<summary>استكشف المزيد من خدمات الأكاديمية وآفاق ماثس الرياضية</summary><div class="afaq-final-about-cards afaq-about-rich-cards">'+
+ homeServiceCard('منظومة آفاق للدروس','تحضير الدروس وLovable وأوراق العمل والطباعة، للحسابات المخوّلة.','أعمال المعلم','▤','blue','data-academy-staff="lesson_preparation"','فتح التحضير')+
+ homeServiceCard('درجات الطلاب والتقويم','متابعة الدرجات المعتمدة وسجل الرصد بحسب صلاحيات الحساب.','متابعة وتقويم','✓','green','data-academy-staff="official_register"','فتح الدرجات')+
+ homeServiceCard('بوابة ولي الأمر','متابعة بيانات الأبناء ونتائجهم المصرح بها والتواصل مع المشرف.','أسرة ومدرسة','♡','rose','data-route="parent"','دخول ولي الأمر')+
+ homeServiceCard('الدعم والتواصل','الاستفسارات والاقتراحات والتواصل مع إدارة المنصة.','تواصل','✉','teal','data-route="support"','فتح الدعم والتواصل')+
+ homeServiceCard('لوحة الشرف','تكريم الطلبة وعرض الإنجازات المنشورة المعتمدة.','تميز وإنجاز','★','amber','data-academy-service="honor"','عرض لوحة الشرف')+
+ homeServiceCard('الأخبار والمستجدات','تنبيهات المنصة والأخبار العامة والعلمية والرياضية.','مستجدات','▣','purple','data-academy-service="news"','عرض الأخبار')+
+ '</div></details>';
+ grid.insertAdjacentElement('afterend',more);
+ const audience=home.querySelector('.afaq-about-audiences [data-route="afaq_directory"]');if(audience){audience.removeAttribute('data-route');audience.setAttribute('data-academy-service','subjects');audience.textContent='تعرّف على جميع بوابات المناهج ↗';}
+}
+
 const originalHome=hubHome;
 hubHome=function(...args){
  const html=originalHome.apply(this,args);if(typeof html!=='string')return html;
@@ -136,10 +175,10 @@ hubHome=function(...args){
  const teacher=home.querySelector('.afaq-teacher-initiatives');if(teacher&&!teacher.querySelector('[data-academy-initiatives-entry]')){const h=teacher.querySelector('.afaq-initiatives-main-heading');if(h)h.insertAdjacentHTML('beforeend','<button type="button" class="primary" data-academy-initiatives data-academy-initiatives-entry>مبادرات الأستاذ سعيد البريكي — العرض الكامل في بوابة الرياضيات</button>');}
  const gallery=home.querySelector('.afaq-about-math-gallery');if(gallery){gallery.innerHTML=button(PAGE+'math','آفاق ماثس الرياضية','الرياضيات التفاعلية والمجسمات وخلاط الرياضيات','π')}
  const learningPath=home.querySelector('.afaq-about-learning-path');if(learningPath){learningPath.innerHTML=button(PAGE+'math','رحلة الطالب في الرياضيات','المصادر والأنشطة والتقويم','∑')}
- const mathCards=home.querySelector('.afaq-about-rich-cards');if(mathCards){const cards=[...mathCards.querySelectorAll('.afaq-about-rich-card')];cards.filter(card=>card.querySelector('[data-route]')?.dataset.route!=='audio').forEach(card=>card.remove());mathCards.insertAdjacentHTML('afterbegin',button(PAGE+'math','الخدمات الرياضية المتكاملة','جميع خدمات آفاق ماثس في بوابتها المستقلة','π'))}
+ enrichHomeServices(home);
  const intro=home.querySelector('.afaq-final-intro-copy');if(intro){const h=intro.querySelector('h2');if(h)h.textContent='ما هي أكاديمية آفاق التعليمية وآفاق ماثس الرياضية؟';const paragraphs=intro.querySelectorAll('p');if(paragraphs[0])paragraphs[0].textContent='أكاديمية آفاق التعليمية بوابة معرفية عُمانية تجمع المواد التعليمية في صفحات مستقلة، وتحافظ على خدمات آفاق ماثس الرياضية المتخصصة.';if(paragraphs[1])paragraphs[1].textContent='تتدرج البوابات في بناء المهارات من المفاهيم الأساسية إلى الأنشطة العملية والاختبارات والمشروعات المرتبطة بالحياة اليومية، مع تطوير المواد واعتمادها تباعًا.';if(paragraphs[2])paragraphs[2].textContent='تضم الأكاديمية مكتبة علمية وتاريخية، ومكتبة للاستماع والوسائط، وألعابًا ومسابقات تحفيزية، ومساحات للتواصل والشراكة بين الطالب وولي الأمر والمدرسة.';intro.querySelectorAll('[data-route="afaq_directory"],[data-route="learning"]').forEach(b=>{b.dataset.route=PAGE+'math';b.textContent='دخول آفاق ماثس الرياضية'});}
- const aboutHeading=home.querySelector('.afaq-about-block-heading h3');if(aboutHeading)aboutHeading.textContent='ماذا تجد داخل أكاديمية آفاق؟';
- const aboutSub=home.querySelector('.afaq-about-block-heading>p');if(aboutSub)aboutSub.textContent='خدمات تعليمية ومعرفية وترفيهية مترابطة، مع بوابة مستقلة لكل مادة.';
+ const aboutHeading=home.querySelector('.afaq-about-block-heading h3');if(aboutHeading)aboutHeading.textContent='ماذا تجد في أكاديمية آفاق التعليمية وآفاق ماذس الرياضية؟';
+ const aboutSub=home.querySelector('.afaq-about-block-heading>p');if(aboutSub)aboutSub.textContent='تعرّف على أبرز الخدمات التعليمية والمعرفية، وانتقل مباشرة إلى القسم المناسب، أو افتح المزيد من خدمات الأكاديمية.';
  return mount.innerHTML;
 };
 const mathLinks=[
@@ -225,6 +264,7 @@ document.addEventListener('click',ev=>{
   else if(changeSlide.dataset.academyCycle==='pause')homePaused=!homePaused;
   paintHomeSlide(row,true);return;
  }
+ const service=ev.target.closest('[data-academy-service]');if(service&&state.page==='home'){const target={subjects:'#academy-subject-directory',honor:'.afaq-honor-board',news:'.afaq-final-news-block'}[service.dataset.academyService];if(target)document.querySelector('#app '+target)?.scrollIntoView({behavior:'smooth',block:'start'});return}
  const initiativeEntry=ev.target.closest('[data-academy-initiatives]');if(initiativeEntry){route(PAGE+'math',false);document.getElementById('academy-math-initiatives')?.scrollIntoView({behavior:'smooth',block:'start'});return}
  const a=ev.target.closest('[data-academy-manage]');if(a){manage(a.dataset.academyManage);return}
  const b=ev.target.closest('[data-academy-staff]');if(b){openStaff(b.dataset.academyStaff);return}
