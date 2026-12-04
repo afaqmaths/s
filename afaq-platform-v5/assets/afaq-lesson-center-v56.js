@@ -151,7 +151,7 @@ async function loadFeed(force=false){
 const prevClub=typeof ac24ModalContent==='function'?ac24ModalContent:null;
 if(prevClub)ac24ModalContent=function(){const h=prevClub.apply(this,arguments);return auth.user?.role==='student'&&AC24.member?h+lessonFeed(true):h};
 const prevNav=hubStaffNav,prevDash=hubStaffDashboard,prevPanel=staffPanel,prevRender=render;
-const teacherRoutes=[['overview','الرئيسية'],[SECTION,'ورشة التحضير'],['students','إدخال الدرجات والتقويم'],['class_results','كشوف الشعب'],['hub_print','الطباعة'],['hub_apps','التطبيقات']];
+const teacherRoutes=[['overview','الرئيسية'],[SECTION,'ورشة التحضير'],['students','إدخال الدرجات والتقويم'],['class_results','كشوف الشعب'],['official_register','سجل درجات الطلاب'],['hub_print','الطباعة'],['hub_apps','التطبيقات']];
 const teacherNav=()=>'<div class="hub-staff-nav">'+teacherRoutes.map(([id,label])=>'<button type="button" data-tab="'+id+'" class="'+(auth.section===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
 hubStaffNav=function(){return teaching&&allowed()?teacherNav():prevNav()};
 hubStaffDashboard=function(){
