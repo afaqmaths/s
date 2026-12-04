@@ -1,6 +1,6 @@
 /* AFAQ MATH | Animated interactive Math Mixer initiative — only public DEMO.
  * Full educational lessons retain supervisor-approved access on the server. */
-.hub-home .amx25-showcase{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase{
  direction:rtl;display:flex;flex-direction:column;min-width:0;gap:11px;
  position:relative;isolation:isolate;overflow:hidden;
  padding:15px 14px 16px!important;margin:5px 0 8px!important;
@@ -11,7 +11,7 @@
  box-shadow:0 10px 27px #17456c20,inset 0 0 0 2px #ffffffb0;
  box-sizing:border-box;
 }
-.hub-home .amx25-showcase::before{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase::before{
  content:"";height:5px;position:absolute;top:0;left:12px;right:12px;
  background:linear-gradient(90deg,#b9802e,#fae5aa,#bc873e);border-radius:0 0 7px 7px;
  pointer-events:none;
@@ -195,7 +195,7 @@
 .amx25-finished .amx25-output{background:linear-gradient(135deg,#d4fbe4,#fffdf2);box-shadow:0 5px 19px #59bd8e50}
 .amx25-finished .amx25-output strong{color:#057a4a}
 @media(max-width:650px){
- .hub-home .amx25-showcase{padding:12px!important;gap:10px}
+ :is(.hub-home,.academy-math-initiatives) .amx25-showcase{padding:12px!important;gap:10px}
  .amx25-scene{min-height:158px}
  .amx25-machine-art{width:min(100%,285px)!important;max-height:200px!important}
  .amx25-flow-step{min-height:78px}
@@ -221,14 +221,14 @@
 
 
 /* 2026-11-21 — five-second audio-synced Maths Mixer, larger bilingual heading. */
-.hub-home .amx25-showcase .amx25-head h3{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-head h3{
  display:flex!important;align-items:center;justify-content:center;
  flex-wrap:wrap!important;gap:6px 13px!important;
  margin:6px 0 4px!important;
  line-height:1.5!important;
 }
-.hub-home .amx25-showcase .amx25-head h3 small.amx25-title-english,
-.hub-home .afaq-scientific-card--mixer .amx25-head h3 small.amx25-title-english{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-head h3 small.amx25-title-english,
+:is(.hub-home,.academy-math-initiatives) .afaq-scientific-card--mixer .amx25-head h3 small.amx25-title-english{
  display:inline-block!important;
  font-family:Georgia,"Times New Roman",serif!important;
  font-weight:950!important;
@@ -245,10 +245,10 @@
  text-shadow:none!important;
  vertical-align:middle!important;
 }
-.hub-home .amx25-showcase .amx25-controls{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-controls{
  gap:7px!important;align-items:center!important;
 }
-.hub-home .amx25-showcase .amx25-sound-toggle{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-sound-toggle{
  flex:0 0 auto!important;min-width:130px!important;min-height:46px!important;
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
  padding:9px 11px!important;
@@ -259,37 +259,37 @@
  box-shadow:0 3px 9px #9b722d23!important;
  cursor:pointer!important;
 }
-.hub-home .amx25-showcase .amx25-sound-toggle[aria-pressed="false"]{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-sound-toggle[aria-pressed="false"]{
  background:#f2f6fa!important;color:#5a7487!important;border-color:#c2d1dd!important;
 }
-.hub-home .amx25-showcase .amx25-sound-toggle:focus-visible{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-sound-toggle:focus-visible{
  outline:3px solid #c89b45!important;outline-offset:2px!important;
 }
-.hub-home .amx25-showcase .amx25-run-status{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-run-status{
  flex:1 1 100%!important;
  font-size:13px!important;color:#476880!important;
  margin:0!important;line-height:1.65!important;
 }
-.hub-home .amx25-running .amx25-run-status{
+:is(.hub-home,.academy-math-initiatives) .amx25-running .amx25-run-status{
  color:#9b671f!important;font-weight:950!important;
 }
-.hub-home .amx25-showcase .amx25-mix-progress{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-mix-progress{
  height:8px;width:100%;overflow:hidden;box-sizing:border-box;
  border:1px solid #d2dfdf;border-radius:50px;
  background:linear-gradient(90deg,#e8f3f8,#fff4d7);
  box-shadow:inset 0 1px 3px #25688916;
 }
-.hub-home .amx25-showcase .amx25-mix-progress i{
+:is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-mix-progress i{
  display:block;height:100%;width:100%;
  border-radius:50px;
  background:linear-gradient(90deg,#1b8dba,#8addeb,#e8bb60,#d99a36);
  transform-origin:right center;
  transform:scaleX(0);
 }
-.hub-home .amx25-running .amx25-mix-progress i{
+:is(.hub-home,.academy-math-initiatives) .amx25-running .amx25-mix-progress i{
  animation:amx25-mixing-progress 5s linear forwards;
 }
-.hub-home .amx25-finished .amx25-mix-progress i{
+:is(.hub-home,.academy-math-initiatives) .amx25-finished .amx25-mix-progress i{
  transform:scaleX(1);
 }
 @keyframes amx25-mixing-progress{
@@ -297,18 +297,18 @@
  to{transform:scaleX(1)}
 }
 @media(max-width:650px){
- .hub-home .amx25-showcase .amx25-head h3 small.amx25-title-english{
+ :is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-head h3 small.amx25-title-english{
   font-size:clamp(23px,5.3vw,29px)!important;
  }
- .hub-home .amx25-showcase .amx25-controls{
+ :is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-controls{
   flex-wrap:wrap!important;
  }
- .hub-home .amx25-showcase .amx25-sound-toggle{
+ :is(.hub-home,.academy-math-initiatives) .amx25-showcase .amx25-sound-toggle{
   flex:1 1 125px!important;
  }
 }
 @media(prefers-reduced-motion:reduce){
- .hub-home .amx25-running .amx25-mix-progress i{
+ :is(.hub-home,.academy-math-initiatives) .amx25-running .amx25-mix-progress i{
   animation:none!important;transform:scaleX(.6)!important;
  }
 }
