@@ -36,7 +36,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 const https=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}};
 const unit=(id,type)=>'afaq:portal:'+id+':'+type;
 const find=id=>subjects.find(s=>s.id===id);
-const isPage=p=>typeof p==='string'&&p.startsWith(PAGE)&&!!find(p.slice(PAGE.length));
+const isSubjectPage=p=>typeof p==='string'&&p.startsWith(PAGE)&&!!find(p.slice(PAGE.length));
+const JOURNEYS=['academy_teacher_math','academy_teacher_subjects','academy_student_math','academy_student_subjects'];
+const isPage=p=>isSubjectPage(p)||JOURNEYS.includes(p);
 const canManage=()=>isAdmin()&&!!auth.token;
 let pub=[],admin=[],loaded=false,busy=false,adminBusy=false,notice='',error='',editId='',adminOwner='',selectedSection='all',publicError='';
 function settings(id,rows=pub){
@@ -174,7 +176,7 @@ hubHome=function(...args){
  if(scientific&&typeof window.afaqTeacherInitiativesSummary==='function'){const summary=document.createElement('div');summary.innerHTML=window.afaqTeacherInitiativesSummary();scientific.replaceWith(summary.firstElementChild);}
  const teacher=home.querySelector('.afaq-teacher-initiatives');if(teacher&&!teacher.querySelector('[data-academy-initiatives-entry]')){const h=teacher.querySelector('.afaq-initiatives-main-heading');if(h)h.insertAdjacentHTML('beforeend','<button type="button" class="primary" data-academy-initiatives data-academy-initiatives-entry>مبادرات الأستاذ سعيد البريكي — العرض الكامل في بوابة الرياضيات</button>');}
  const gallery=home.querySelector('.afaq-about-math-gallery');if(gallery){gallery.innerHTML=button(PAGE+'math','آفاق ماثس الرياضية','الرياضيات التفاعلية والمجسمات وخلاط الرياضيات','π')}
- const learningPath=home.querySelector('.afaq-about-learning-path');if(learningPath){learningPath.innerHTML=button(PAGE+'math','رحلة الطالب في الرياضيات','المصادر والأنشطة والتقويم','∑')}
+ const learningPath=home.querySelector('.afaq-about-learning-path');if(learningPath){learningPath.setAttribute('aria-label','مسارات المعلمين والطلاب');learningPath.innerHTML=journeyCards();}
  enrichHomeServices(home);
  const intro=home.querySelector('.afaq-final-intro-copy');if(intro){const h=intro.querySelector('h2');if(h)h.textContent='ما هي أكاديمية آفاق التعليمية وآفاق ماثس الرياضية؟';const paragraphs=intro.querySelectorAll('p');if(paragraphs[0])paragraphs[0].textContent='أكاديمية آفاق التعليمية بوابة معرفية عُمانية تجمع المواد التعليمية في صفحات مستقلة، وتحافظ على خدمات آفاق ماثس الرياضية المتخصصة.';if(paragraphs[1])paragraphs[1].textContent='تتدرج البوابات في بناء المهارات من المفاهيم الأساسية إلى الأنشطة العملية والاختبارات والمشروعات المرتبطة بالحياة اليومية، مع تطوير المواد واعتمادها تباعًا.';if(paragraphs[2])paragraphs[2].textContent='تضم الأكاديمية مكتبة علمية وتاريخية، ومكتبة للاستماع والوسائط، وألعابًا ومسابقات تحفيزية، ومساحات للتواصل والشراكة بين الطالب وولي الأمر والمدرسة.';intro.querySelectorAll('[data-route="afaq_directory"],[data-route="learning"]').forEach(b=>{b.dataset.route=PAGE+'math';b.textContent='دخول آفاق ماثس الرياضية'});}
  const aboutHeading=home.querySelector('.afaq-about-block-heading h3');if(aboutHeading)aboutHeading.textContent='ماذا تجد في أكاديمية آفاق التعليمية وآفاق ماذس الرياضية؟';
@@ -194,11 +196,52 @@ function mathOriginal(){
  root.classList.add('academy-math-original');root.querySelector('.afaq-about-audiences')?.remove();
  return root.outerHTML;
 }
+function journeyCards(){
+ return '<section class="academy-journeys"><h2>رحلتك التعليمية في أكاديمية آفاق وآفاق ماثس</h2><p>اختر المسار المناسب لدورك والمادة التعليمية.</p><div class="academy-journey-grid">'+
+ button('academy_teacher_math','معلم الرياضيات','التحضير والتدريس والرصد والطباعة','▤')+
+ button('academy_teacher_subjects','معلم المواد الأخرى','بوابات المواد وإعداد المحتوى والموارد','✎')+
+ button('academy_student_math','طالب الرياضيات','دروسي واختباراتي ونتائجي ومسابقاتي','∑')+
+ button('academy_student_subjects','طالب المواد الأخرى','المناهج والكتب والدروس والاختبارات','📚')+'</div></section>';
+}
+const studentSession=()=>auth.user?.role==='student'&&!!auth.token;
+function studentLinks(){
+ return '<div class="academy-subject-grid">'+
+ '<button type="button" class="academy-link-card" data-academy-student="lessons"><strong>دروسي المنشورة</strong><small>الدروس المعتمدة من معلمي</small></button>'+
+ '<button type="button" class="academy-link-card" data-academy-student="grades"><strong>درجاتي ونتائجي</strong><small>النتائج وأوراق التقييم المسموح بها</small></button>'+
+ button('learning','الدروس والأنشطة الرياضية','مسارات الصفوف التعليمية','📖')+
+ button('question_bank','بنك الأسئلة والتدريب','الفهم والتطبيق والاستدلال','✓')+
+ '<a class="academy-link-card" href="exams.html"><strong>نماذج الاختبارات</strong><small>المراجعة والتدريب والطباعة</small></a>'+
+ button('work','أوراق العمل','التطبيق والمراجعة','▤')+
+ button('adaptive','العلاج والإثراء','أنشطة بحسب المستوى','✦')+
+ '<a class="academy-link-card" href="competition.html"><strong>نجوم آفاق الرياضيات</strong><small>المسابقة ونتائجها وفق حسابك</small></a>'+
+ button('academy_math','استكشف بوابة الرياضيات','المكتبة والمبادرات والتجارب','π')+'</div>';
+}
+function teacherLinks(){
+ return '<div class="academy-subject-grid"><button type="button" class="academy-link-card" data-academy-teacher="workspace"><strong>صفحة المعلم</strong><small>أعمال التدريس والتحضير والرصد</small></button>'+
+ '<button type="button" class="academy-link-card" data-academy-staff="lesson_preparation"><strong>منظومة آفاق للدروس</strong><small>ورشة التحضير وLovable والطباعة</small></button>'+
+ '<button type="button" class="academy-link-card" data-academy-staff="official_register"><strong>سجل درجات الطلاب</strong><small>الرصد الفعلي وكشوف الشعب</small></button>'+
+ button('academy_math','بوابة الرياضيات','المبادرات والدروس والموارد','π')+'</div>';
+}
+function subjectJourney(teacher){
+ return '<div class="academy-subject-grid">'+subjects.filter(s=>s.id!=='math').map(s=>{
+  const a=settings(s.id);
+  return teacher?'<article class="academy-tool-card"><h3>'+esc(a.title||s.title)+'</h3><p>'+esc(a.description||s.desc)+'</p>'+button(PAGE+s.id,'عرض البوابة','المحتوى المنشور',s.icon)+(canManage()?'<button type="button" class="outline" data-academy-manage="'+s.id+'">إعداد الموارد والمحتوى</button>':'')+'</article>':button(PAGE+s.id,a.title||s.title,'الدروس والكتب والاختبارات والموارد',s.icon)
+ }).join('')+'</div>';
+}
+function journeyPage(p){
+ const teacher=p.includes('_teacher_'),math=p.endsWith('_math'),title=teacher?(math?'معلم الرياضيات':'معلم المواد الأخرى'):(math?'طالب الرياضيات':'طالب المواد الأخرى');
+ return '<div class="container academy-portal academy-journey-page" dir="rtl"><nav class="academy-breadcrumb"><button class="outline" data-route="home">الصفحة الرئيسية</button><span>'+esc(title)+'</span></nav>'+
+ '<header class="academy-portal-head"><h1>'+esc(title)+'</h1><p>'+(teacher?'مسار أعمال التدريس حسب الصلاحيات المعتمدة.':'عالم الطالب: المحتوى التعليمي والأنشطة والمتابعة الشخصية.')+'</p></header>'+
+ (teacher?(!auth.user?'<p class="notice">سجّل الدخول بحساب مخوّل للوصول إلى أدوات المعلم. <button class="primary" data-academy-teacher="workspace">دخول المعلم</button></p>':!canEdit()?'<p class="notice">حسابك الحالي غير مخوّل بأعمال التدريس.</p>':''):(studentSession()?'<p class="notice">حساب الطالب متصل. <button class="outline" data-academy-student="account">العودة إلى حسابي</button></p>':'<p class="notice">يمكن تصفح الموارد العامة، أما الدروس الخاصة والنتائج فتتطلب حساب الطالب. <button class="primary" data-academy-student="account">دخول الطالب</button></p>'))+
+ (math?(teacher?teacherLinks():studentLinks()):subjectJourney(teacher))+
+ (!teacher&&!math?'<section class="academy-tool-card"><h2>نتائجي وأعمالي</h2><p>تظهر النتائج الشخصية المعتمدة في حسابك. سجل الدرجات الحالي خاص بالرياضيات؛ ولا توجد درجات للمواد الأخرى قبل اعتماد سجلاتها.</p><button class="outline" data-academy-student="grades">النتائج المعتمدة في حسابي</button></section>':'')+
+ '<div class="academy-journey-return">'+journeyCards()+'</div></div>';
+}
 function mathTools(){
  const staff=typeof ofRead==='function'&&ofRead()&&!!auth.token;
- return '<section class="academy-math-tools"><h2>أعمال المعلم والتقويم</h2><div class="academy-resource-grid">'+
+ return (canEdit()&&auth.token||staff?'<section class="academy-math-tools"><h2>أعمال المعلم والتقويم</h2><div class="academy-resource-grid">'+
  '<article class="academy-tool-card"><h3>منظومة آفاق للدروس — الرياضيات</h3><p>تحضير مستقل لكل درس، Lovable، أوراق العمل، التقويم والطباعة.</p><button type="button" data-academy-staff="lesson_preparation" class="primary">فتح لوحة تحضير الدروس</button><small>للمشرف والمعلم المخوّل.</small></article>'+
- '<article class="academy-tool-card"><h3>درجات الطلاب — الرياضيات</h3><p>الرصد الفعلي وكشوف الشعب والنقاط A± من السجل الحالي.</p><button type="button" data-academy-staff="official_register" class="primary">'+(staff?'فتح صفحة سجل الدرجات':'درجات الطلاب / درجاتي')+'</button><small>تطبق صلاحيات الحساب الحالية.</small></article></div></section>'+
+ '<article class="academy-tool-card"><h3>درجات الطلاب — الرياضيات</h3><p>الرصد الفعلي وكشوف الشعب والنقاط A± من السجل الحالي.</p><button type="button" data-academy-staff="official_register" class="primary">'+(staff?'فتح صفحة سجل الدرجات':'درجات الطلاب / درجاتي')+'</button><small>تطبق صلاحيات الحساب الحالية.</small></article></div></section>':'')+
  '<section><h2>أقسام آفاق ماثس الرياضية</h2><div class="academy-subject-grid">'+mathLinks.map(v=>button(...v)).join('')+
  '<a class="academy-link-card" href="competition.html"><strong>نجوم آفاق الرياضيات</strong><small>البوابة المستقلة للمسابقة</small></a><a class="academy-link-card" href="exams.html"><strong>نماذج الاختبارات</strong><small>الاختبارات والتدريب والطباعة</small></a></div></section>';
 }
@@ -207,11 +250,11 @@ function cardResource(r){
  return '<article class="academy-tool-card"><small>'+esc(sections.find(([k])=>k===d.section)?.[1]||'مصادر')+(r.grade?' • الصف '+esc(r.grade):'')+'</small><h3>'+esc(r.title)+'</h3><p style="white-space:pre-wrap">'+esc(d.description)+'</p>'+(u?'<a class="outline" rel="noopener noreferrer" target="_blank" href="'+esc(u)+'">فتح المورد</a>':'')+'</article>';
 }
 function portal(id){
- const s=find(id),a=settings(id);const items=resourceRows(id);
+ const s=find(id),a=settings(id);const grade=studentSession()?Number(auth.user.grade||auth.profile?.student?.grade):0;const items=resourceRows(id).filter(r=>!grade||!r.grade||Number(r.grade)===grade);
  return '<div class="container academy-portal'+(id==='math'?' ia-home-initiatives-restricted':'')+'" dir="rtl"><nav class="academy-breadcrumb"><button class="outline" data-route="home">الصفحة الرئيسية</button><span>'+GROUP+'</span></nav>'+themeBlock(id)+
  '<header class="academy-portal-head"><h1>بوابة '+esc(a.title||s.title)+'</h1><p>'+esc(a.description||s.desc)+'</p>'+
  (canManage()?'<button class="outline" data-academy-manage="'+id+'">إدارة البوابة والصور والمحتوى</button>':'')+'</header>'+
- (id==='math'?mathTools()+mathInitiatives()+mathOriginal():'')+
+ (id==='math'?'<div class="academy-subject-grid">'+button('academy_student_math','رحلة طالب الرياضيات','دروسي واختباراتي ونتائجي','∑')+button('academy_teacher_math','معلم الرياضيات','أعمال التدريس والتحضير','▤')+'</div>'+mathTools()+mathInitiatives()+mathOriginal():'<div class="academy-subject-grid">'+button('academy_student_subjects','طالب المواد الأخرى','العودة إلى مسار الطالب','📚')+button('academy_teacher_subjects','معلم المواد الأخرى','العودة إلى مسار المعلم','✎')+'</div>')+
  '<section class="academy-subject-resources"><h2>المحتوى التعليمي</h2><div class="academy-filter"><button type="button" data-academy-section="all" class="'+(selectedSection==='all'?'primary':'outline')+'">جميع الأقسام</button>'+
  sections.map(([k,v])=>'<button type="button" data-academy-section="'+k+'" class="'+(selectedSection===k?'primary':'outline')+'">'+v+'</button>').join('')+'</div>'+
  (publicError?'<p class="notice">'+esc(publicError)+'</p>':!loaded?'<p>جارٍ قراءة المحتوى المنشور…</p>':'')+
@@ -244,8 +287,8 @@ const prevRender=render;let ticker=null,lastPage='';
 render=function(...args){
  if(lastPage!==state.page){lastPage=state.page;selectedSection='all';if(state.page==='home'){homeIndex=0;homeDue=0;}}
  if(adminOwner&&adminOwner!==auth.token){admin=[];adminOwner='';editId='';notice='';error=''}
- if(isPage(state.page)){document.getElementById('app').innerHTML=portal(state.page.slice(PAGE.length));attach();if(typeof attachPortal==='function')attachPortal();}
- else{prevRender.apply(this,args);if(state.page==='dashboard'&&['lesson_preparation','official_register'].includes(auth.section)){const app=document.getElementById('app');if(app&&!app.querySelector('.academy-return'))app.insertAdjacentHTML('afterbegin','<div class="container academy-return"><button type="button" class="outline" data-academy-back-math>العودة إلى بوابة الرياضيات</button></div>')}}
+ if(isPage(state.page)){document.getElementById('app').innerHTML=JOURNEYS.includes(state.page)?journeyPage(state.page):portal(state.page.slice(PAGE.length));attach();if(typeof attachPortal==='function')attachPortal();}
+ else{prevRender.apply(this,args);if(state.page==='dashboard'&&studentSession()){const app=document.getElementById('app');if(app&&!app.querySelector('.academy-student-shortcuts'))app.insertAdjacentHTML('afterbegin','<section class="container academy-student-shortcuts"><h2>عالمي التعليمي</h2><div class="academy-subject-grid">'+button('academy_student_math','عالمي في الرياضيات','دروسي واختباراتي ونتائجي','∑')+button('academy_student_subjects','بوابات المواد الأخرى','الدروس والكتب والاختبارات','📚')+'</div></section>');attach();}if(state.page==='dashboard'&&['lesson_preparation','official_register'].includes(auth.section)){const app=document.getElementById('app');if(app&&!app.querySelector('.academy-return'))app.insertAdjacentHTML('afterbegin','<div class="container academy-return"><button type="button" class="outline" data-academy-back-math>العودة إلى بوابة الرياضيات</button></div>')}}
  const rotor=document.querySelector('#app [data-academy-home-carousel]');if(rotor)paintHomeSlide(rotor);
  if(ticker)clearInterval(ticker);if(rotor||document.querySelector('.academy-theme-pair'))ticker=setInterval(()=>{tickHome();for(const b of document.querySelectorAll('.academy-theme-pair')){if(!b.isConnected||document.hidden||(b.dataset.academyHomePair&&homePaused))continue;const label=b.querySelector('[data-academy-slide]'),spans=[...label.children];if(spans.length<2)continue;const now=Date.now(),ms=Number(b.dataset.academySeq)*1000;if(!b._academyNext)b._academyNext=now+ms;if(now<b._academyNext)continue;b._academyNext=now+ms;const idx=(Number(label.dataset.academySlide)+1)%spans.length;label.dataset.academySlide=idx;spans.forEach((x,i)=>x.hidden=i!==idx);const sym=b.querySelector('.academy-theme-mini-symbol');if(sym)sym.textContent=spans[idx].textContent;}},1000);
 };
@@ -256,6 +299,13 @@ function openStaff(tab){
  alert('هذه الصفحة متاحة للحسابات المخوّلة فقط.');
 }
 document.addEventListener('click',ev=>{
+ const student=ev.target.closest('[data-academy-student]');if(student){
+  if(!studentSession()){if(!auth.user)selectEntryGate('student');else alert('سجّل الدخول بحساب الطالب أولًا.');return}
+  route('dashboard',false);
+  const target=student.dataset.academyStudent==='grades'?'.ar-student-card':student.dataset.academyStudent==='lessons'?'#afaqStudentPublishedLessons':null;
+  if(target)document.querySelector(target)?.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'});return
+ }
+ const teacher=ev.target.closest('[data-academy-teacher]');if(teacher){if(!auth.user){selectEntryGate('supervision');return}if(!canEdit()||!auth.token){alert('أعمال المعلم متاحة للحسابات المخوّلة فقط.');return}if(typeof window.afaqEnterTeacherWorkspace==='function')window.afaqEnterTeacherWorkspace();return}
  const changeSlide=ev.target.closest('[data-academy-slide-index],[data-academy-cycle]');if(changeSlide&&state.page==='home'){
   const row=changeSlide.closest('[data-academy-home-carousel]');if(!row)return;
   if(changeSlide.hasAttribute('data-academy-slide-index'))homeIndex=Number(changeSlide.dataset.academySlideIndex);
