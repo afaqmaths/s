@@ -96,3 +96,22 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 .hub-home .academy-services-more>summary:focus-visible{outline:3px solid #d7ae5a;outline-offset:3px}
 .hub-home .academy-service-symbol{display:grid!important;place-items:center;font-size:clamp(38px,5vw,72px);font-weight:900;color:#3474a4;background:linear-gradient(145deg,#eff7fd,#dcecf9);border-radius:12px;min-height:100px}
 #academy-subject-directory,.afaq-honor-board,.afaq-final-news-block{scroll-margin-top:18px}
+
+/* v66 — four clearly distinguished journeys, in both the home page and dedicated screens. */
+.hub-home .afaq-about-learning-path:has(.academy-journeys){display:block!important;width:100%!important;padding:14px!important;box-sizing:border-box;min-width:0}
+.academy-journeys{width:100%;min-width:0;box-sizing:border-box;text-align:center;padding:10px 0}
+.academy-journeys h2{font-size:clamp(20px,2.4vw,31px);color:#194c75;margin:8px 0!important;line-height:1.5}
+.academy-journeys p{color:#4a677e;line-height:1.8;margin:5px 0 14px!important}
+.academy-journey-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.academy-journey-grid .academy-link-card{border:1px solid #b7d4e8!important;border-top:4px solid var(--journey-accent,#24649b)!important;padding:18px 9px!important}
+.academy-journey-grid .academy-link-card:nth-child(1){--journey-accent:#205a96}
+.academy-journey-grid .academy-link-card:nth-child(2){--journey-accent:#247b69}
+.academy-journey-grid .academy-link-card:nth-child(3){--journey-accent:#7951a3}
+.academy-journey-grid .academy-link-card:nth-child(4){--journey-accent:#a77932}
+.academy-journey-grid .academy-card-icon{color:var(--journey-accent)!important}
+.academy-journey-return{margin-top:22px;border-top:1px solid #c8dce9;padding-top:14px}
+.academy-student-shortcuts{margin:12px auto;padding:14px;background:#f2f8fd;border:1px solid #c4d9eb;border-radius:14px}
+.academy-student-shortcuts h2{font-size:22px;color:#1b537e;margin:0 0 12px}
+@media(max-width:1000px){.academy-journey-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.academy-journey-grid{gap:7px}.academy-journey-grid .academy-link-card{padding:10px 5px!important}.academy-journey-grid .academy-link-card strong{font-size:14px}.academy-journey-grid .academy-link-card small{font-size:11px}}
+@media print{.academy-student-shortcuts,.academy-journey-return{display:none!important}}
