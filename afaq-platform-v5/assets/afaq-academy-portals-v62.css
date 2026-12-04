@@ -59,3 +59,22 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 .academy-math-original .afaq-about-card-link{margin-top:auto}
 .academy-math-original .afaq-about-card-top{display:flex;gap:6px;justify-content:space-between;color:#47708f;font-size:12px}
 @media(max-width:680px){.academy-math-original .afaq-final-intro-main{grid-template-columns:1fr}}
+
+/* v63: both upper images rotate together; retain original Oman banner and its clickable values card. */
+.hub-home .afaq-national-top-row.academy-home-carousel{row-gap:7px!important;align-items:stretch!important}
+.hub-home .academy-home-carousel.academy-home-other>.v9-oman-horizon,
+.hub-home .academy-home-carousel.academy-home-other>.afaq-hero-national,
+.academy-home-slide[hidden]{display:none!important}
+.academy-home-slide{grid-column:1/-1;grid-row:1;min-width:0;min-height:0}
+.academy-home-slide>.academy-theme-pair{margin:0!important;grid-template-columns:260px minmax(0,1fr);gap:13px}
+.academy-home-slide .academy-theme-small,.academy-home-slide .academy-theme-large{height:var(--national-row-height,155px);min-height:0;box-sizing:border-box}
+.academy-home-controls{grid-column:1/-1;grid-row:2;min-width:0;background:#eff6fc;border:1px solid #c6ddeb;border-radius:12px;padding:6px 9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.academy-home-controls-main{display:flex;align-items:center;gap:6px;flex:0 0 auto;max-width:100%;flex-wrap:wrap}
+.academy-home-controls button{font:inherit;font-size:12px;line-height:1.4;color:#24577c;background:#fff;border:1px solid #bfd4e5;border-radius:7px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.academy-home-controls button[aria-pressed="true"]{background:#1b537e;color:#fff;border-color:#1b537e}
+.academy-home-controls-main strong{font-size:13px;color:#184a74;min-width:100px;text-align:center}
+.academy-home-tabs{display:flex;flex:1 1 320px;min-width:0;gap:5px;overflow-x:auto;padding:2px 0;scrollbar-width:thin}
+.academy-home-tabs button{flex:0 0 auto}
+@media(max-width:820px){.academy-home-slide>.academy-theme-pair{grid-template-columns:minmax(140px,31%) minmax(0,1fr)}}
+@media(max-width:540px){.academy-home-slide>.academy-theme-pair{grid-template-columns:130px minmax(0,1fr);gap:8px}.academy-home-controls{padding:5px;gap:5px}.academy-home-controls-main strong{font-size:12px}.academy-home-controls button{font-size:11px;padding:4px 7px}}
+@media print{.academy-home-controls{display:none!important}}
