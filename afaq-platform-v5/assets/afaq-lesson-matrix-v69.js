@@ -29,7 +29,7 @@ function matrixRows(term,records){
 }
 let ui={token:'',year:'',term:0,query:'',filter:'all',edit:false,focus:'',pending:null},dlg=null,lastRows=[];
 const originalForm=ssLessonForm;
-function scope(){return allowed()&&state.page==='dashboard'&&['lesson_preparation','staff_hub'].includes(auth.section)&&ssState.tab==='lessons'}
+function scope(){return allowed()&&state.page==='dashboard'&&(auth.section==='lesson_preparation'||auth.section==='staff_hub'&&ssState.tab==='lessons')}
 function resetContext(){if(ui.token!==auth.token||ui.year!==ssState.year||ui.term!==ssState.term){ui={token:auth.token,year:ssState.year,term:ssState.term,query:'',filter:'all',edit:false,focus:'',pending:null};}}
 function safeUrl(s){try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}}
 function cell(row,i,k,label){const yes=ready(row.record,k);return '<td><button type="button" class="lm-cell '+(yes?'lm-ready':'lm-empty')+'" data-lm-row="'+i+'" data-lm-key="'+k+'" title="'+E(row.lesson+' — '+label+(yes?' — محفوظ':' — غير معدّ'))+'" aria-label="'+E(row.lesson+'، '+label+(yes?'، محفوظ':'، غير معدّ'))+'">'+(yes?'✓':'＋')+'</button></td>'}
@@ -40,7 +40,7 @@ function register(){
  const rows=lastRows.map((r,i)=>({r,i})).filter(({r})=>(!ui.query||normal(r.lesson+' '+r.unit+' '+r.number+' '+r.page).includes(normal(ui.query)))&&(ui.filter==='all'||ui.filter==='saved'&&r.record||ui.filter==='missing'&&!r.record));
  let prev='';
  const body=rows.map(({r,i})=>{
- const group=(prev!==r.unit||r.extra&&prev!=='إضافية')?'<tr class="lm-unit"><th colspan="'+(columns.length+4)+'">'+E(r.extra?'دروس إضافية خارج الفهرس الموثق':r.unit)+'</th></tr>':'';
+ const group=(prev!==(r.extra?'إضافية':r.unit))?'<tr class="lm-unit"><th colspan="'+(columns.length+4)+'">'+E(r.extra?'دروس إضافية خارج الفهرس الموثق':r.unit)+'</th></tr>':'';
  prev=r.extra?'إضافية':r.unit;
  const p=r.record?.body?.textbook_page||r.page||'—',num=r.record?.body?.lesson_number||r.number||'—';
  return group+'<tr><td class="lm-sticky lm-number">'+E(num)+'</td><td class="lm-sticky lm-page">'+E(p)+'</td><th scope="row" class="lm-sticky lm-name"><button type="button" data-lm-row="'+i+'" data-lm-key="all">'+E(r.lesson)+'</button>'+(r.records.length>1?'<small>'+r.records.length+' تحضيرات محفوظة</small>':'')+'</th>'+columns.map(([k,l])=>cell(r,i,k,l)).join('')+'<td><button type="button" class="outline" data-lm-row="'+i+'" data-lm-key="edit">'+(r.record?'تحرير':'إعداد')+'</button>'+(r.record?'<button type="button" class="outline" data-lp56-open="'+E(r.record.id)+'">عرض / QR</button>':'')+'</td></tr>';
@@ -76,7 +76,7 @@ function openDetail(row,key){
  dlg.addEventListener('cancel',()=>{setTimeout(closeDialog,0)});dlg.showModal();
 }
 ssLessonForm=function(){if(!allowed())return '<p class="notice">التحضير للحسابات المخوّلة فقط.</p>';resetContext();return register()+(ui.edit?'<section class="lm-editor"><header><h2>تحرير التحضير المحدد / الاستيراد</h2><button type="button" class="outline" data-lm-return>العودة إلى الجدول</button></header>'+originalForm()+'</section>':'')};
-const oldRender=render;render=function(...args){if(!scope())closeDialog();const v=oldRender.apply(this,args);return v};
+const oldRender=render;render=function(...args){if(!scope())closeDialog();return oldRender.apply(this,args)};
 document.addEventListener('click',ev=>{
  if(!scope())return;
  const b=ev.target.closest('[data-lm-row]');if(b){const row=lastRows[Number(b.dataset.lmRow)];if(!row)return;if(ui.edit&&ssState.lessonDraft&&!confirm('الانتقال دون حفظ التعديلات؟'))return;const key=b.dataset.lmKey;if(key==='edit')showEditor(row,key);else openDetail(row,key);return}
@@ -85,5 +85,6 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-lm-refresh]')){if(ssState.lessonDraft&&!confirm('تحديث السجل دون حفظ التعديلات؟'))return;ui.edit=false;ssState.editing=null;ssState.lessonDraft=null;void ssLoadRecords();}
 });
 document.addEventListener('change',ev=>{if(!scope())return;if(ev.target.id==='lmSearch'){ui.query=ev.target.value;render()}if(ev.target.id==='lmFilter'){ui.filter=ev.target.value;render()}});
+window.afaqOpenMatrixRecord=id=>{if(!allowed())return;resetContext();const row=matrixRows(ssState.term,ssState.records).find(x=>x.records.some(r=>String(r.id)===String(id)));if(row)showEditor(row,'all',row.records.find(r=>String(r.id)===String(id)));else{const record=ssState.records.find(r=>String(r.id)===String(id)&&real(r));if(record){ssState.term=Number(record.semester)||1;resetContext();showEditor({unit:record.unit,lesson:record.lesson,record},'all',record)}}};
 window.afaqLessonMatrixTest={matrixRows,columns,ready};
 })();
