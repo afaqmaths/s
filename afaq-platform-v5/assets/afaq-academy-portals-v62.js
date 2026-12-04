@@ -132,7 +132,8 @@ hubHome=function(...args){
   if(group)group.querySelectorAll('[data-route="learning"],[data-route="library"],[data-route="fun"],[data-route="contests"],[data-route="teaching_initiatives"]').forEach(n=>{n.dataset.route=PAGE+'math';});
  }
  const scientific=home.querySelector('#afaq-scientific');
- if(scientific){const replacement=document.createElement('section');replacement.className='academy-math-reference';replacement.innerHTML='<h3>المبادرات الرياضية</h3><p>خلاط الرياضيات والمبادرات والتدريبات العلمية في بوابة آفاق ماثس، وفق صلاحيات العرض الأصلية.</p>'+button(PAGE+'math','بوابة الرياضيات','الدروس والمبادرات الرياضية','π');scientific.replaceWith(replacement)}
+ if(scientific&&typeof window.afaqTeacherInitiativesSummary==='function'){const summary=document.createElement('div');summary.innerHTML=window.afaqTeacherInitiativesSummary();scientific.replaceWith(summary.firstElementChild);}
+ const teacher=home.querySelector('.afaq-teacher-initiatives');if(teacher&&!teacher.querySelector('[data-academy-initiatives-entry]')){const h=teacher.querySelector('.afaq-initiatives-main-heading');if(h)h.insertAdjacentHTML('beforeend','<button type="button" class="primary" data-academy-initiatives data-academy-initiatives-entry>مبادرات الأستاذ سعيد البريكي — العرض الكامل في بوابة الرياضيات</button>');}
  const gallery=home.querySelector('.afaq-about-math-gallery');if(gallery){gallery.innerHTML=button(PAGE+'math','آفاق ماثس الرياضية','الرياضيات التفاعلية والمجسمات وخلاط الرياضيات','π')}
  const learningPath=home.querySelector('.afaq-about-learning-path');if(learningPath){learningPath.innerHTML=button(PAGE+'math','رحلة الطالب في الرياضيات','المصادر والأنشطة والتقويم','∑')}
  const mathCards=home.querySelector('.afaq-about-rich-cards');if(mathCards){const cards=[...mathCards.querySelectorAll('.afaq-about-rich-card')];cards.filter(card=>card.querySelector('[data-route]')?.dataset.route!=='audio').forEach(card=>card.remove());mathCards.insertAdjacentHTML('afterbegin',button(PAGE+'math','الخدمات الرياضية المتكاملة','جميع خدمات آفاق ماثس في بوابتها المستقلة','π'))}
@@ -144,6 +145,9 @@ hubHome=function(...args){
 const mathLinks=[
  ['learning','التعليم والتعلّم','الدروس والصفوف والمشاغل','📚'],['work','أوراق عمل الرياضيات','الأوراق ونماذج الإجابة','▤'],['library','مكتبة الرياضيات','الكتب والعلماء والتاريخ الرياضي','📖'],['teaching_initiatives','المبادرات الرياضية','خلاط الرياضيات والأنشطة المبتكرة','💡'],['contests','الألعاب والمسابقات','نجوم آفاق والتحديات','🏆'],['fun','المرح والتسلية','ألغاز وألعاب الرياضيات','✦'],['audio','مكتبة الاستماع','المواد الصوتية','♫'],['afaq_directory','خريطة الرياضيات','جميع المسارات الأصلية','🧭']
 ];
+function mathInitiatives(){
+ return typeof window.afaqTeacherInitiativesFull==='function'?'<section id="academy-math-initiatives" class="academy-math-initiatives" aria-label="مبادرات الأستاذ سعيد البريكي">'+window.afaqTeacherInitiativesFull()+'</section>':'';
+}
 function mathOriginal(){
  if(typeof afaqFinalAboutMarkup!=='function')return '';
  const h=document.createElement('div');h.innerHTML=afaqFinalAboutMarkup();
@@ -165,10 +169,10 @@ function cardResource(r){
 }
 function portal(id){
  const s=find(id),a=settings(id);const items=resourceRows(id);
- return '<div class="container academy-portal" dir="rtl"><nav class="academy-breadcrumb"><button class="outline" data-route="home">الصفحة الرئيسية</button><span>'+GROUP+'</span></nav>'+themeBlock(id)+
+ return '<div class="container academy-portal'+(id==='math'?' ia-home-initiatives-restricted':'')+'" dir="rtl"><nav class="academy-breadcrumb"><button class="outline" data-route="home">الصفحة الرئيسية</button><span>'+GROUP+'</span></nav>'+themeBlock(id)+
  '<header class="academy-portal-head"><h1>بوابة '+esc(a.title||s.title)+'</h1><p>'+esc(a.description||s.desc)+'</p>'+
  (canManage()?'<button class="outline" data-academy-manage="'+id+'">إدارة البوابة والصور والمحتوى</button>':'')+'</header>'+
- (id==='math'?mathTools()+mathOriginal():'')+
+ (id==='math'?mathTools()+mathInitiatives()+mathOriginal():'')+
  '<section class="academy-subject-resources"><h2>المحتوى التعليمي</h2><div class="academy-filter"><button type="button" data-academy-section="all" class="'+(selectedSection==='all'?'primary':'outline')+'">جميع الأقسام</button>'+
  sections.map(([k,v])=>'<button type="button" data-academy-section="'+k+'" class="'+(selectedSection===k?'primary':'outline')+'">'+v+'</button>').join('')+'</div>'+
  (publicError?'<p class="notice">'+esc(publicError)+'</p>':!loaded?'<p>جارٍ قراءة المحتوى المنشور…</p>':'')+
@@ -221,6 +225,7 @@ document.addEventListener('click',ev=>{
   else if(changeSlide.dataset.academyCycle==='pause')homePaused=!homePaused;
   paintHomeSlide(row,true);return;
  }
+ const initiativeEntry=ev.target.closest('[data-academy-initiatives]');if(initiativeEntry){route(PAGE+'math',false);document.getElementById('academy-math-initiatives')?.scrollIntoView({behavior:'smooth',block:'start'});return}
  const a=ev.target.closest('[data-academy-manage]');if(a){manage(a.dataset.academyManage);return}
  const b=ev.target.closest('[data-academy-staff]');if(b){openStaff(b.dataset.academyStaff);return}
  if(ev.target.closest('[data-academy-back-math]')){route(PAGE+'math');return}
