@@ -46,17 +46,24 @@ async function verify(role,username,grade,pin){
  if(role==="supervisor"){if(!/^\d{8}$/.test(pin))return null;const {data,error}=await db.from("competition_teacher_keys").select("id").eq("pin_hash",await sha(pin)).eq("active",true).maybeSingle();if(error)throw error;return data?{role,username:"المشرف الرئيسي",grade:null,student_id:null}:null}
 
  if(role==="student"){
-  const fields=username.split("|");
-  if(grade!==6||fields.length!==2||!classNames.includes(fields[0])||! /^\d{4}$/.test(pin))return null;
-  const serialText=arabicDigits(fields[1]);
-  if(!/^\d{1,2}$/.test(serialText))return null;
-  const {data,error}=await db.from("competition_students")
-   .select("student_id,serial_no,class_name,full_name,display_name,pin_salt,pin_hash,pin_iterations,active,locked_until")
-   .eq("class_name",fields[0]).eq("serial_no",Number(serialText)).maybeSingle();
+  if(!/^\d{4}$/.test(pin))return null;
+  const raw=arabicDigits(username).trim();
+  let query=db.from("competition_students")
+   .select("student_id,login_name,serial_no,class_name,full_name,display_name,pin_salt,pin_hash,pin_iterations,active,locked_until,student_pin_changed_at");
+  const old=raw.split("|");
+  if(old.length===2&&classNames.includes(old[0])&&/^\d{1,2}$/.test(old[1])){
+   query=query.eq("class_name",old[0]).eq("serial_no",Number(old[1]));
+  }else if(/^\d{12}$/.test(raw)){
+   query=query.eq("student_id",raw);
+  }else if(/^[A-Za-z0-9][A-Za-z0-9._-]{2,31}$/.test(raw)){
+   query=query.ilike("login_name",raw);
+  }else return null;
+  const {data,error}=await query.maybeSingle();
   if(error)throw error;
   if(!data?.active||(data.locked_until&&new Date(data.locked_until)>new Date())||!await good(pin,data))return null;
   return {role,username:data.full_name||data.display_name,student_id:data.student_id,
-   serial_no:data.serial_no,class_name:data.class_name,grade:6};
+   serial_no:data.serial_no,class_name:data.class_name,login_name:data.login_name,
+   grade:6,pin_changed:!!data.student_pin_changed_at};
  }
 
  if(!["supervisor_assistant","director","deputy","demo","it_viewer"].includes(role))return null;
@@ -135,9 +142,9 @@ async function profile(id,privateNotes=false){
  const safeStudent=privateNotes?s:{serial_no:s.serial_no,class_name:s.class_name,full_name:s.full_name,display_name:s.display_name};
  const {student_id:internalScoreId,...publicScore}=p||{};
  const fields=p?(privateNotes?p:publicScore):null;
- const scores=fields?{...fields,challenge:Math.max(0,Math.min(50,p.plus_points-p.minus_points)),total:Math.max(0,Math.min(50,p.plus_points-p.minus_points))+p.oral_score+p.written_score+p.homework_score,max:100}:null;
+ const scores=privateNotes&&fields?{...fields,challenge:Math.max(0,Math.min(50,p.plus_points-p.minus_points)),total:Math.max(0,Math.min(50,p.plus_points-p.minus_points))+p.oral_score+p.written_score+p.homework_score,max:100}:null;
  const current=await fetchAssessment(id);
- const allowed=privateNotes||current?.status==="approved";
+ const allowed=privateNotes; // Student-side grades are released per category by afaq-student-records-v1.
  const assessment=allowed?gradeSummary(current,!privateNotes):null;
  const assessment_status=current?.status==="approved"?"approved":current?"pending":"not_started";
  let assessment_events=[];
@@ -161,6 +168,8 @@ Deno.serve(async req=>{
  if(action==="public_content"){const{data,error}=await db.from("afaq_content").select("id,kind,grade,unit,title,body,resource_url,published,updated_at").eq("published",true).order("updated_at",{ascending:false}).limit(200);if(error)throw error;return answer(origin,{ok:true,items:data||[]})}
  if(action==="login"){
  const role=clean(b.role,30),username=clean(b.username,100),grade=g(b.grade)?+b.grade:null,pin=arabicDigits(b.pin);
+ // Demo accounts are previewed within the authorized supervisor dashboard only.
+ if(role==="demo")return bad(origin,"demo_staff_only",403);
  if(role==="it_viewer"?!/^MATHS0[1-3]$/.test(pin):!/^\d{4,12}$/.test(pin))return bad(origin,"invalid_credentials",401);
  const fp=await sha(role+":"+username+":"+(req.headers.get("cf-connecting-ip")||req.headers.get("x-forwarded-for")||"unknown"));
  const{data:ff}=await db.from("afaq_auth_failures").select("attempts,locked_until").eq("fingerprint",fp).maybeSingle();
@@ -172,14 +181,20 @@ Deno.serve(async req=>{
  const token=b64(crypto.getRandomValues(new Uint8Array(32))).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
  const expires_at=new Date(Date.now()+21600000).toISOString();
  const{error}=await db.from("afaq_sessions").insert({token_hash:await sha(token),role:p.role,username:p.username,student_id:p.student_id,grade:p.grade,expires_at});if(error)throw error;
- return answer(origin,{ok:true,token,expires_at,user:{role:p.role,username:p.username,grade:p.grade,serial_no:p.serial_no??null,class_name:p.class_name??null}});
+ return answer(origin,{ok:true,token,expires_at,user:{role:p.role,username:p.username,grade:p.grade,serial_no:p.serial_no??null,class_name:p.class_name??null,pin_changed:p.pin_changed??null}});
  }
  const ss=await session(req);if(!ss)return bad(origin,"unauthorized",401);const role=ss.role;
  if(action==="logout"){await db.from("afaq_sessions").update({revoked_at:new Date().toISOString()}).eq("token_hash",ss.token_hash);return answer(origin,{ok:true})}
  if(action==="me"){
-  let serial_no=null;
-  let class_name=null;if(role==="student"&&ss.student_id){const{data,error}=await db.from("competition_students").select("serial_no,class_name").eq("student_id",ss.student_id).maybeSingle();if(error)throw error;serial_no=data?.serial_no??null;class_name=data?.class_name??null}
-  return answer(origin,{ok:true,user:{role,username:ss.username,grade:ss.grade,serial_no,class_name}});
+  let serial_no=null,class_name=null,login_name=null,pin_changed=null;
+  if(role==="student"&&ss.student_id){
+   const{data,error}=await db.from("competition_students")
+    .select("serial_no,class_name,login_name,student_pin_changed_at").eq("student_id",ss.student_id).maybeSingle();
+   if(error)throw error;
+   serial_no=data?.serial_no??null;class_name=data?.class_name??null;login_name=data?.login_name??null;
+   pin_changed=!!data?.student_pin_changed_at;
+  }
+  return answer(origin,{ok:true,user:{role,username:ss.username,grade:ss.grade,serial_no,class_name,login_name:role==="student"?login_name:null,pin_changed}});
  }
  
  if(action==="student_change_pin"){
@@ -192,7 +207,7 @@ Deno.serve(async req=>{
   if(readError)throw readError;
   if(!entry?.active||!await good(current,entry))return bad(origin,"invalid_current_pin",401);
   const{error:changeError}=await db.from("competition_students")
-   .update({...await pinPatch(next),failed_attempts:0,locked_until:null}).eq("student_id",ss.student_id);
+   .update({...await pinPatch(next),student_pin_changed_at:new Date().toISOString(),failed_attempts:0,locked_until:null}).eq("student_id",ss.student_id);
   if(changeError)throw changeError;
   // Keep the current authenticated session, revoke other sessions for this student.
   const{error:revokeError}=await db.from("afaq_sessions").update({revoked_at:new Date().toISOString()})
@@ -388,6 +403,28 @@ Deno.serve(async req=>{
   const {error}=await db.from("afaq_staff_directory").update({active:false,updated_at:new Date().toISOString()})
    .eq("id",id).eq("updated_at",existing.updated_at);
   if(error)throw error;return answer(origin,{ok:true});
+ }
+ if(action==="published_lessons"){
+  if(role!=="student"||!ss.student_id)return bad(origin,"forbidden",403);
+  const {data:student,error:studentError}=await db.from("competition_students").select("class_name,active").eq("student_id",ss.student_id).maybeSingle();
+  if(studentError)throw studentError;
+  if(!student?.active)return bad(origin,"forbidden",403);
+  const {data:member,error:memberError}=await db.from("afaq_student_club_members").select("active").eq("student_id",ss.student_id).maybeSingle();
+  if(memberError)throw memberError;
+  const {data,error}=await db.from("afaq_teacher_records").select("id,title,unit,lesson,semester,body,updated_at").eq("record_type","lesson_plan").eq("academic_year","2026/2027").eq("archived",false).order("updated_at",{ascending:false}).limit(800);
+  if(error)throw error;
+  const items=(data||[]).flatMap(row=>{
+   const x=row.body||{};
+   const toStudent=x.publish_students==="نعم"&&Array.isArray(x.classes)&&x.classes.includes(student.class_name);
+   const toClub=x.publish_club==="نعم"&&member?.active===true;
+   if(!toStudent&&!toClub)return [];
+   const content={};
+   for(const k of ["learning_objectives","can_do","prior_learning","warmup","main_activity","activity_details","inductive_questions","final_assessment","enrichment","remedial","reinforcement","homework","worksheet_text","presentation_url","worksheet_url"]){
+    if(typeof x[k]==="string"||Array.isArray(x[k])&&x[k].every(v=>typeof v==="string"))content[k]=x[k];
+   }
+   return [{id:row.id,title:row.title,unit:row.unit,lesson:row.lesson,semester:row.semester,updated_at:row.updated_at,to_student:toStudent,to_club:toClub,content}];
+  });
+  return answer(origin,{ok:true,items});
  }
  if(action==="teacher_records"){
   if(!edit(role))return bad(origin,"forbidden",403);
@@ -617,7 +654,7 @@ Deno.serve(async req=>{
  const target=clean(b.target_role,30),username=clean(b.username,100),grade=g(b.grade)?+b.grade:null,n=clean(b.new_pin,20),confirm=clean(b.confirm_pin,20);
  if(n!==confirm||!/^\d{4,12}$/.test(n)||!await verify("supervisor","",null,clean(b.current_pin,20)))return bad(origin,"invalid_current_pin",401);
  if(target==="supervisor"){if(!/^\d{8}$/.test(n))return bad(origin,"invalid_new_pin");const{error}=await db.from("competition_teacher_keys").update({pin_hash:await sha(n)}).eq("pin_hash",await sha(clean(b.current_pin,20)));if(error)throw error}
- else if(target==="student"){if(!/^\d{4}$/.test(n))return bad(origin,"invalid_new_pin");const id=await resolveStudentId(username,b.class_name);if(!id)return bad(origin,"student_not_found",404);const{error}=await db.from("competition_students").update({...await pinPatch(n),failed_attempts:0,locked_until:null}).eq("student_id",id);if(error)throw error}
+ else if(target==="student"){if(!/^\d{4}$/.test(n))return bad(origin,"invalid_new_pin");const id=await resolveStudentId(username,b.class_name);if(!id)return bad(origin,"student_not_found",404);const{error}=await db.from("competition_students").update({...await pinPatch(n),student_pin_changed_at:null,failed_attempts:0,locked_until:null}).eq("student_id",id);if(error)throw error}
  else if(["director","deputy","supervisor_assistant","demo"].includes(target)){const query=db.from("afaq_accounts").update(await pinPatch(n)).eq("role",target).eq("username",username);if(target==="demo")query.eq("grade",grade);else query.is("grade",null);const{error}=await query;if(error)throw error}
  else return bad(origin,"invalid_target");
  let q=db.from("afaq_sessions").update({revoked_at:new Date().toISOString()}).eq("role",target);if(target==="student")q=q.eq("student_id",await resolveStudentId(username,b.class_name));else if(target!=="supervisor")q=q.eq("username",username);await q;return answer(origin,{ok:true});
