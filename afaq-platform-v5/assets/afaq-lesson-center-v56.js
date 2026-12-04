@@ -179,7 +179,7 @@ document.addEventListener('click',ev=>{
  if(b&&allowed()){teaching=b.dataset.afaqTeaching==='enter';teachToken=auth.token;auth.section='overview';render();}
 });
 
-let projectDraft=[],projectImportBusy=false;
+let projectDraft=[],projectImportBusy=false,projectPreviewSource='',projectPreviewToken='',projectPreviewYear='';
 function projectEntries(x){
  if(!x||typeof x!=='object'||!Array.isArray(x.lessons)||x.lessons.length<1||x.lessons.length>50)throw Error('أرفق ملف مشروع يحوي قائمة lessons من درس واحد إلى ٥٠ درسًا.');
  if(Number(x.schema_version)!==1)throw Error('إصدار ملف المشروع غير مدعوم. استخدم schema_version: 1.');
@@ -219,7 +219,7 @@ async function previewProject(){
  const host=document.getElementById('afaqProjectPreview'),input=document.getElementById('afaqLessonImport');
  if(!host||!allowed()||projectImportBusy)return;
  try{
-  projectDraft=projectEntries(JSON.parse(input.value));
+  projectPreviewSource=input.value;projectPreviewToken=auth.token;projectPreviewYear=ssState.year;projectDraft=projectEntries(JSON.parse(input.value));
   const year=ssState.year,token=auth.token;
   const fresh=await api('teacher_records',{academic_year:year});
   if(token!==auth.token||year!==ssState.year||!host.isConnected)return;
@@ -231,6 +231,7 @@ async function previewProject(){
 async function saveProjectLessons(){
  if(!allowed()||projectImportBusy)return;
  const host=document.getElementById('afaqProjectPreview'),token=auth.token,year=ssState.year;
+ if(!host||token!==projectPreviewToken||year!==projectPreviewYear||document.getElementById('afaqLessonImport')?.value!==projectPreviewSource)return alert('أعد استعراض المشروع بعد تغيير الملف أو العام الدراسي.');
  const selected=[...host.querySelectorAll('[data-afaq-project-row]:checked')].map(x=>projectDraft[Number(x.dataset.afaqProjectRow)]).filter(x=>x?.valid&&!x.existing);
  if(!selected.length)return alert('اختر درسًا جديدًا أولًا.');
  if(!confirm('حفظ '+selected.length+' درس كمسودات مستقلة دون نشر؟'))return;
