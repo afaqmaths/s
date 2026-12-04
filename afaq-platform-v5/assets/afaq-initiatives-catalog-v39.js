@@ -245,6 +245,22 @@ function fullMarkup(){
  '</header>'+
  scientificBlock()+communityBlock()+youtubeBlock()+otherBlock()+'</div>';
 }
+
+/* Share the original live initiative catalogue with the mathematics portal.
+   Both views read the same published records and use the same access controls. */
+window.afaqTeacherInitiativesFull=function(){return fullMarkup()};
+window.afaqTeacherInitiativesSummary=function(){
+ const data=initState.publicLoaded?currentItems('scientific'):placeholders;
+ return '<section id="afaq-scientific" class="afaq-initiatives-science academy-initiative-summary" aria-label="مختصر المبادرات الرياضية">'+
+ '<header class="afaq-initiative-heading"><h3>المبادرات العلمية والرياضية</h3><p>'+esc(initState.settings.scientific_intro)+'</p></header>'+
+ '<div class="academy-initiative-summary-grid">'+data.map(item=>
+ '<article class="academy-initiative-summary-card">'+
+ '<span aria-hidden="true">'+esc(item.icon||'✦')+'</span><div><strong>'+esc(item.title)+'</strong><small>'+esc(item.description||scientificStories[item.route]?.caption||'')+'</small></div></article>'
+ ).join('')+'</div><div class="afaq-initiative-bottom"><button type="button" class="afaq-initiative-more" data-academy-initiatives>عرض جميع المبادرات بالتفصيل في بوابة الرياضيات</button>'+
+ (supervisor()?'<button type="button" class="afaq-initiative-manage" data-init-admin="scientific">إدارة المبادرات العلمية</button>':'')+
+ '</div></section>';
+};
+
 const oldHome=hubHome;
 hubHome=function(...args){
  const html=oldHome.apply(this,args);
@@ -350,7 +366,7 @@ async function loadPublic(){
   initState.settings={...initState.settings,...(res.settings||{})};
   initState.items=res.items||[];
   initState.publicLoaded=true;
-  if(state.page==='home')render();
+  if(state.page==='home'||state.page==='academy_math')render();
  }catch(err){initState.error='تعذر تحميل سجل المبادرات: '+err.message}
 }
 async function loadAdmin(){
