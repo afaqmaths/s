@@ -285,9 +285,14 @@ async function loadAdmin(){if(!canManage()||adminBusy)return;const token=auth.to
 function manage(id){if(!canManage())return;manageId=id==='home'||find(id)?id:'home';editId='';notice='';error='';admin=[];auth.section='academy_portals';route('dashboard');void loadAdmin()}
 const priorPanel=staffPanel;staffPanel=function(...args){return auth.section==='academy_portals'?adminPage():priorPanel.apply(this,args)};
 const priorDash=hubStaffDashboard;hubStaffDashboard=function(...args){const h=priorDash.apply(this,args);return h+(canManage()&&!h.includes('العودة إلى حساب المشرف')?'<section class="container panel"><h2>'+GROUP+'</h2><button class="primary" data-academy-manage="home">إدارة البوابات التعليمية</button></section>':'')};
+/* Save only the selected public resource category in browser history. */
+let restoreSection=null;
+window.afaqAcademyNavigationView=()=>isSubjectPage(state.page)?selectedSection:null;
+window.afaqRestoreAcademyNavigation=value=>{restoreSection=sections.some(([key])=>key===value)?value:'all'};
 const prevRender=render;let ticker=null,lastPage='';
 render=function(...args){
  if(lastPage!==state.page){lastPage=state.page;selectedSection='all';if(state.page==='home'){homeIndex=0;homeDue=0;}}
+ if(restoreSection!==null){selectedSection=restoreSection;restoreSection=null;}
  if(adminOwner&&adminOwner!==auth.token){admin=[];adminOwner='';editId='';notice='';error=''}
  if(isPage(state.page)){document.getElementById('app').innerHTML=JOURNEYS.includes(state.page)?journeyPage(state.page):portal(state.page.slice(PAGE.length));attach();if(typeof attachPortal==='function')attachPortal();}
  else{prevRender.apply(this,args);if(state.page==='dashboard'&&studentSession()){const app=document.getElementById('app');if(app&&!app.querySelector('.academy-student-shortcuts'))app.insertAdjacentHTML('afterbegin','<section class="container academy-student-shortcuts"><h2>عالمي التعليمي</h2><div class="academy-subject-grid">'+'<button type="button" class="academy-link-card" data-academy-journey="academy_student_math"><strong>عالمي في الرياضيات</strong><small>دروسي واختباراتي ونتائجي</small></button><button type="button" class="academy-link-card" data-academy-journey="academy_student_subjects"><strong>بوابات المواد الأخرى</strong><small>الدروس والكتب والاختبارات</small></button>'+'</div></section>');}if(state.page==='dashboard'&&['lesson_preparation','official_register'].includes(auth.section)){const app=document.getElementById('app');if(app&&!app.querySelector('.academy-return'))app.insertAdjacentHTML('afterbegin','<div class="container academy-return"><button type="button" class="outline" data-academy-back-math>العودة إلى بوابة الرياضيات</button></div>')}}
