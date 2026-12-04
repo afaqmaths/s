@@ -300,28 +300,21 @@ attach=function(){
 /* Hide even the PUBLIC initiative preview on the homepage for disallowed audiences.
    The Edge Function remains the authoritative gate for the protected content. */
 const homeAudience={key:'',visible:false,loading:false,fetched:0,interval:null};
+const initiativeAudienceRoot=()=>state.page==='home'?document.querySelector('#app .hub-home'):state.page==='academy_math'?document.querySelector('#app .academy-portal'):null;
 function applyHomeAudience(){
- if(state.page!=='home')return;
- const home=document.querySelector('#app .hub-home');
- if(!home)return;
+ const root=initiativeAudienceRoot();if(!root)return;
  const bearer=iaBearer()||'visitor';
  const ready=homeAudience.key===bearer&&Date.now()-homeAudience.fetched<30000;
- home.classList.toggle('ia-home-initiatives-restricted',!ready||!homeAudience.visible);
+ root.classList.toggle('ia-home-initiatives-restricted',!ready||!homeAudience.visible);
  if(ready||homeAudience.loading)return;
  homeAudience.loading=true;
  Promise.resolve().then(async()=>{
-  try{
-   const d=await iaFetch('audience_status');
-   homeAudience.key=bearer;homeAudience.visible=!!d.visible;
-   homeAudience.fetched=Date.now();
-  }catch(e){
-   homeAudience.key=bearer;homeAudience.visible=false;
-   homeAudience.fetched=Date.now();
-  }finally{
-   homeAudience.loading=false;
-   const active=document.querySelector('#app .hub-home');
-   if(state.page==='home'&&active)
-    active.classList.toggle('ia-home-initiatives-restricted',!homeAudience.visible);
+  let visible=false;
+  try{const d=await iaFetch('audience_status');visible=!!d.visible;}catch(e){}
+  finally{
+   homeAudience.key=bearer;homeAudience.visible=visible;homeAudience.fetched=Date.now();homeAudience.loading=false;
+   const active=initiativeAudienceRoot();
+   if(active){const same=(iaBearer()||'visitor')===bearer;active.classList.toggle('ia-home-initiatives-restricted',!same||!visible);if(!same)applyHomeAudience();}
   }
  });
 }
@@ -329,8 +322,7 @@ const postPolicyAttach=attach;
 attach=function(){
  postPolicyAttach();
  applyHomeAudience();
- if(homeAudience.interval===null)
-  homeAudience.interval=window.setInterval(()=>{if(state.page==='home')applyHomeAudience()},20000);
+ if(homeAudience.interval===null)homeAudience.interval=window.setInterval(()=>{if(initiativeAudienceRoot())applyHomeAudience()},20000);
 };
 const basicFetch=iaFetch;
 iaFetch=async function(action,payload={},admin=false){
