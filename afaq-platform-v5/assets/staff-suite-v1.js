@@ -342,8 +342,8 @@ async function ssSaveRecord(form){
  try{
   await api('save_teacher_record',payload);
   ssState.editing=null;ssState.lessonDraft=null;ssState.error='';auth.message='تم حفظ السجل في قاعدة البيانات مع المحافظة على نسخ التعديلات السابقة.';
-  await ssLoadRecords();
- }catch(err){ssState.error=err.message;render()}
+  await ssLoadRecords();return true;
+ }catch(err){ssState.error=err.message;render();return false}
 }
 async function ssAddCustomLesson(form){
  const f=new FormData(form);const unit=ssStr(f.get('unit')),lesson=ssStr(f.get('lesson'));
