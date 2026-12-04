@@ -164,7 +164,7 @@ hubStaffNav=function(){return teaching&&allowed()?teacherNav():prevNav()};
 hubStaffDashboard=function(){
  if(!allowed())return prevDash();
  if(!teaching)return prevDash()+'<section class="lp56-home"><h2>حساب المعلم</h2><p>واجهة أعمال التدريس ضمن الجلسة الحالية للمشرف.</p><button type="button" class="primary" data-afaq-teaching="enter">الدخول إلى صفحة المعلم</button></section>';
- return '<div class="container">'+ssBanner('صفحة المعلم','تحضير الدروس • التدريس • الدرجات • الطباعة')+teacherNav()+'<section class="lp56-home"><h2>منظومة آفاق للدروس</h2><p>دروسك المحفوظة في ورشة التحضير، وحساب Lovable.</p><button class="primary" type="button" data-tab="'+SECTION+'">ورشة التحضير ومكتبة الدروس</button> <a target="_blank" rel="noopener noreferrer" href="https://lovable.dev/">حساب Lovable</a></section><h3>آخر الدروس المحفوظة</h3>'+ (ssState.loadedYear===ssState.year?ssState.records.filter(r=>r.record_type==='lesson_plan').sort(ssCurriculumSort).map(r=>'<article class="lp56-section"><h3>'+safe(r.title)+'</h3><button type="button" data-afaq-teach-edit="'+safe(r.id)+'">تحرير التحضير</button> <button type="button" data-lp56-open="'+safe(r.id)+'">عرض وإدارة الحصة</button></article>').join(''):'<p>جارٍ جلب الدروس…</p>')+'<button class="outline" data-afaq-teaching="exit" type="button">العودة إلى حساب المشرف</button></div>';
+ return '<div class="container">'+ssBanner('صفحة المعلم','تحضير الدروس • التدريس • الدرجات • الطباعة')+teacherNav()+'<section class="lp56-home"><h2>منظومة آفاق للدروس</h2><p>دروسك المحفوظة في ورشة التحضير، وحساب Lovable.</p><button class="primary" type="button" data-tab="'+SECTION+'">ورشة التحضير ومكتبة الدروس</button> <a target="_blank" rel="noopener noreferrer" href="https://lovable.dev/">حساب Lovable</a></section><h3>آخر الدروس المحفوظة</h3>'+ (ssState.loadedYear===ssState.year?ssState.records.filter(r=>r.record_type==='lesson_plan'&&!ssIsLessonSample(r)).sort(ssCurriculumSort).map(r=>'<article class="lp56-section"><h3>'+safe(r.title)+'</h3><button type="button" data-afaq-teach-edit="'+safe(r.id)+'">تحرير التحضير</button> <button type="button" data-lp56-open="'+safe(r.id)+'">عرض وإدارة الحصة</button></article>').join(''):'<p>جارٍ جلب الدروس…</p>')+'<button class="outline" data-afaq-teaching="exit" type="button">العودة إلى حساب المشرف</button></div>';
 };
 staffPanel=function(){
  if(teaching&&allowed()&&!teacherRoutes.some(([id])=>id===auth.section))auth.section='overview';
@@ -179,7 +179,7 @@ render=function(){
  return result;
 };
 document.addEventListener('click',ev=>{
- const edit=ev.target.closest('[data-afaq-teach-edit]');if(edit&&teaching&&allowed()){auth.section=SECTION;ssChooseTeacherRecord(edit.dataset.afaqTeachEdit);return}
+ const edit=ev.target.closest('[data-afaq-teach-edit]');if(edit&&teaching&&allowed()){auth.section=SECTION;if(typeof window.afaqOpenMatrixRecord==='function')window.afaqOpenMatrixRecord(edit.dataset.afaqTeachEdit);else ssChooseTeacherRecord(edit.dataset.afaqTeachEdit);return}
  if(ev.target.closest('#afaqImportLesson')){ev.preventDefault();importLesson()}
  if(ev.target.closest('[data-afaq-feed-refresh]'))void loadFeed(true);
  const b=ev.target.closest('[data-afaq-teaching]');
@@ -231,7 +231,7 @@ async function previewProject(){
   const fresh=await api('teacher_records',{academic_year:year});
   if(token!==auth.token||year!==ssState.year||!host.isConnected)return;
   const records=fresh.items||[];
-  projectDraft.forEach(item=>{if(item.valid)item.existing=records.some(r=>r.record_type==='lesson_plan'&&Number(r.semester)===item.semester&&r.unit===item.unit&&r.lesson===item.lesson)});
+  projectDraft.forEach(item=>{if(item.valid)item.existing=records.some(r=>r.record_type==='lesson_plan'&&!ssIsLessonSample(r)&&Number(r.semester)===item.semester&&r.unit===item.unit&&r.lesson===item.lesson)});
   host.innerHTML='<h4>دروس المشروع مرتبة حسب فهرس الكتاب</h4>'+projectDraft.map((item,i)=>'<p><label><input type="checkbox" data-afaq-project-row="'+i+'" '+(item.valid&&!item.existing?'checked':'disabled')+'> '+safe(item.lesson)+'</label> — '+safe(!item.valid?item.error:item.existing?'موجود سابقًا؛ حرّره لتحديثه دون تكرار':item.unit+' • الفصل '+item.semester+' • '+(item.body.lesson_number||'رقم الدرس غير محدد'))+'</p>').join('')+'<button type="button" class="primary" id="afaqSaveProjectLessons">حفظ الدروس الجديدة كمسودات مستقلة</button><p>لن يتم استبدال أي درس سابق أو نشر درس للطلاب تلقائيًا.</p>';
  }catch(err){projectDraft=[];host.textContent='تعذر استعراض المشروع: '+err.message}
 }
@@ -249,7 +249,7 @@ async function saveProjectLessons(){
   const rows=fresh.items||[];
   for(const item of selected){
    if(token!==auth.token||year!==ssState.year)break;
-   if(rows.some(r=>r.record_type==='lesson_plan'&&Number(r.semester)===item.semester&&r.unit===item.unit&&r.lesson===item.lesson)){skipped++;continue;}
+   if(rows.some(r=>r.record_type==='lesson_plan'&&!ssIsLessonSample(r)&&Number(r.semester)===item.semester&&r.unit===item.unit&&r.lesson===item.lesson)){skipped++;continue;}
    try{await api('save_teacher_record',{record_type:'lesson_plan',academic_year:year,semester:item.semester,unit:item.unit,lesson:item.lesson,title:item.title,body:item.body});done++;rows.push({...item,record_type:'lesson_plan'});}
    catch(err){errors.push(item.lesson+': '+err.message)}
   }
