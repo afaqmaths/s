@@ -1,0 +1,176 @@
+/* AFAQ academy V5: independent subject routes with existing server-authorized content and records. */
+(function(){
+'use strict';
+const subjects=[
+ ['math','الرياضيات','آفاق ماثس الرياضية','π','math'],
+ ['islamic','التربية الإسلامية','القرآن والسيرة والحديث والقيم','📖','islamic'],
+ ['arabic','اللغة العربية','القراءة والأدب والنحو والشعر','✒','poetry'],
+ ['english','اللغة الإنجليزية','القراءة والكتابة والمحادثة','Aa','english'],
+ ['science','العلوم','الفيزياء والكيمياء والأحياء','⚛','science'],
+ ['social','الدراسات الاجتماعية','التاريخ والجغرافيا والحضارات','🌍','geography'],
+ ['technology','تقنية المعلومات','التقنية والبرمجة','⌘','technology'],
+ ['arts','الفنون','الفنون والتصميم والإبداع','🎨','arts'],
+ ['life','المهارات الحياتية','السلوك والأخلاقيات والمهارات','🤝','ethics']
+].map(([id,title,desc,icon,theme])=>({id,title,desc,icon,theme}));
+const themes={
+ national:['القيم الوطنية','#8b2532','#17694b',['🇴🇲','الانتماء','المواطنة','المسؤولية']],
+ science:['العلوم','#104b64','#168c90',['⚛','🧪','🔬','🧬']],
+ scientists:['العلماء','#634921','#aa8040',['🔭','الخوارزمي','ابن الهيثم','ابن سينا']],
+ math:['الرياضيات','#102c63','#365eb1',['π','√','∞','△','∑']],
+ geography:['الجغرافيا','#20594c','#549d7b',['🌍','🗺','⛰','🧭']],
+ space:['الكون','#151b45','#6956a7',['🪐','🌙','☄','🌍']],
+ islamic:['التربية الإسلامية','#154a38','#218568',['📖','القرآن الكريم','السيرة النبوية','الأخلاق']],
+ ethics:['الأخلاقيات','#315d45','#70a274',['الصدق','التعاون','الاحترام','الأمانة']],
+ poetry:['الشعر','#60415e','#b07991',['✒','الأدب','القصيد','البلاغة']],
+ preIslam:['التاريخ الجاهلي','#69472a','#c39c60',['🐪','الأسواق','الشعر','الحياة العربية']],
+ islamHistory:['التاريخ الإسلامي','#295b51','#aa904c',['🕌','الحضارة','العلم','المخطوطات']],
+ modern:['التاريخ المعاصر','#294761','#6f91ac',['🌐','📰','التاريخ','التحولات']],
+ english:['اللغة الإنجليزية','#284c8b','#4d90be',['Aa','ABC','Read','Write']],
+ technology:['تقنية المعلومات','#43357b','#7362b5',['⌘','{ }','01','💻']],
+ arts:['الفنون','#85375f','#c97797',['🎨','✎','♫','✦']],
+ custom:['عام / مخصص','#34495e','#7b99af',['✦','معرفة','اكتشاف','إبداع']]
+};
+const sections=[['books','الكتب المدرسية'],['lessons','الدروس'],['worksheets','أوراق العمل'],['videos','الفيديوهات'],['questions','بنك الأسئلة'],['exams','الاختبارات'],['library','المكتبة المعرفية'],['activities','الألعاب والمسابقات'],['initiatives','المبادرات'],['young','المعلم الصغير'],['live','الحصص المباشرة'],['links','مصادر وروابط']];
+const PAGE='academy_',GROUP='بوابات مناهج أكاديمية آفاق التعليمية';
+const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const https=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}};
+const unit=(id,type)=>'afaq:portal:'+id+':'+type;
+const find=id=>subjects.find(s=>s.id===id);
+const isPage=p=>typeof p==='string'&&p.startsWith(PAGE)&&!!find(p.slice(PAGE.length));
+const canManage=()=>isAdmin()&&!!auth.token;
+let pub=[],admin=[],loaded=false,busy=false,adminBusy=false,notice='',error='',editId='',adminOwner='',selectedSection='all',publicError='';
+function settings(id,rows=pub){
+ const original=find(id);
+ const defaults={theme:original?.theme||'national',main_url:'',small_url:'',small_lines:'',interval:6,description:original?.desc||'',title:original?.title||'أكاديمية آفاق التعليمية'};
+ const row=rows.find(r=>r.kind==='library'&&r.unit===unit(id,'settings'));
+ if(!row)return defaults;
+ try{const x=JSON.parse(row.body);return {...defaults,...x,theme:themes[x.theme]?x.theme:defaults.theme}}catch{return defaults}
+}
+function resourceRows(id,rows=pub){return rows.filter(r=>r.kind==='library'&&r.unit===unit(id,'resources'))}
+function decodeResource(r){try{const b=JSON.parse(r.body);return {section:sections.some(([k])=>k===b.section)?b.section:'links',description:String(b.description||'')}}catch{return {section:'links',description:String(r.body||'')}}}
+function themeBlock(id){
+ const s=settings(id),t=themes[s.theme]||themes.national;
+ const main=https(s.main_url),small=https(s.small_url);
+ const lines=String(s.small_lines||'').split(/\r?\n/).map(v=>v.trim()).filter(Boolean).slice(0,30);
+ const seq=lines.length?lines:t[3];
+ const interval=Math.max(3,Math.min(30,Number(s.interval)||6));
+ return '<section class="academy-theme-pair" data-academy-seq="'+interval+'" style="--ac-a:'+t[1]+';--ac-b:'+t[2]+'" aria-label="'+esc(t[0])+'">'+
+ '<div class="academy-theme-small">'+(small?'<img referrerpolicy="no-referrer" src="'+esc(small)+'" alt="'+esc(t[0])+'">':'<div class="academy-theme-mini-symbol" aria-hidden="true">'+esc(seq[0])+'</div>')+
+ '<div class="academy-theme-label" data-academy-slide="0">'+seq.map((v,i)=>'<span'+(i?' hidden':'')+'>'+esc(v)+'</span>').join('')+'</div><small>'+esc(t[0])+'</small></div>'+
+ '<div class="academy-theme-large">'+(main?'<img referrerpolicy="no-referrer" src="'+esc(main)+'" alt="'+esc(t[0])+'">':'<div class="academy-theme-symbols" aria-hidden="true">'+t[3].map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>')+'<h2>'+esc(t[0])+'</h2></div></section>';
+}
+const button=(route,title,desc,icon='✦')=>'<button class="academy-link-card" type="button" data-route="'+esc(route)+'"><span class="academy-card-icon">'+esc(icon)+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></button>';
+function directory(){
+ return '<section class="academy-directory" aria-label="'+GROUP+'"><div class="academy-section-head"><h2>'+GROUP+'</h2><p>اختر المادة التعليمية، لكل بوابة محتواها وأقسامها المستقلة.</p></div><div class="academy-subject-grid">'+subjects.map(s=>{const a=settings(s.id);return button(PAGE+s.id,a.title||s.title,a.description||s.desc,s.icon)}).join('')+'</div>'+
+ (canManage()?'<button type="button" class="outline" data-academy-manage="home">إدارة ثيمات الرئيسية والبوابات التعليمية</button>':'')+'</section>';
+}
+const originalHome=hubHome;
+hubHome=function(...args){
+ const html=originalHome.apply(this,args);if(typeof html!=='string')return html;
+ const mount=document.createElement('div');mount.innerHTML=html;const home=mount.querySelector('.hub-home');if(!home)return html;
+ const row=home.querySelector('.afaq-national-top-row'),cfg=settings('home');
+ if(row){row.classList.add('academy-reverse-national');if(cfg.theme!=='national'||https(cfg.main_url)||https(cfg.small_url)||cfg.small_lines){const h=document.createElement('div');h.innerHTML=themeBlock('home');row.replaceWith(h.firstElementChild);}}
+ const hero=home.querySelector('.hub-banner.afaq-animated-hero');
+ if(hero){
+  hero.querySelector('.afaq-math-symbols')?.remove();
+  const eyebrow=hero.querySelector('.afaq-hero-eyebrow');if(eyebrow)eyebrow.textContent='أكاديمية آفاق التعليمية • سلطنة عُمان';
+  const heading=hero.querySelector('.afaq-hero-content h1');if(heading)heading.innerHTML='<span>أكاديمية آفاق التعليمية</span><small>وآفاق ماثس الرياضية</small>';
+  const p=hero.querySelector('.afaq-hero-content p');if(p)p.textContent='نتعلّم • نكتشف • نبدع — مناهج وعلوم ومعارف في بوابات مستقلة.';
+  const cta=hero.querySelector('.afaq-hero-content [data-route="afaq_directory"]');if(cta){cta.dataset.route=PAGE+'math';cta.textContent='دخول بوابة آفاق ماثس الرياضية';}
+  hero.insertAdjacentHTML('afterend',directory());
+ }else home.prepend(document.createRange().createContextualFragment(directory()));
+ /* Keep the section positions and general content. Replace specialized math blocks with entry links. */
+ const tiles=home.querySelector('.afaq-home-sections');if(tiles){
+  const group=tiles.querySelector('.hub-gate-grid');
+  if(group)group.querySelectorAll('[data-route="learning"],[data-route="library"],[data-route="fun"],[data-route="contests"],[data-route="teaching_initiatives"]').forEach(n=>{n.dataset.route=PAGE+'math';});
+ }
+ const scientific=home.querySelector('#afaq-scientific');
+ if(scientific){const replacement=document.createElement('section');replacement.className='academy-math-reference';replacement.innerHTML='<h3>المبادرات الرياضية</h3><p>خلاط الرياضيات والمبادرات والتدريبات العلمية في بوابة آفاق ماثس، وفق صلاحيات العرض الأصلية.</p>'+button(PAGE+'math','بوابة الرياضيات','الدروس والمبادرات الرياضية','π');scientific.replaceWith(replacement)}
+ const gallery=home.querySelector('.afaq-about-math-gallery');if(gallery){gallery.innerHTML=button(PAGE+'math','آفاق ماثس الرياضية','الرياضيات التفاعلية والمجسمات وخلاط الرياضيات','π')}
+ const learningPath=home.querySelector('.afaq-about-learning-path');if(learningPath){learningPath.innerHTML=button(PAGE+'math','رحلة الطالب في الرياضيات','المصادر والأنشطة والتقويم','∑')}
+ return mount.innerHTML;
+};
+const mathLinks=[
+ ['learning','التعليم والتعلّم','الدروس والصفوف والمشاغل','📚'],['work','أوراق عمل الرياضيات','الأوراق ونماذج الإجابة','▤'],['library','مكتبة الرياضيات','الكتب والعلماء والتاريخ الرياضي','📖'],['teaching_initiatives','المبادرات الرياضية','خلاط الرياضيات والأنشطة المبتكرة','💡'],['contests','الألعاب والمسابقات','نجوم آفاق والتحديات','🏆'],['fun','المرح والتسلية','ألغاز وألعاب الرياضيات','✦'],['audio','مكتبة الاستماع','المواد الصوتية','♫'],['afaq_directory','خريطة الرياضيات','جميع المسارات الأصلية','🧭']
+];
+function mathTools(){
+ const staff=typeof ofRead==='function'&&ofRead()&&!!auth.token;
+ return '<section class="academy-math-tools"><h2>أعمال المعلم والتقويم</h2><div class="academy-resource-grid">'+
+ '<article class="academy-tool-card"><h3>منظومة آفاق للدروس — الرياضيات</h3><p>تحضير مستقل لكل درس، Lovable، أوراق العمل، التقويم والطباعة.</p><button type="button" data-academy-staff="lesson_preparation" class="primary">فتح لوحة تحضير الدروس</button><small>للمشرف والمعلم المخوّل.</small></article>'+
+ '<article class="academy-tool-card"><h3>درجات الطلاب — الرياضيات</h3><p>الرصد الفعلي وكشوف الشعب والنقاط A± من السجل الحالي.</p><button type="button" data-academy-staff="official_register" class="primary">'+(staff?'فتح صفحة سجل الدرجات':'درجات الطلاب / درجاتي')+'</button><small>تطبق صلاحيات الحساب الحالية.</small></article></div></section>'+
+ '<section><h2>أقسام آفاق ماثس الرياضية</h2><div class="academy-subject-grid">'+mathLinks.map(v=>button(...v)).join('')+
+ '<a class="academy-link-card" href="competition.html"><strong>نجوم آفاق الرياضيات</strong><small>البوابة المستقلة للمسابقة</small></a><a class="academy-link-card" href="exams.html"><strong>نماذج الاختبارات</strong><small>الاختبارات والتدريب والطباعة</small></a></div></section>';
+}
+function cardResource(r){
+ const d=decodeResource(r),u=https(r.resource_url);
+ return '<article class="academy-tool-card"><small>'+esc(sections.find(([k])=>k===d.section)?.[1]||'مصادر')+(r.grade?' • الصف '+esc(r.grade):'')+'</small><h3>'+esc(r.title)+'</h3><p style="white-space:pre-wrap">'+esc(d.description)+'</p>'+(u?'<a class="outline" rel="noopener noreferrer" target="_blank" href="'+esc(u)+'">فتح المورد</a>':'')+'</article>';
+}
+function portal(id){
+ const s=find(id),a=settings(id);const items=resourceRows(id);
+ return '<div class="container academy-portal" dir="rtl"><nav class="academy-breadcrumb"><button class="outline" data-route="home">الصفحة الرئيسية</button><span>'+GROUP+'</span></nav>'+themeBlock(id)+
+ '<header class="academy-portal-head"><h1>بوابة '+esc(a.title||s.title)+'</h1><p>'+esc(a.description||s.desc)+'</p>'+
+ (canManage()?'<button class="outline" data-academy-manage="'+id+'">إدارة البوابة والصور والمحتوى</button>':'')+'</header>'+
+ (id==='math'?mathTools():'')+
+ '<section class="academy-subject-resources"><h2>المحتوى التعليمي</h2><div class="academy-filter"><button type="button" data-academy-section="all" class="'+(selectedSection==='all'?'primary':'outline')+'">جميع الأقسام</button>'+
+ sections.map(([k,v])=>'<button type="button" data-academy-section="'+k+'" class="'+(selectedSection===k?'primary':'outline')+'">'+v+'</button>').join('')+'</div>'+
+ (publicError?'<p class="notice">'+esc(publicError)+'</p>':!loaded?'<p>جارٍ قراءة المحتوى المنشور…</p>':'')+
+ '<div class="academy-resource-grid">'+items.filter(r=>selectedSection==='all'||decodeResource(r).section===selectedSection).map(cardResource).join('')+'</div>'+
+ (loaded&&!items.some(r=>selectedSection==='all'||decodeResource(r).section===selectedSection)?'<p class="notice">لم تُضف مواد منشورة لهذا القسم بعد.</p>':'')+'</section></div>';
+}
+let manageId='home';
+function opts(list,selected){return list.map(([k,v])=>'<option value="'+esc(k)+'"'+(k===selected?' selected':'')+'>'+esc(v)+'</option>').join('')}
+function adminPage(){
+ if(!canManage())return '<div class="container"><p class="notice">إدارة البوابات متاحة للمشرف الرئيسي فقط.</p></div>';
+ const a=settings(manageId,admin),row=resourceRows(manageId,admin).find(r=>String(r.id)===editId),d=row?decodeResource(row):{section:'books',description:''};
+ return '<div class="container academy-portal"><button data-route="home" class="outline">العودة للرئيسية</button> <button class="outline" data-route="'+(manageId==='home'?'home':PAGE+manageId)+'">معاينة الصفحة</button><h1>إدارة '+GROUP+'</h1>'+
+ '<label>اختر الصفحة<select id="academy-manage-id">'+opts([['home','الصفحة الرئيسية'],...subjects.map(s=>[s.id,s.title])],manageId)+'</select></label>'+
+ (notice?'<p role="status">'+esc(notice)+'</p>':'')+(error?'<p role="alert" class="notice">'+esc(error)+'</p>':'')+
+ (adminBusy?'<p>جارٍ تحميل الإعدادات المحفوظة…</p>':'<form id="academy-theme-form" class="panel"><h2>الصور والثيمة</h2>'+
+ (manageId==='home'?'':'<label>اسم البوابة<input name="title" required maxlength="100" value="'+esc(a.title)+'"></label><label>الوصف<textarea name="description" maxlength="500">'+esc(a.description)+'</textarea></label>')+
+ '<label>الثيمة<select name="theme">'+opts(Object.entries(themes).map(([k,v])=>[k,v[0]]),a.theme)+'</select></label>'+
+ '<label>رابط الصورة الكبيرة (HTTPS)<input name="main_url" type="url" value="'+esc(a.main_url)+'"></label><label>رابط الصورة الصغيرة (HTTPS)<input name="small_url" type="url" value="'+esc(a.small_url)+'"></label>'+
+ '<a href="https://images.google.com/" target="_blank" rel="noopener noreferrer">البحث عن صور مناسبة (تحقق من حق استخدامها)</a>'+
+ '<label>عبارات أو رموز متدرجة — كل عنصر في سطر<textarea name="small_lines" rows="4" maxlength="2500">'+esc(a.small_lines)+'</textarea></label><label>المدة بالثواني<input type="number" name="interval" min="3" max="30" value="'+esc(a.interval)+'"></label><button class="primary" type="submit">حفظ الثيمة ونشرها</button></form>'+
+ (manageId==='home'?'':'<form id="academy-resource-form" class="panel"><h2>'+(row?'تعديل المورد':'إضافة كتاب أو درس أو مورد')+'</h2><label>القسم<select name="section">'+opts(sections,d.section)+'</select></label><label>العنوان<input name="title" required minlength="2" maxlength="180" value="'+esc(row?.title)+'"></label><label>الصف<select name="grade">'+opts([['','جميع الصفوف'],...Array.from({length:12},(_,i)=>[String(i+1),'الصف '+(i+1)])],String(row?.grade||''))+'</select></label><label>المحتوى أو الوصف<textarea name="description" rows="5" maxlength="6500">'+esc(d.description)+'</textarea></label><label>رابط المورد أو الملف (HTTPS)<input type="url" name="resource_url" value="'+esc(row?.resource_url)+'"></label><label><input type="checkbox" name="published" '+(row?.published?'checked':'')+'> نشر المورد للطلاب والزوار</label><button type="submit" class="primary">حفظ المورد</button> <button type="button" data-academy-edit="" class="outline">مورد جديد</button></form><h2>الموارد المحفوظة</h2>'+resourceRows(manageId,admin).map(r=>'<article class="panel"><strong>'+esc(r.title)+'</strong> • '+(r.published?'منشور':'مسودة')+' <button type="button" class="outline" data-academy-edit="'+esc(r.id)+'">تحرير / إخفاء</button></article>').join('')))+ '</div>';
+}
+async function loadPublic(){if(busy)return;busy=true;try{const x=await api('public_content');pub=(x.items||[]).filter(r=>String(r.unit||'').startsWith('afaq:portal:'));loaded=true;publicError=''}catch(err){publicError='تعذر تحميل محتوى البوابات: '+err.message}finally{busy=false;if(state.page==='home'||isPage(state.page))render();}}
+async function loadAdmin(){if(!canManage()||adminBusy)return;const token=auth.token;adminBusy=true;adminOwner=token;try{const r=await api('content_list');if(token===auth.token)admin=(r.items||[]).filter(x=>String(x.unit||'').startsWith('afaq:portal:'))}catch(err){error=err.message}finally{adminBusy=false;if(token===auth.token&&state.page==='dashboard'&&auth.section==='academy_portals')render()}}
+function manage(id){if(!canManage())return;manageId=id==='home'||find(id)?id:'home';editId='';notice='';error='';admin=[];auth.section='academy_portals';route('dashboard');void loadAdmin()}
+const priorPanel=staffPanel;staffPanel=function(...args){return auth.section==='academy_portals'?adminPage():priorPanel.apply(this,args)};
+const priorDash=hubStaffDashboard;hubStaffDashboard=function(...args){return priorDash.apply(this,args)+(canManage()?'<section class="container panel"><h2>'+GROUP+'</h2><button class="primary" data-academy-manage="home">إدارة البوابات التعليمية</button></section>':'')};
+const prevRender=render;let ticker=null,lastPage='';
+render=function(...args){
+ if(lastPage!==state.page){lastPage=state.page;selectedSection='all'}
+ if(adminOwner&&adminOwner!==auth.token){admin=[];adminOwner='';editId='';notice='';error=''}
+ if(isPage(state.page)){document.getElementById('app').innerHTML=portal(state.page.slice(PAGE.length));attach();if(typeof attachPortal==='function')attachPortal();}
+ else{prevRender.apply(this,args);if(state.page==='dashboard'&&['lesson_preparation','official_register'].includes(auth.section)){const app=document.getElementById('app');if(app&&!app.querySelector('.academy-return'))app.insertAdjacentHTML('afterbegin','<div class="container academy-return"><button type="button" class="outline" data-academy-back-math>العودة إلى بوابة الرياضيات</button></div>')}}
+ if(ticker)clearInterval(ticker);let next=0;const blocks=[...document.querySelectorAll('.academy-theme-pair')];if(blocks.length)ticker=setInterval(()=>{for(const b of blocks){if(!b.isConnected)continue;const label=b.querySelector('[data-academy-slide]'),spans=[...label.children];if(spans.length<2)continue;const now=Date.now(),ms=Number(b.dataset.academySeq)*1000;if(!b._academyNext)b._academyNext=now+ms;if(now<b._academyNext)continue;b._academyNext=now+ms;const idx=(Number(label.dataset.academySlide)+1)%spans.length;label.dataset.academySlide=idx;spans.forEach((x,i)=>x.hidden=i!==idx);const sym=b.querySelector('.academy-theme-mini-symbol');if(sym)sym.textContent=spans[idx].textContent;}},1000);
+};
+function openStaff(tab){
+ if(tab==='lesson_preparation'&&canEdit()&&auth.token||tab==='official_register'&&typeof ofRead==='function'&&ofRead()&&auth.token){auth.section=tab;route('dashboard');if(typeof hubLoadForTab==='function')hubLoadForTab(tab);return}
+ if(tab==='official_register'&&auth.user?.role==='student'){route('dashboard');return}
+ if(!auth.user){document.getElementById('accountBtn')?.click();return}
+ alert('هذه الصفحة متاحة للحسابات المخوّلة فقط.');
+}
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('[data-academy-manage]');if(a){manage(a.dataset.academyManage);return}
+ const b=ev.target.closest('[data-academy-staff]');if(b){openStaff(b.dataset.academyStaff);return}
+ if(ev.target.closest('[data-academy-back-math]')){route(PAGE+'math');return}
+ const s=ev.target.closest('[data-academy-section]');if(s&&isPage(state.page)){selectedSection=s.dataset.academySection;render();return}
+ const e=ev.target.closest('[data-academy-edit]');if(e&&canManage()){editId=e.dataset.academyEdit;render();}
+});
+document.addEventListener('change',ev=>{if(ev.target.id==='academy-manage-id'&&canManage()){manageId=ev.target.value;editId='';notice='';error='';render()}});
+document.addEventListener('submit',async ev=>{
+ if(!['academy-theme-form','academy-resource-form'].includes(ev.target.id)||!canManage()||adminBusy)return;
+ ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f)),token=auth.token,id=manageId,isTheme=f.id==='academy-theme-form';
+ let payload;
+ try{
+  if(isTheme){for(const k of ['main_url','small_url'])if(d[k]&&!https(d[k]))throw Error('روابط الصور يجب أن تكون HTTPS.');const old=admin.find(r=>r.unit===unit(id,'settings')&&r.kind==='library');payload={id:old?.id,kind:'library',unit:unit(id,'settings'),title:'إعدادات بوابة '+(find(id)?.title||'الرئيسية'),body:JSON.stringify({...d,interval:Number(d.interval)||6}),published:true};}
+  else{if(d.resource_url&&!https(d.resource_url))throw Error('رابط المورد يجب أن يكون HTTPS.');const old=resourceRows(id,admin).find(r=>String(r.id)===editId);payload={id:old?.id,kind:'library',unit:unit(id,'resources'),title:d.title,grade:d.grade||null,body:JSON.stringify({section:d.section,description:d.description}),resource_url:d.resource_url,published:!!d.published};}
+  const submit=f.querySelector('[type="submit"]');if(submit)submit.disabled=true;
+  await api('save_content',payload);if(auth.token!==token)return;notice='حُفظ المحتوى في قاعدة البيانات.';error='';editId='';await loadAdmin();await loadPublic();
+ }catch(err){if(auth.token===token){error=err.message;notice='';render()}}
+});
+const initial=(window.AFAQ_REQUESTED_HASH||location.hash.slice(1));if(isPage(initial))state.page=initial;
+void loadPublic();if(isPage(state.page))render();
+})();
