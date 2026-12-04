@@ -31,6 +31,19 @@ const SS_CATALOG={
  'الهندسة':['المنشورات رباعية الأضلاع','متعدد الأوجه المنتظم','تصنيف الأشكال','تحويل المضلعات','رسم وقياس الزوايا']
  }
 };
+/* Book metadata: verified from the contents of the 2026 grade-six student book, term 1.
+   Keep previous internal unit/lesson keys stable to avoid disconnecting existing plans. */
+const SS_BOOK1=[
+ ['الأعداد','القيمة المكانية','1-1',12],['الأعداد','ترتيب ومقارنة وتقريب الأعداد','1-2',14],['الأعداد','المضاعفات والعوامل','2-1',16],['الأعداد','الأعداد الفردية والزوجية','2-2',18],['الأعداد','الأعداد الأولية','2-3',20],['الأعداد','الضرب والقسمة على ١٠ و١٠٠ و١٠٠٠','3-1',21],['الأعداد','استراتيجيات ذهنية للضرب (١)','3-2',23],['الأعداد','جمع الأعداد العشرية','4-1',24],['الأعداد','القسمة (١)','4-2',27],['الأعداد','المتتاليات العددية','4-3',28],
+ ['القياس','التعامل مع الطول','5-1',30],['القياس','رسم الخطوط','5-2',32],['القياس','الجداول الزمنية','6-1',34],['القياس','التقويمات','6-2',36],['القياس','المساحة والمحيط (١)','7-1',38],
+ ['الهندسة','تمييز المضلعات','8-1',40],['الهندسة','خصائص الأشكال ثلاثية الأبعاد ومقاطعها العرضية','8-2',42],['الهندسة','الشبكات','8-3',44],['الهندسة','الزوايا في المثلثات','9-1',46],['الهندسة','وصف الانسحاب','10-1',48],['الهندسة','انعكاس الأشكال','10-2',50],['الهندسة','الدوران على الشبكة','10-3',52],
+ ['الأعداد (٢)','نظام الأعداد (١)','11-1',54],['الأعداد (٢)','تاريخ الأعداد','11-2',56],['الأعداد (٢)','النظام العشري','12-1',58],['الأعداد (٢)','العمليات على الأعداد العشرية','12-2',60],['الأعداد (٢)','تطبيقات على الأعداد العشرية','12-3',62],['الأعداد (٢)','الأعداد الموجبة والأعداد السالبة','13-1',64],['الأعداد (٢)','مضاعفات مشتركة','14-1',66],['الأعداد (٢)','استراتيجيات ذهنية للجمع والطرح','14-2',68],['الأعداد (٢)','استراتيجيات ذهنية للضرب (٢)','14-3',70],['الأعداد (٢)','قواعد قابلية القسمة','15-1',72],['الأعداد (٢)','الضرب','15-2',74],['الأعداد (٢)','القسمة (٢)','15-3',76],['الأعداد (٢)','الأعداد الخاصة','16-1',77]
+].map(([unit,lesson,number,page])=>({unit,lesson,number,page}));
+/* Preserve the additional old lesson without treating it as a separate numbered textbook lesson. */
+SS_CATALOG[1]=Object.fromEntries([...new Set(SS_BOOK1.map(x=>x.unit))].map(unit=>[unit,[...SS_BOOK1.filter(x=>x.unit===unit).map(x=>x.lesson),...(unit==='الأعداد'?['القسمة على ٣ و٤ و٥']:[])]]));
+function ssIsLessonSample(r){return r?.record_type==='lesson_plan'&&(r.body?.is_sample===true||r.body?.is_sample===1||['true','1','نعم'].includes(String(r.body?.is_sample||'').toLowerCase())||/نموذج\s+استرشادي/.test(String(r.title||'')))}
+function ssBookMeta(term,unit,lesson){return Number(term)===1?SS_BOOK1.find(x=>x.unit===unit&&x.lesson===lesson):null}
+
 const SS_OBJECTIVES={
  'المساحة والمحيط (١)':['6Ma1 — يقيس ويحسب محيط ومساحة أشكال مستقيمة الخطوط.','6Ma2 — يقدّر مساحة شكل غير منتظم باستخدام عدّ المربعات.','6Ma3 — يحسب محيط ومساحة الأشكال المركبة البسيطة.','6Ps1 — يشرح سبب اختياره طريقة الحساب ويعرض خطواته.'],
  'تمييز المضلعات':['6Gs1 — يصنّف المضلع وغير المضلع من الأشكال ثنائية الأبعاد.','6Gs3 — يصف خصائص المضلعات الرباعية ويصنّفها وفق الأضلاع والزوايا.'],
@@ -93,13 +106,13 @@ function ssDataNotice(){
  return '';
 }
 function ssCurriculumRank(r){
- const term=Number(r.semester),catalog=Object.entries(SS_CATALOG[term]||{}).flatMap(([unit,lessons])=>lessons.map(lesson=>({unit,lesson})));
+ const term=Number(r.semester),catalog=term===1?SS_BOOK1:Object.entries(SS_CATALOG[term]||{}).flatMap(([unit,lessons])=>lessons.map(lesson=>({unit,lesson})));
  const index=catalog.findIndex(x=>x.unit===r.unit&&x.lesson===r.lesson);
  return (term===2?10000:0)+(index<0?9999:index);
 }
 function ssCurriculumSort(a,b){return ssCurriculumRank(a)-ssCurriculumRank(b)||String(a.lesson||a.title||'').localeCompare(String(b.lesson||b.title||''),'ar');}
 function ssRecordList(type){
- const records=ssState.records.filter(x=>x.record_type===type&&(!x.semester||x.semester===ssState.term));
+ const records=ssState.records.filter(x=>x.record_type===type&&(!x.semester||Number(x.semester)===ssState.term)&&!ssIsLessonSample(x));
  if(type==='lesson_plan')records.sort(ssCurriculumSort);
  if(!records.length)return '<p class="muted">لم تُحفظ سجلات لهذا القسم بعد. ابدأ من النموذج وأضف ما تريد.</p>';
  return '<div class="ss-record-list">'+records.map(r=>'<article class="ss-record">'+
@@ -193,7 +206,7 @@ function ssLessonForm(){
  lessons=ssUniq(all.filter(x=>x.unit===unit).map(x=>x.lesson));
  const lesson=ssState.lessonName||r?.lesson||lessons[0]||'درس جديد';
  const goals=(SS_OBJECTIVES[lesson]||ssState.records.find(x=>x.record_type==='custom_lesson'&&x.lesson===lesson)?.body?.objectives||ssSuggestedObjectives(lesson));
- const previous=ssState.records.find(x=>x.record_type==='lesson_plan'&&x.unit===unit&&x.lesson===lesson&&x.semester===ssState.term);
+ const previous=ssState.records.find(x=>x.record_type==='lesson_plan'&&!ssIsLessonSample(x)&&x.unit===unit&&x.lesson===lesson&&Number(x.semester)===ssState.term);
  const geo=/مثلث|مضلع|مجسم|الشبكات|انعكاس|انسحاب|دوران|زاوي|الأشكال/.test(lesson);
  const proposals={
  'النظام العشري':{can_do:'أستطيع تحديد القيمة المكانية.\nأستطيع قراءة العدد العشري وكتابته وتحليله.',warmup:'أي العددين أكبر: ٣٫٥ أم ٣٫٠٥؟',prior_learning:'القيمة المكانية للأعداد الصحيحة والكسور العشرية.',main_activity:'مثّل ٤٫٢٧ على لوحة المنازل ثم قارنه بـ٤٫٧٢.',final_assessment:'حدد قيمة الرقم ٧ في ٤٫٢٧، ثم قارن ٤٫٢٧ و٤٫٧٢.',enrichment:'كوّن أكبر وأصغر عدد من ٢،٥،٨ مع منزلتين عشريتين.',remedial:'مثّل ٠٫٣ و٠٫٠٣ على شبكة المئة.'},
@@ -218,7 +231,7 @@ function ssLessonForm(){
  ssFieldSelect('الوحدة / المجال','unit',units.length?units:[unit],unit)+
  ssFieldSelect('الدرس','lesson',lessons.length?lessons:[lesson],lesson)+
  ssInp('عنوان الخطة','title',r?.title||('تحضير درس: '+lesson),'text','required')+
- ['source_project_id','source_lesson_key','source_route','source_version','lesson_number'].map(k=>'<input type="hidden" name="'+k+'" value="'+ssEsc(b[k]||'')+'">').join('')+ssInp('تاريخ الإعداد','date_prepared',b.date_prepared||'','date')+ssFieldSelect('مصدر الدرس','lesson_source',['يدوي / سابق','Lovable'],b.lesson_source||'يدوي / سابق')+
+ ['source_project_id','source_lesson_key','source_route','source_version'].map(k=>'<input type="hidden" name="'+k+'" value="'+ssEsc(b[k]||'')+'">').join('')+ssInp('رقم الدرس في الكتاب','lesson_number',b.lesson_number||ssBookMeta(ssState.term,unit,lesson)?.number||'')+ssInp('صفحة كتاب الطالب','textbook_page',b.textbook_page||ssBookMeta(ssState.term,unit,lesson)?.page||'')+ssInp('تاريخ الإعداد','date_prepared',b.date_prepared||'','date')+ssFieldSelect('مصدر الدرس','lesson_source',['يدوي / سابق','Lovable'],b.lesson_source||'يدوي / سابق')+
  '</div><details class="ss-studio-fold" open><summary>١. أساسيات الدرس والأهداف</summary><div class="ss-studio-content"><div class="ss-grid">'+
  '<div class="ss-field"><span>الفصول المستهدفة</span>'+checked('classes',['السادس / ٤','السادس / ٥','السادس / ٦'])+'</div>'+
  '<label class="ss-field"><span>أيام التدريس (تاريخ في كل سطر)</span>'+
