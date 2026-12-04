@@ -1,0 +1,44 @@
+/* AFAQ academy portals — isolated visual layer for V5. */
+.academy-directory,.academy-portal,.academy-math-reference{color:var(--ink,#163858);min-width:0;box-sizing:border-box}
+.academy-directory{padding:clamp(14px,2vw,25px);border:1px solid #b9d6eb;border-radius:20px;background:linear-gradient(130deg,#f6fbff,#e8f4fc);margin:20px 0}
+.academy-section-head{text-align:center;margin-bottom:16px}
+.academy-section-head h2,.academy-portal h2{font-size:clamp(20px,2.2vw,30px);margin:8px 0 10px;color:#194d78}
+.academy-section-head p,.academy-portal p{line-height:1.7}
+.academy-subject-grid,.academy-resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;align-items:stretch}
+.academy-link-card{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:18px 10px;border:1px solid #b3d3e8!important;border-radius:15px;color:#164b75!important;background:#fff!important;text-decoration:none!important;text-align:center;min-width:0;box-shadow:0 3px 13px #224b7010;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.academy-link-card:hover{transform:translateY(-3px);box-shadow:0 7px 20px #194f7833}
+.academy-link-card strong{font-size:17px;line-height:1.6}
+.academy-link-card small{font-size:12px;line-height:1.6;color:#496b83}
+.academy-card-icon{display:grid;place-items:center;min-width:54px;height:54px;font-size:32px;color:#235985;background:#e7f2fc;border-radius:14px;font-weight:900}
+.academy-portal{max-width:1360px;margin:0 auto;padding:12px 15px 30px}
+html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important;padding-inline:var(--afaq-screen-gutter,8px)!important}
+.academy-portal-head{background:linear-gradient(120deg,#153a65,#2977a1);color:#fff;border-radius:18px;padding:20px;margin:12px 0 20px}
+.academy-portal-head h1,.academy-portal-head p{color:#fff!important;margin:4px 0 8px}
+.academy-breadcrumb,.academy-filter,.academy-return{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:10px 0}
+.academy-tool-card,.academy-math-reference{border:1px solid #c5d9e8;background:#fff;padding:18px;border-radius:15px;min-width:0;overflow-wrap:anywhere}
+.academy-tool-card h3{color:#184e76;margin:7px 0}
+.academy-tool-card small{display:block;color:#526c80;margin-top:7px}
+.academy-math-tools{margin:18px 0}
+.academy-math-tools .academy-resource-grid{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.academy-subject-resources{margin-top:26px}
+.academy-portal .panel{margin:15px 0}
+.academy-portal label{display:block;margin:9px 0}
+.academy-portal input:not([type=checkbox]),.academy-portal select,.academy-portal textarea{box-sizing:border-box;max-width:100%;width:100%}
+.academy-theme-pair{display:grid;grid-template-columns:minmax(140px,21%) minmax(0,1fr);gap:13px;direction:rtl;margin:12px 0;min-width:0}
+.academy-theme-small,.academy-theme-large{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;min-width:0;min-height:150px;overflow:hidden;border-radius:18px;background:linear-gradient(135deg,var(--ac-a),var(--ac-b));color:#fff;box-shadow:0 4px 16px #18334d24;text-align:center}
+.academy-theme-small{flex-direction:column;gap:6px;padding:10px}
+.academy-theme-large h2{color:#fff!important;z-index:1;text-shadow:0 2px 8px #0009;font-size:clamp(24px,4vw,48px);margin:0;padding:12px;overflow-wrap:anywhere}
+.academy-theme-pair img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:brightness(.75)}
+.academy-theme-symbols{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;opacity:.22;font-size:clamp(23px,4.5vw,65px);font-weight:900;pointer-events:none}
+.academy-theme-symbols span:nth-child(even){transform:translateY(18px) rotate(-7deg)}
+.academy-theme-mini-symbol{font-size:clamp(24px,3vw,40px);font-weight:900;max-width:100%;overflow-wrap:anywhere}
+.academy-theme-label{font-size:clamp(13px,1.5vw,18px);font-weight:800;max-width:100%;overflow-wrap:anywhere}
+.academy-theme-label [hidden]{display:none!important}
+.academy-theme-small small{font-size:12px;opacity:.9}
+.hub-home .afaq-national-top-row.academy-reverse-national{grid-template-columns:260px minmax(0,1fr)!important}
+.hub-home .afaq-national-top-row.academy-reverse-national .v9-oman-horizon[data-national-ribbon="true"]{grid-column:2!important}
+.hub-home .afaq-national-top-row.academy-reverse-national .afaq-hero-national{grid-column:1!important}
+@media(max-width:820px){.hub-home .afaq-national-top-row.academy-reverse-national{grid-template-columns:minmax(140px,31%) minmax(0,1fr)!important}}
+@media(max-width:540px){.hub-home .afaq-national-top-row.academy-reverse-national{grid-template-columns:130px minmax(0,1fr)!important}.academy-theme-pair{grid-template-columns:minmax(95px,30%) minmax(0,1fr);gap:7px}.academy-theme-small,.academy-theme-large{min-height:130px;border-radius:11px}.academy-subject-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.academy-link-card{padding:12px 5px}.academy-link-card strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.academy-link-card{transition:none}}
+@media print{.academy-return,.academy-breadcrumb,.academy-filter{display:none!important}}
