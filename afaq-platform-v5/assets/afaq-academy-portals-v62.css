@@ -88,3 +88,11 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 .academy-math-initiatives{margin:22px 0;scroll-margin-top:16px;min-width:0}
 .academy-math-initiatives .afaq-teacher-initiatives{width:100%;max-width:none}
 [data-academy-initiatives-entry]{margin:10px auto;display:block}
+
+/* v65: restore an informative home service directory, with expandable secondary cards. */
+.hub-home .academy-services-more{margin:14px 0 18px;border:1px solid #c7dceb;border-radius:15px;background:#f7fbff;padding:10px 12px}
+.hub-home .academy-services-more>summary{cursor:pointer;color:#194f78;font-weight:900;text-align:start;padding:10px 6px;line-height:1.7}
+.hub-home .academy-services-more[open]>summary{border-bottom:1px solid #d5e5ef;margin-bottom:10px}
+.hub-home .academy-services-more>summary:focus-visible{outline:3px solid #d7ae5a;outline-offset:3px}
+.hub-home .academy-service-symbol{display:grid!important;place-items:center;font-size:clamp(38px,5vw,72px);font-weight:900;color:#3474a4;background:linear-gradient(145deg,#eff7fd,#dcecf9);border-radius:12px;min-height:100px}
+#academy-subject-directory,.afaq-honor-board,.afaq-final-news-block{scroll-margin-top:18px}
