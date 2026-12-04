@@ -92,8 +92,15 @@ function ssDataNotice(){
  if(ssState.error)return '<p class="notice">'+ssEsc(ssState.error)+'</p>';
  return '';
 }
+function ssCurriculumRank(r){
+ const term=Number(r.semester),catalog=Object.entries(SS_CATALOG[term]||{}).flatMap(([unit,lessons])=>lessons.map(lesson=>({unit,lesson})));
+ const index=catalog.findIndex(x=>x.unit===r.unit&&x.lesson===r.lesson);
+ return (term===2?10000:0)+(index<0?9999:index);
+}
+function ssCurriculumSort(a,b){return ssCurriculumRank(a)-ssCurriculumRank(b)||String(a.lesson||a.title||'').localeCompare(String(b.lesson||b.title||''),'ar');}
 function ssRecordList(type){
  const records=ssState.records.filter(x=>x.record_type===type&&(!x.semester||x.semester===ssState.term));
+ if(type==='lesson_plan')records.sort(ssCurriculumSort);
  if(!records.length)return '<p class="muted">لم تُحفظ سجلات لهذا القسم بعد. ابدأ من النموذج وأضف ما تريد.</p>';
  return '<div class="ss-record-list">'+records.map(r=>'<article class="ss-record">'+
  '<div><strong>'+ssEsc(r.title)+'</strong><small>'+ssEsc(r.unit||'')+(r.lesson?' • '+ssEsc(r.lesson):'')+
@@ -206,19 +213,19 @@ function ssLessonForm(){
  return '<style>.ss-studio-fold{border:1px solid #c5d8e4;border-radius:12px;margin:10px 0;background:#fff}.ss-studio-fold>summary{cursor:pointer;padding:14px;font-weight:800;color:#17465e;background:#edf5fa;border-radius:12px}.ss-studio-content{padding:12px}.ss-studio-content .ss-checks{max-height:150px;overflow:auto}.ss-studio-save{position:sticky;bottom:0;background:#fff;padding:12px;z-index:2;border-top:1px solid #c5d8e4}</style><section class="ss-card"><h3>منظومة آفاق للدروس</h3>'+
  '<p>ورشة التحضير: استورد عناصر درس Lovable الأصلي أو أعدّ درسًا سابقًا يدويًا. راجع المحتوى قبل حفظه ونشره.</p>'+
  ssNewButton()+'<details class="ss-studio-fold"><summary>فهرس الكتاب وإدارة الدروس</summary><div class="ss-studio-content">'+ssLessonCatalogView()+'</div></details>'+
- '<form id="ssRecordForm" data-type="lesson_plan"><section class="lp56-lovable"><h3>حساب Lovable واستيراد الدرس</h3><p>افتح حسابك، وصدّر عناصر الدرس بصيغة JSON ثم ألصقها هنا. لا يُستخرج محتوى الحساب تلقائيًا من الرابط وحده.</p><a href="https://lovable.dev/" target="_blank" rel="noopener noreferrer">فتح حساب Lovable</a><textarea id="afaqLessonImport" rows="4" placeholder="ألصق بيانات الدرس الأصلية بصيغة JSON"></textarea><button type="button" class="primary" id="afaqImportLesson">استيراد عناصر الدرس</button><p id="afaqImportStatus" role="status"></p></section>'+
+ '<form id="ssRecordForm" data-type="lesson_plan"><section class="lp56-lovable"><h3>حساب Lovable واستيراد الدرس</h3><p>استورد درسًا واحدًا أو ملف مشروع يضم عدة دروس. تُطابق الدروس مع فهرس الكتاب وتُحفظ منفصلة دون نشر تلقائي.</p><a href="https://lovable.dev/" target="_blank" rel="noopener noreferrer">فتح حساب Lovable</a><textarea id="afaqLessonImport" rows="4" placeholder="ألصق بيانات الدرس الأصلية بصيغة JSON"></textarea><input type="file" id="afaqLessonFile" accept=".json,application/json" aria-label="ملف المشروع"><button type="button" class="primary" id="afaqImportLesson">استيراد الدرس المحدد</button> <button type="button" class="outline" id="afaqImportProject">استعراض دروس المشروع واستيرادها</button><div id="afaqProjectPreview"></div><p id="afaqImportStatus" role="status"></p></section>'+
  '<div class="ss-grid">'+
  ssFieldSelect('الوحدة / المجال','unit',units.length?units:[unit],unit)+
  ssFieldSelect('الدرس','lesson',lessons.length?lessons:[lesson],lesson)+
  ssInp('عنوان الخطة','title',r?.title||('تحضير درس: '+lesson),'text','required')+
- ssInp('تاريخ الإعداد','date_prepared',b.date_prepared||'','date')+ssFieldSelect('مصدر الدرس','lesson_source',['يدوي / سابق','Lovable'],b.lesson_source||'يدوي / سابق')+
+ ['source_project_id','source_lesson_key','source_route','source_version','lesson_number'].map(k=>'<input type="hidden" name="'+k+'" value="'+ssEsc(b[k]||'')+'">').join('')+ssInp('تاريخ الإعداد','date_prepared',b.date_prepared||'','date')+ssFieldSelect('مصدر الدرس','lesson_source',['يدوي / سابق','Lovable'],b.lesson_source||'يدوي / سابق')+
  '</div><details class="ss-studio-fold" open><summary>١. أساسيات الدرس والأهداف</summary><div class="ss-studio-content"><div class="ss-grid">'+
  '<div class="ss-field"><span>الفصول المستهدفة</span>'+checked('classes',['السادس / ٤','السادس / ٥','السادس / ٦'])+'</div>'+
  '<label class="ss-field"><span>أيام التدريس (تاريخ في كل سطر)</span>'+
  '<textarea name="teach_days" id="ssTeachDays" rows="3">'+ssEsc((b.teach_days||[]).join('\n'))+'</textarea>'+
  '<div class="ss-date-helper"><input type="date" id="ssDayPicker"><button type="button" class="soft" id="ssAddDay">إضافة يوم</button></div></label></div>'+
  suggested+ssTxt('أهداف إضافية / مخرجات التعلم (هدف في كل سطر)','custom_objectives',customGoals,4)+free('عبارات أستطيع (الفهم، التطبيق، الاستدلال)','can_do',4)+
- '<div class="ss-grid">'+free('التمهيد / إثارة الدافعية','warmup',3)+free('التعلم القبلي','prior_learning',3)+
+ '<div class="ss-grid">'+free('التمهيد / إثارة الدافعية','warmup',3)+free('التعلم القبلي','prior_learning',3)+free('مفردات الدرس','vocabulary',3)+free('لنستكشف / الاستكشاف','exploration',3)+
  '</div></div></details><details class="ss-studio-fold"><summary>٢. تنفيذ الدرس والاستراتيجيات والوسائل</summary><div class="ss-studio-content">'+free('النشاط الأساسي: المهمة، السؤال، خطوات التنفيذ','main_activity',5)+
  '<h4>أنماط الأنشطة التعليمية (اختيار متعدد)</h4>'+checked('activities',SS_ACTIVITIES)+
  free('وصف النشاط الفردي والثنائي والجماعي','activity_details',4)+
