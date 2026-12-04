@@ -1,0 +1,54 @@
+/* AFAQ V5: screen-only width preference; keep print and educational artwork dimensions intact. */
+@media screen{
+ #afaqPageWidthToggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #8bafc7;border-radius:10px;background:#f0f8ff;color:#183b61;font:700 13px/1.5 Tahoma,Arial,sans-serif;padding:8px 12px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+ #afaqPageWidthToggle[aria-pressed="true"]{background:#1b557e;color:#fff;border-color:#73a7cb}
+ #afaqPageWidthToggle:focus-visible{outline:3px solid #e6aa36;outline-offset:2px}
+ #afaqPageWidthToggle svg{width:17px;height:17px;flex:none}
+ html.afaq-wide-v60{--afaq-screen-gutter:clamp(4px,0.5vw,10px)}
+ html.afaq-wide-v60 body>header.topbar,
+ html.afaq-wide-v60 body>main.container,
+ html.afaq-wide-v60 body>main.jana-shell,
+ html.afaq-wide-v60 body[data-afaq-width-page="about"]>main,
+ html.afaq-wide-v60 body[data-afaq-width-page="about"]>header>div,
+ html.afaq-wide-v60 body[data-afaq-width-page="about"]>footer>div,
+ html.afaq-wide-v60 body>#app,
+ html.afaq-wide-v60 #app .container,
+ html.afaq-wide-v60 #app :is(.hub-home,.hub-page,.hub-admin-page,.hub-staff-home,.afaq-home-v7,.of-page,.it-page,.afaq-promo-admin,.afaq-gilded-title-admin,.afaq-search-entry){
+  box-sizing:border-box;width:100%!important;max-width:none!important;min-width:0;margin-inline:auto!important
+ }
+ html.afaq-wide-v60 body>header.topbar,
+ html.afaq-wide-v60 body>main.container,
+ html.afaq-wide-v60 body>main.jana-shell,
+ html.afaq-wide-v60 body[data-afaq-width-page="about"]>main,
+ html.afaq-wide-v60 #app>.container,
+ html.afaq-wide-v60 #app>.hub-home,
+ html.afaq-wide-v60 #app>.hub-page,
+ html.afaq-wide-v60 #app>.hub-staff-home{
+  padding-inline:var(--afaq-screen-gutter)!important
+ }
+ html.afaq-wide-v60 #app .hub-home .afaq-home-access.afaq-entry-between-flag-hero,
+ html.afaq-wide-v60 #app .hub-home .afaq-gilded-platform-title,
+ html.afaq-wide-v60 #app .hub-home .afaq-gilded-platform-title.afaq-gilded-collision,
+ html.afaq-wide-v60 #app .hub-home .afaq-promo-area,
+ html.afaq-wide-v60 #app .hub-home .afaq-mid-layout,
+ html.afaq-wide-v60 #app .hub-home .afaq-final-news-block,
+ html.afaq-wide-v60 #contestApp :is(.contest-game-area,.contest-race,.contest-feedback-screen,.contest-stage-results,.afaq-cert-view),
+ html.afaq-wide-v60 body[data-afaq-width-page="exams"]>.official-exams{
+  box-sizing:border-box;width:100%!important;max-width:none!important;min-width:0;margin-inline:auto!important
+ }
+ /* The exam preview expands on screen; its original A4 print CSS remains untouched. */
+ html.afaq-wide-v60 body[data-afaq-width-page="exams"]>.paper{
+  width:calc(100% - 2 * var(--afaq-screen-gutter))!important;max-width:none!important;box-sizing:border-box;padding-inline:clamp(14px,2.4vw,40px)
+ }
+ html.afaq-wide-v60 body[data-afaq-width-page="exams"]>.toolbar{padding-inline:var(--afaq-screen-gutter)}
+ html.afaq-wide-v60 body[data-afaq-width-page="about"]>header,
+ html.afaq-wide-v60 body[data-afaq-width-page="about"]>footer{padding-inline:var(--afaq-screen-gutter)}
+ /* Buttons remain reachable even in compact mobile headers. */
+ .header-actions,.contest-header-actions{flex-wrap:wrap}
+ @media(max-width:680px){
+  #afaqPageWidthToggle{font-size:12px;padding:6px 8px;white-space:normal}
+  html.afaq-wide-v60{--afaq-screen-gutter:5px}
+  body>header.topbar{flex-wrap:wrap}
+ }
+}
+@media print{#afaqPageWidthToggle{display:none!important}}
