@@ -172,7 +172,7 @@ const codeError={unauthorized:'انتهت الجلسة، ادخل إلى منص�
  contest_student_closed:'🔒 أوقف المشرف دخول هذا الحساب إلى المسابقة مؤقتًا.',
  password_change_required:'🔒 غيّر رقمك السري بنفسك في حسابك بالمنصة، ثم عد إلى المسابقة.',
  attempt_limit:'استنفدت المحاولتين الرسميتين للوحدة. لا يمكنك إنشاء محاولة أخرى إلا بعد إعادة الضبط من المشرف.',previous_section_required:'أكمل الوحدة السابقة أولًا.',
- stage_break_active:'🔔 الاستراحة إلزامية؛ تبدأ المرحلة التالية بعد اكتمال الدقيقتين.',weekly_locked:'لم تمضِ أربعة أيام (٩٦ ساعة) على بدء الوحدة السابقة بعد. تُفتح الوحدة التالية بعد انقضاء المدة وإكمال الوحدة السابقة.',official_model_not_approved:'لم تُعتمد أسئلة المنافسة الرسمية بعد، ويمكنك استخدام التدريب.',
+ stage_break_active:'🔔 الاستراحة إلزامية؛ تبدأ المرحلة التالية بعد اكتمال الدقيقتين.',weekly_locked:'لم يمضِ يومان (٤٨ ساعة) على بدء الوحدة السابقة بعد. تُفتح الوحدة التالية بعد انقضاء المدة وإكمال الوحدة السابقة.',official_model_not_approved:'لم تُعتمد أسئلة المنافسة الرسمية بعد، ويمكنك استخدام التدريب.',
  question_bank_incomplete:'لا تزال بعض الأسئلة قيد المراجعة.',stage_start_required:'اضغط إذن بدء المرحلة أولًا.',stage_not_ready:'المرحلة ليست جاهزة للانطلاق.',question_sequence_changed:'تم تحديث تسلسل الأسئلة؛ عد إلى بوابة الوحدة واستأنف.',model_not_assigned:'لم يُسند نموذج رسمي لهذا الطالب بعد. راجع المشرف.',attempt_already_started_model_locked:'بدأ الطالب محاولته، ولا يمكن تغيير نموذجها بعد البدء.',invalid_assignment:'اختيار النموذج غير مطابق للمحاولة أو بيانات الطالب.',invalid_parts:'بيانات السؤال المركب غير صحيحة.'};
 async function request(endpoint,action,payload={}){
  let resp;try{resp=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(STATE.token?{Authorization:'Bearer '+STATE.token}:{})},body:JSON.stringify({action,...payload}),cache:'no-store'})}catch{throw Error('تعذر الاتصال بالإنترنت')}
@@ -233,29 +233,29 @@ function unitCards(){
  let cards=[];
  for(let s=1;s<=units(STATE.grade);s++){
   const part=STATE.report?.parts?.find(x=>x.section===s);
-  const requiresFourDayRelease=STATE.grade===6&&STATE.mode==='official'&&student()&&s>1;
+  const requiresTwoDayRelease=STATE.grade===6&&STATE.mode==='official'&&player()&&s>1;
   const prev=STATE.report?.parts?.find(x=>x.section===s-1);
   const begins=(prev?.records||[]).map(x=>Date.parse(x.started_at)).filter(Number.isFinite);
   const first=begins.length?Math.min(...begins):null;
-  const openAt=first==null?null:first+4*24*60*60*1000;
-  const locked=requiresFourDayRelease&&(!prev?.finished||openAt===null||Date.now()<openAt);
+  const openAt=first==null?null:first+2*24*60*60*1000;
+  const locked=requiresTwoDayRelease&&(!prev?.finished||openAt===null||Date.now()<openAt);
   const timeLeft=openAt===null?0:Math.max(0,Math.ceil((openAt-Date.now())/3600000));
   const days=Math.floor(timeLeft/24),hours=timeLeft%24;
   const lockText=locked?(!prev?.finished?'🔒 أكمل الوحدة السابقة أولًا':
-   '🔒 تُفتح بعد ٤ أيام من بدء الوحدة السابقة — المتبقي '+stext(days)+' يوم و'+stext(hours)+' ساعة'):'';
+   '🔒 تُفتح بعد يومين (٤٨ ساعة) من بدء الوحدة السابقة — المتبقي '+stext(days)+' يوم و'+stext(hours)+' ساعة'):'';
   cards.push('<button class="contest-unit '+(STATE.section===s?'selected ':'')+
    (locked?'contest-unit-locked':'')+'" data-unit="'+s+'"'+(locked?' disabled aria-disabled="true"':'')+'>'+
    '<span class="unit-num">'+s+'</span><strong>'+(STATE.grade===6?'الوحدة':'القسم')+' '+s+' — '+unitName(STATE.grade,s)+'</strong>'+
    '<small>'+(STATE.grade===6?'١٠٠':'٢٥')+' نقطة</small>'+
    (STATE.grade===6?'':'<small>'+friendly(splitSyllabus[STATE.grade]?.[s-1]?.topics||'')+'</small>')+
-   (part?'<small>أفضل نتيجة: '+friendly(part.best??'—')+' / ١٠٠ • المحاولات المتاحة: '+friendly(part.attempts_remaining)+'</small>':'')+
+   (part?'<small>أفضل نتيجة: '+friendly(part.best??'لم تعتمد بعد')+(part.best==null?'':' / ١٠٠')+' • المحاولات المتاحة: '+friendly(part.attempts_remaining)+'</small>': '')+ ((part?.in_progress||(part?.records||[]).some(x=>x.status==='in_progress'))?'<small class="contest-unit-lock-note">محاولة قيد التنفيذ — يمكنك استئنافها</small>':'')+
    (locked?'<small class="contest-unit-lock-note">'+lockText+'</small>':'')+'</button>');
  }
  return '<div class="contest-units">'+cards.join('')+'</div>';
 }
 function road(active=0){return '<div class="stage-track">'+stageInfo.map((st,i)=>'<div class="stage-node '+stageThemeClass(i+1)+' '+(i+1===active?'active':i+1<active?'passed':'')+'">'+stagePortrait(i+1,'road')+'<strong>'+st.title+'</strong><small>'+st.detail+'</small><b class="stage-points">١٠ نقاط</b></div>').join('')+'</div>'}
 function progress(){let r=STATE.report;if(!r)return '';
- return '<section class="contest-progress"><h3>🎖️ تقدمي في مسابقة نجوم آفاق</h3><div class="contest-metrics"><div><strong>'+friendly(r.total)+' / ٤٠٠</strong><small>مجموع أفضل نتائجي</small></div><div><strong>'+friendly(r.completed_units)+' / ٤</strong><small>الوحدات المكتملة</small></div><div><strong>'+friendly(r.attempts_remaining)+'</strong><small>المحاولات المتبقية</small></div><div><strong>'+friendly(r.points_needed)+'</strong><small>نقطة تفصلني عن التأهل</small></div></div><p>'+(r.qualified?'🏆 أكملت الوحدات الأربع وحققت ٣٥٠ نقطة فأكثر؛ أنت ضمن المتأهلين للمفاضلة على الجوائز.':'أكمل الوحدات الأربع، واجمع ٣٥٠ نقطة فأكثر للتأهل للجوائز. تُحتسب أفضل محاولتين رسميتين لكل وحدة.')+'</p></section>';
+ return '<section class="contest-progress"><h3>🎖️ تقدمي في مسابقة نجوم آفاق</h3><div class="contest-metrics"><div><strong>'+((r.parts||[]).some(p=>p.best!=null)?friendly(r.total)+' / ٤٠٠':'لم تعتمد نتيجة')+'</strong><small>مجموع أفضل نتائجي المكتملة</small></div><div><strong>'+friendly(r.completed_units)+' / ٤</strong><small>الوحدات المكتملة</small></div><div><strong>'+friendly(r.attempts_remaining)+'</strong><small>المحاولات المتبقية</small></div><div><strong>'+friendly(r.points_needed)+'</strong><small>نقطة تفصلني عن التأهل</small></div></div><p>'+(r.qualified?'🏆 أكملت الوحدات الأربع وحققت ٣٥٠ نقطة فأكثر؛ أنت ضمن المتأهلين للمفاضلة على الجوائز.':'أكمل الوحدات الأربع، واجمع ٣٥٠ نقطة فأكثر للتأهل للجوائز. تُحتسب أفضل محاولتين رسميتين لكل وحدة.')+'</p></section>';
 }
 function staffResults(){
  if(!allowedStaff()||!STATE.staffReport)return '';
@@ -529,7 +529,8 @@ function home(){
  const thisUnit=STATE.report?.parts?.find(p=>p.section===STATE.section);
  const exhausted=!!(STATE.mode==='official'&&thisUnit?.attempts_remaining===0&&
   !(thisUnit.records||[]).some(x=>x.status==='in_progress'));
- const allowed=STATE.mode!=='official'||(approved&&!exhausted);
+ const running=STATE.mode==='official'&&(thisUnit?.records||[]).some(x=>x.status==='in_progress');
+ const allowed=STATE.mode!=='official'||running||(approved&&!exhausted);
  const avatar=image(entryArt(),player()?'الصورة المعتمدة للطالب':'الصورة المعتمدة للمشرف والإدارة','entry-approved-avatar');
  return '<div class="contest-home">'+(isTester()?'<div class="contest-tester-active"><b>🎓 وضع الطالب التجريبي رقم '+stext(STATE.testerProfile)+' — تخضع محاولاتك لقواعد الطالب نفسها.</b><button type="button" id="leaveTester" class="outline">العودة إلى دائرة الإشراف</button></div>':'')+
  '<div class="contest-welcome contest-welcome-image">'+avatar+'<div><span class="contest-label">⭐ مسابقة نجوم آفاق الرياضيات ⭐</span><h2>مرحبًا '+friendly(STATE.displayName||STATE.user?.username||'بك')+'</h2><p>'+introduction+'</p></div><button class="outline" id="logoutContest">خروج</button></div>'+supervisorReminderPanel()+(allowedStaff()?'<div class="contest-grades">'+[5,6,7,8].map(g=>'<button class="'+(STATE.grade===g?'chosen':'')+'" data-grade="'+g+'">الصف '+gradeNames[g]+'</button>').join('')+'</div>':'')+
@@ -539,7 +540,7 @@ function home(){
  '<div class="contest-rules"><b>طريقة احتساب الدرجة:</b> ثلاث جولات سريعة، ثم جولة عمر الخيام وأويلر، وأخيرًا جولة أنا ومعلمي أ. سعيد البريكي. لكل مرحلة ١٠ نقاط، فيكون المجموع ٥٠ ويُضاعف إلى ١٠٠. تُحتسب أفضل نتيجة لكل وحدة.</div>'+
  (exhausted?'<div class="notice">اكتملت المحاولتان الرسميتان لهذه الوحدة؛ لن تُفتح محاولة ثالثة إلا بعد إعادة الضبط من دائرة الإشراف.</div>':approved||STATE.mode!=='official'?'':'<div class="notice">المحاولة الرسمية لهذه الوحدة لم تعتمد بعد؛ يمكنك تجربة نموذج التدريب.</div>')+
  (STATE.error?'<p class="notice" role="alert">'+friendly(STATE.error)+'</p>':'')+
- '<div class="contest-start-wrap"><button class="primary" id="prepare" '+(allowed?'':'disabled')+'>'+(STATE.mode==='official'?'الاستعداد للمحاولة الرسمية':'بدء '+trainingTitle())+'</button></div>'+staffResults()+manager()+'</div>';
+ '<div class="contest-start-wrap"><button class="primary" id="prepare" '+(allowed?'':'disabled')+'>'+(STATE.mode==='official'?(running?'استئناف المحاولة المحفوظة':'الاستعداد للمحاولة الرسمية'):'بدء '+trainingTitle())+'</button></div>'+staffResults()+manager()+'</div>';
 }
 function itViewerHome(){
  return '<section class="contest-lock"><div class="contest-icon">💻</div>'+
@@ -954,7 +955,7 @@ function certificatePage(){
 }
 
 function result(){
- const r=STATE.result||{},score=nscore(r.score??r.percent),raw=nscore(r.raw_score??score/2),cert=certificateForResult();
+ const r=STATE.result||{};if(r.score==null&&r.percent==null)return '<div class="contest-finish"><h2>لم تصل نتيجة معتمدة من الخادم</h2><p>ارجع إلى الوحدات وحدّث النتائج أو استأنف المحاولة المحفوظة. لا تُحتسب هذه الحالة صفرًا.</p><button class="outline" id="returnHome">العودة إلى الوحدات والنتائج</button></div>';const score=nscore(r.score??r.percent),raw=nscore(r.raw_score??score/2),cert=certificateForResult();
  const report=certificateReport400(cert);
  return '<div class="contest-finish"><div class="contest-giant">🏆🎉⭐</div>'+
  '<h2>'+(r.training?'أكملت '+trainingTitle():'اكتملت المحاولة الرسمية')+'</h2>'+
