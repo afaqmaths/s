@@ -476,7 +476,7 @@ attachPortal=function(){
   auth.gbClassReport=null;auth.gbClassError='';auth.gbClassLoading=false;
  });
  document.querySelectorAll('[data-tab="class_results"]').forEach(el=>el.addEventListener('click',()=>{
-  if(gbClassAllowed()&&!auth.gbClassReport&&!auth.gbClassLoading)
+  if(gbClassAllowed()&&(!window.afaqClassResultsMode||window.afaqClassResultsMode()==='legacy')&&!auth.gbClassReport&&!auth.gbClassLoading)
    gbLoadClassReport(auth.gbSelectedClass);
  }));
  document.getElementById('gbClassSelect')?.addEventListener('change',ev=>{
