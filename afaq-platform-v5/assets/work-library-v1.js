@@ -52,7 +52,7 @@ async function workRefresh(){
  workState.loading=true;workState.attempted=true;
  workSetStatus(preview?'جارٍ تحميل أوراق العمل كما تظهر للطالب...':'جارٍ تحديث أوراق العمل والمهام...');
  try{
-  const data=await workApi('list',{preview_as_student:preview});
+  const data=await workApi('list',{preview_as_student:preview,preview_class:preview?workState.previewClass||'السادس / ٤':undefined});
   if(workState.generation!==generation||workState.token!==token||workState.previewStudent!==preview)return;
   workState.data=data;workState.loaded=true;
   workSetStatus(preview?'معاينة الطالب جاهزة: تظهر الملفات المنشورة والمسموحة فقط.':'تم تحديث المحتوى. المستندات تُضاف تدريجيًا لكل درس.');
@@ -145,13 +145,37 @@ function workItemName(item){
   (item.instructions?'<p>'+workEsc(item.instructions)+'</p>':'')+
   '</div>'+(item.kind==='lesson_resource'?'<span class="work-empty">مواد مرتبطة بالدرس (دون ورقة عمل محددة)</span>':workDocsCell(item,'worksheet'))+workSettings(item);
 }
+
+/* The work library displays lesson-plan material directly, without copying records. */
+const workPlanRows=()=>workState.data?.linked_lessons||[];
+const workLessonKey=v=>String(v||'').replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim().replace(/^المضاعفات المشتركة$/,'مضاعفات مشتركة').replace(/^الاعداد الفردية والاعداد الزوجية$/,'الاعداد الفردية والزوجية');
+function workLinkedRows(lesson){return workPlanRows().filter(r=>Number(r.semester)===1&&workLessonKey(r.lesson)===workLessonKey(lesson.lesson_title))}
+function workPlanLinks(links,label){return (Array.isArray(links)?links:[]).map((link,i)=>{try{const u=new URL(link);if(u.protocol!=='https:'||u.username||u.password)return '';return '<a class="work-linked-file" target="_blank" rel="noopener noreferrer" href="'+workEsc(u.href)+'">'+workEsc(label+(links.length>1?' '+workAr(i+1):''))+' ↗</a>'}catch{return ''}}).join('')}
+function workPlanText(value,label,print=false){return value?'<details class="work-linked-text"><summary>'+workEsc(label)+'</summary><p>'+workEsc(value)+'</p>'+(print?'<button type="button" class="outline" data-work-linked-print>طباعة</button>':'')+'</details>':''}
+function workPlanCells(row){
+ const b=row.content||{},v=row.visibility;
+ const status=v?'<small class="work-linked-status">الفئات: '+workEsc([v.students?'الطلاب ('+(v.classes||[]).join('، ')+')':'',v.club?'جماعة آفاق':'',v.management?'الإدارة':'',v.it?'تقنية المعلومات':''].filter(Boolean).join(' • ')||'المعلم والمشرف فقط')+'</small>':'';
+ return [
+ '<div class="work-linked-heading"><strong>'+workEsc(row.title||row.lesson)+'</strong><small>من سجل التحضير'+(row.textbook_page?' • ص '+workEsc(row.textbook_page):'')+'</small>'+status+(workSuper()||workStaff()&&auth.user?.role==='supervisor_assistant'?'<button type="button" class="outline" data-work-plan-edit="'+workEsc(row.id)+'" data-work-plan-term="'+workEsc(row.semester)+'">فتح التحضير</button>':'')+'</div>'+workPlanText(b.worksheet_sections,'أقسام ورقة العمل',true)+workPlanText(b.worksheet_text,'ورقة العمل النصية',true)+workPlanLinks(b.worksheet_links,'ورقة عمل'),
+ workPlanText(b.shared_answer_text,'الحل المشترك',true)+workPlanLinks(b.answer_links,'نموذج الحل')+(b.private_answer?workPlanText(b.private_answer,'إجابة المعلم الخاصة',true):'')+(!b.shared_answer_text&&!b.answer_links?.length&&!b.private_answer?'<span class="work-empty">لا يوجد حل متاح</span>':''),
+ workPlanLinks(b.board_links,'صورة السبورة / ملف')+workPlanLinks(b.other_links,'رابط تعليمي')+workPlanLinks(b.presentation_url?[b.presentation_url]:[],'عرض الدرس'),
+ workPlanLinks(b.video_links,'فيديو الدرس')
+ ].map(x=>x||'<span class="work-empty">—</span>');
+}
+function workLinkedExtra(){
+ const unmatched=workPlanRows().filter(r=>Number(r.semester)!==1||!workLessons().some(l=>workLessonKey(l.lesson_title)===workLessonKey(r.lesson)));
+ if(!unmatched.length)return '';
+ return '<section class="work-unit"><div class="work-unit-head"><h2>مواد الدروس الأخرى والفصل الثاني</h2></div><div class="work-table-scroller"><table class="work-lessons-table"><thead><tr><th>اسم الدرس</th><th>ورقة العمل</th><th>نموذج الإجابة</th><th>صور وملفات وروابط</th><th>الفيديو</th></tr></thead><tbody>'+unmatched.map(r=>'<tr><th class="work-lesson-cell">'+workEsc(r.lesson)+'<small>الفصل '+workAr(r.semester)+'</small></th>'+workPlanCells(r).map(x=>'<td class="work-linked-cell">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';
+}
+
 function workWorksheetTable(lessons){
  return '<div class="work-table-scroller"><table class="work-lessons-table">'+
   '<thead><tr><th scope="col">اسم الدرس</th><th scope="col">ورقة العمل</th><th scope="col">نموذج الإجابة</th>'+
   '<th scope="col">ملفات أخرى / صور السبورة</th><th scope="col">الفيديو / يوتيوب</th></tr></thead><tbody>'+
   lessons.map(lesson=>{
    const list=workItems().filter(x=>['worksheet','lesson_resource'].includes(x.kind)&&Number(x.lesson_id)===Number(lesson.id));
-   const shown=list.length?list:[null];
+   const linked=workLinkedRows(lesson);
+   const shown=[...list,...linked.map(row=>({linkedPlan:row}))];if(!shown.length)shown.push(null);
    return shown.map((item,index)=>{
     const first=index===0?'<th scope="rowgroup" rowspan="'+shown.length+'" class="work-lesson-cell"><strong>'+
       workEsc(lesson.lesson_code)+' — '+workEsc(lesson.lesson_title)+'</strong>'+
@@ -159,6 +183,7 @@ function workWorksheetTable(lessons){
       '" data-work-lesson-title="'+workEsc(lesson.lesson_title)+'">＋ ورقة عمل</button>'+
       '<button type="button" class="work-add-resource" data-work-new-resource="'+workEsc(lesson.id)+
       '" data-work-lesson-title="'+workEsc(lesson.lesson_title)+'">＋ صور أو فيديو للدرس</button>':'')+'</th>':'';
+    if(item?.linkedPlan)return '<tr class="work-linked-row">'+first+workPlanCells(item.linkedPlan).map(x=>'<td class="work-linked-cell">'+x+'</td>').join('')+'</tr>';
     return '<tr>'+first+
      '<td class="work-main-file-cell">'+workItemName(item)+'</td>'+
      '<td>'+workDocsCell(item,'answer')+'</td>'+
@@ -171,13 +196,13 @@ function workLessonsPane(){
  const lessons=workLessons();
  if(!lessons.length)return '<div class="notice">لم يتم تحميل فهرس الدروس بعد.</div>';
  const unitNumbers=[...new Set(lessons.map(l=>Number(l.unit_no)))];
- return '<div class="work-intro"><p>يمكن إرفاق <b>أكثر من ورقة عمل لكل درس</b>، ولكل ورقة عدد غير محدود من الملفات ونماذج الإجابة وصور السبورة والفيديوهات. المرفقات تُعرض للطلاب بعد نشرها، ونماذج الحلول محجوبة حتى السماح بها صراحةً.</p>'+
+ return '<div class="work-intro"><p><b>مرتبط بسجل تحضير الدروس:</b> تظهر أوراق العمل وأقسامها والصور والفيديو والروابط المحفوظة في التحضير تلقائيًا وفق الفئات المحددة. تبقى المرفقات والمهام المستقلة السابقة متاحة، والحلول المشتركة لا تظهر إلا بعد إتاحتها.</p>'+
   '<strong>عدد الدروس المفهرسة: '+workAr(lessons.length)+' — الفصل الدراسي الأول</strong></div>'+
   unitNumbers.map(n=>{
    const unitLessons=lessons.filter(l=>Number(l.unit_no)===n),unitName=unitLessons[0]?.unit_name||'';
    return '<section class="work-unit"><div class="work-unit-head"><h2>الوحدة '+workAr(n)+' — '+workEsc(unitName)+'</h2>'+
     '<span>'+workAr(unitLessons.length)+' دروس</span></div>'+workWorksheetTable(unitLessons)+'</section>';
-  }).join('');
+  }).join('')+workLinkedExtra();
 }
 function workTaskPane(audience){
  const tasks=workItems().filter(x=>x.kind==='task'&&x.audience===audience);
@@ -419,4 +444,13 @@ document.addEventListener('submit',async ev=>{
 });
 
 // Respect direct links to the educational work area after legacy routes initialize.
+document.addEventListener('change',ev=>{if(ev.target.id==='workPreviewClass'&&workSuperUser()&&workState.previewStudent){workState.previewClass=ev.target.value;workState.generation++;workState.data=null;workState.loaded=false;workState.loading=false;workState.attempted=false;render()}});
+document.addEventListener('click',ev=>{
+ const print=ev.target.closest('[data-work-linked-print]');if(print){const details=print.closest('details'),p=details?.querySelector('p');if(!p)return;const tab=window.open('','_blank');if(!tab)return;tab.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>ورقة عمل</title><style>body{font:16px/1.8 Tahoma,Arial;margin:22mm}p{white-space:pre-wrap}</style><h1>'+workEsc(details.querySelector('summary').textContent)+'</h1><p>'+workEsc(p.textContent)+'</p></html>');tab.document.close();tab.opener=null;tab.print();return}
+ const b=ev.target.closest('[data-work-plan-edit]');if(!b||!canEdit()||!auth.token||workState.previewStudent)return;
+ const token=auth.token,id=b.dataset.workPlanEdit,term=Number(b.dataset.workPlanTerm)||1;auth.section='lesson_preparation';ssState.term=term;ssState.tab='lessons';route('dashboard');Promise.resolve().then(async()=>{if(ssState.loadedYear!==ssState.year)await ssLoadRecords();if(token===auth.token&&state.page==='dashboard'&&auth.section==='lesson_preparation')window.afaqOpenMatrixRecord?.(id)});
+});
+/* Invalidate the library on every new visit, so edits in preparation appear immediately. */
+let workPreviousPage='';
+const workLinkedRender=render;render=function(...args){if(state.page==='work'&&workPreviousPage!=='work'){workState.generation++;workState.loaded=false;workState.loading=false;workState.attempted=false;workState.data=null;}workPreviousPage=state.page;return workLinkedRender.apply(this,args)};
 if(window.AFAQ_REQUESTED_HASH==='work')Promise.resolve().then(()=>route('work',false));
