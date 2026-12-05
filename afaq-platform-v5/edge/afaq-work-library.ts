@@ -48,8 +48,38 @@ function canSee(item:any,user:any){
  if(user.role==="director"||user.role==="deputy"||user.role==="it_viewer")return item.published===true;
  return user.role==="student"&&Number(user.grade)===6&&item.published===true&&item.audience==="student";
 }
+function releaseOpen(mode:any,at:any,legacy:boolean,now=Date.now()){
+ if(mode==null||mode==="")return legacy;
+ if(mode==="hidden")return false;
+ if(mode==="immediate")return true;
+ if(!["24h","48h","custom","date"].includes(mode))return false;
+ const t=Date.parse(String(at||""));return Number.isFinite(t)&&now>=t;
+}
+function releaseSettings(b:any,current:any){
+ if(b.answer_release_mode===undefined){
+  if(current?.answer_release_mode)return {answer_release_mode:current.answer_release_mode,answer_release_at:current.answer_release_at,answer_released:current.answer_released};
+  return {answer_release_mode:null,answer_release_at:null,answer_released:b.answer_released===true};
+ }
+ const mode=String(b.answer_release_mode);
+ if(!["hidden","immediate","24h","48h","custom","date"].includes(mode))throw Error("invalid_answer_schedule");
+ let at=null;
+ if(["24h","48h","custom","date"].includes(mode)){
+  if(b.answer_reschedule!==true&&current?.answer_release_mode===mode&&Number.isFinite(Date.parse(current.answer_release_at)))at=current.answer_release_at;
+  else if(mode==="date"){
+   const local=String(b.answer_release_local||"");
+   if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local))throw Error("invalid_answer_schedule");
+   const t=Date.parse(local+"+04:00");if(!Number.isFinite(t))throw Error("invalid_answer_schedule");at=new Date(t).toISOString();
+  }else{
+   const hours=mode==="24h"?24:mode==="48h"?48:Number(b.answer_release_hours);
+   if(!Number.isFinite(hours)||hours<=0||hours>8760)throw Error("invalid_answer_schedule");
+   at=new Date(Date.now()+hours*3600000).toISOString();
+  }
+ }
+ return {answer_release_mode:mode,answer_release_at:at,answer_released:mode==="immediate"};
+}
+
 function canSeeDocument(item:any,role:string){
- return item && (role!=="student"||item.answer_released===true);
+ return item && (["supervisor","supervisor_assistant"].includes(role)||releaseOpen(item.answer_release_mode,item.answer_release_at,item.answer_released===true));
 }
 async function getItem(id:string){
  if(!uuid(id))return null;
@@ -93,10 +123,10 @@ function planMaterials(row:any, viewer:any){
  const management=["director","deputy"].includes(viewer.role)&&b.publish_management==="نعم";
  const it=viewer.role==="it_viewer"&&b.publish_it==="نعم";
  if(!editor&&!toStudent&&!toClub&&!management&&!it)return null;
- const answerAllowed=editor||b.release_work_answers==="نعم";
+ const answerAllowed=editor||releaseOpen(b.answer_release_mode,b.answer_release_at,b.release_work_answers==="نعم");
  const content={worksheet_text:lessonText(b.worksheet_text),worksheet_sections:lessonText(b.worksheet_sections),worksheet_links:[...new Set([lessonLink(b.worksheet_url),...lessonLinks(b.worksheet_links)].filter(Boolean))],board_links:lessonLinks(b.board_links),video_links:lessonLinks(b.video_links),other_links:lessonLinks(b.other_material_links),presentation_url:lessonLink(b.presentation_url),shared_answer_text:answerAllowed?lessonText(b.shared_answer_text):"",answer_links:answerAllowed?lessonLinks(b.shared_answer_links):[],...(editor?{private_answer:lessonText(b.worksheet_answers)}:{})};
  if(!Object.values(content).some(v=>Array.isArray(v)?v.length:!!v))return null;
- return {id:row.id,lesson:row.lesson,unit:row.unit,semester:row.semester,title:row.title,lesson_number:lessonText(b.lesson_number),textbook_page:lessonText(b.textbook_page),content,...(editor?{visibility:{students:b.publish_students==="نعم",club:b.publish_club==="نعم",management:b.publish_management==="نعم",it:b.publish_it==="نعم",answers:b.release_work_answers==="نعم",classes:Array.isArray(b.classes)?b.classes:[]}}:{})};
+ return {id:row.id,lesson:row.lesson,unit:row.unit,semester:row.semester,title:row.title,lesson_number:lessonText(b.lesson_number),textbook_page:lessonText(b.textbook_page),content,answer_available:answerAllowed,answer_release_at:typeof b.answer_release_at==="string"&&Number.isFinite(Date.parse(b.answer_release_at))?b.answer_release_at:null,answer_release_mode:b.answer_release_mode||null,...(editor?{visibility:{students:b.publish_students==="نعم",club:b.publish_club==="نعم",management:b.publish_management==="نعم",it:b.publish_it==="نعم",answers:b.release_work_answers==="نعم",classes:Array.isArray(b.classes)?b.classes:[]}}:{})};
 }
 async function linkedPlans(user:any,preview:boolean,previewClass:any){
  let viewer={...user,active:false,club:false,class_name:""};
@@ -131,7 +161,7 @@ Deno.serve(async (req:Request)=>{
    const [{data:lessons,error:le},{data:all,error:ie}]=await Promise.all([
     db.from("afaq_work_lessons").select("id,unit_no,unit_name,lesson_code,lesson_title,sort_order")
       .eq("grade",6).eq("semester",1).order("sort_order").limit(200),
-    db.from("afaq_work_items").select("id,kind,audience,lesson_id,title,instructions,published,answer_released,sort_order,created_at,updated_at")
+    db.from("afaq_work_items").select("id,kind,audience,lesson_id,title,instructions,published,answer_released,answer_release_at,answer_release_mode,sort_order,created_at,updated_at")
       .order("sort_order").order("created_at").limit(5000)
    ]);
    if(le||ie)throw le||ie;
@@ -151,7 +181,7 @@ Deno.serve(async (req:Request)=>{
     videos=vr.data||[];
    }
    const linked_lessons=await linkedPlans(user,preview,b.preview_class);
-   return ok(origin,{lessons:lessons||[],items,documents,videos,linked_lessons,
+   return ok(origin,{lessons:lessons||[],items:items.map(x=>({...x,answer_available:canSeeDocument(x,viewUser.role)})),documents,videos,linked_lessons,
     can_manage:isSupervisor(viewUser.role),can_see_answers:isStaff(viewUser.role),
     preview_as_student:preview});
   }
@@ -168,8 +198,9 @@ Deno.serve(async (req:Request)=>{
      return err(origin,"invalid_lesson");
    const current=id?await getItem(id):null;
    if(id&&!current)return err(origin,"item_not_found",404);
+   let schedule;try{schedule=releaseSettings(b,current)}catch{return err(origin,"invalid_answer_schedule");}
    const fields:any={kind,audience,lesson_id:lessonId,title,instructions,
-     published:b.published===true,answer_released:b.answer_released===true,
+     published:b.published===true,...schedule,
      updated_at:new Date().toISOString()};
    if(current){
     // Never move a worksheet, lesson resource, or task's existing files to another scope.
