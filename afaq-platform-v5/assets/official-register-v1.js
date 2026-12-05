@@ -66,7 +66,7 @@ function ofCourse(values){
  return {sum,seen,complete,total,level:total===null?null:ofLevel(total)};
 }
 function ofNameCell(s){
- return '<div class="of-person"><strong title="'+ofSafe(s.full_name||'—')+'">'+ofSafe(s.full_name||'—')+'</strong></div>';
+ return '<div class="of-person"><button type="button" class="of-progress-button" data-of-progress="profile" data-of-progress-serial="'+s.serial_no+'" title="فتح تقدم الطالب والتغذية الراجعة">'+ofSafe(s.full_name||'—')+'</button></div>';
 }
 function ofAssessmentInput(field,max,row,serial){
  const current=row[field]??'';
@@ -75,24 +75,23 @@ function ofAssessmentInput(field,max,row,serial){
  'value="'+(current===''?'':ofSafe(current))+'" '+(!ofEdit()||row.status==='approved'||ofState.savingAll||ofState.loading?'disabled':'')+' placeholder="—">';
 }
 
+/* Stage level is weighted by the maxima of the assessments actually recorded. */
+function ofStage(m={}){
+ let earned=0,max=0;
+ for(const [key,,limit] of OF_FIELDS){const v=m[key];if(v===null||v===undefined||v==='')continue;const n=Number(v);if(!Number.isFinite(n)||n<0||n>limit)continue;earned+=n;max+=limit;}
+ const diagnostic=max===0&&m.diagnostic_score!==null&&m.diagnostic_score!==undefined&&m.diagnostic_score!==''&&Number(m.diagnostic_score)>=0&&Number(m.diagnostic_score)<=Number(m.diagnostic_max||10);
+ if(diagnostic){earned=Number(m.diagnostic_score);max=Number(m.diagnostic_max||10)}
+ const p=max?earned/max*100:null,level=p===null?'none':p>=90?'a':p>=80?'b':p>=65?'c':p>=50?'d':'e';
+ return {earned,max,percent:p,level,diagnostic,track:level==='a'||level==='b'?'enrichment':level==='d'||level==='e'?'remedial':'standard'};
+}
+const OF_STAGE_COLORS={a:['أ','لؤلؤي','#f9f8f3'],b:['ب','أزرق','#cde8fa'],c:['ج','أخضر','#d4efd6'],d:['د','ذهبي','#f6dfa0'],e:['هـ','وردي','#f6cddd'],none:['—','غير مرصود','#f0f2f4']};
 function ofCategory(s){
- const d=s?.differentiation||{};
- const high=Math.max(0,Number(d.enrichment_count)||0),low=Math.max(0,Number(d.remedial_count)||0);
- if(low)return {css:'of-band-pink',label:'علاجي',detail:'علاج: '+ofNumber(low)+' • إثراء: '+ofNumber(high)};
- if(high>3)return {css:'of-band-green',label:'إثراء متكرر',detail:'إثراء: '+ofNumber(high)+' مؤشرات'};
- if(high)return {css:'of-band-yellow',label:'إثرائي',detail:'إثراء: '+ofNumber(high)+' من ٣'};
- return {css:'of-band-blue',label:'عادي',detail:'لا توجد مؤشرات علاجية أو إثرائية نشطة'};
+ const p=ofStage(s?.marks||{}),l=OF_STAGE_COLORS[p.level];
+ return {css:'of-stage-'+p.level,label:'المستوى '+l[0],detail:p.percent===null?'لا توجد درجات مرصودة':ofNumber(p.percent)+'٪ ('+ofNumber(p.earned)+' / '+ofNumber(p.max)+')'+(p.diagnostic?' • تشخيصي فقط':'')+' • '+(p.track==='enrichment'?'إثرائي':p.track==='remedial'?'علاجي':'متابعة عادية')};
 }
 function ofColorLegend(){
- return '<div class="of-color-legend" aria-label="دليل ألوان تصنيف الطلاب">'+
- '<b>مفتاح الألوان:</b>'+
- '<span class="of-key of-key-green">أخضر فاتح: إثراء أكثر من ٣ مؤشرات</span>'+
- '<span class="of-key of-key-yellow">أصفر: إثراء من ١ إلى ٣ مؤشرات</span>'+
- '<span class="of-key of-key-pink">وردي: علاجي — له الأولوية عند اجتماع المسارين</span>'+
- '<span class="of-key of-key-blue">أزرق فاتح: متابعة عادية</span>'+
- '<small>المؤشر هنا تقييم تحصيلي مميز مستحق للإثراء (٨٥٪ فأكثر)، ولا يُحسب التسجيل المكرر مرتين. يتحدث لون الطالب بعد الحفظ.</small></div>';
+ return '<div class="of-color-legend" aria-label="مفتاح المستويات المرحلية"><b>مفتاح الألوان:</b>'+[['a','٩٠٪ فأعلى'],['b','٨٠–أقل من ٩٠٪'],['c','٦٥–أقل من ٨٠٪'],['d','٥٠–أقل من ٦٥٪'],['e','أقل من ٥٠٪']].map(([k,t])=>'<span class="of-stage-'+k+'">المستوى '+OF_STAGE_COLORS[k][0]+' — '+OF_STAGE_COLORS[k][1]+' • '+t+'</span>').join('')+'<small>النسبة = الدرجات المرصودة ÷ مجموع حدودها العليا × ١٠٠. لا تُحسب الخانات الفارغة أو نقاط A±. التشخيص نقطة مستقلة عند عدم وجود رصد تحصيلي. العلاج للمستويين د، هـ والإثراء للمستويين أ، ب.</small></div>';
 }
-
 /* The protected student-records service is the sole source of behavioral notes.
    No copies, hidden grade fields, or newly invented grades are stored here. */
 ofState.behavior={token:'',loaded:false,loading:false,error:'',roster:[],notes:[],hidden:{}};
@@ -221,12 +220,12 @@ function ofAOverflow(row){
 }
 function ofRow(s){
  const marks={...s.marks,...(ofState.drafts[ofRowKey(s.serial_no)]||{})};
- const result=ofCourse(marks),locked=marks.status==='approved',category=ofCategory(s);
- const mark=(key,max)=>'<td>'+ofAssessmentInput(key,max,marks,s.serial_no)+'</td>';
+ const result=ofCourse(marks),locked=marks.status==='approved',category=ofCategory({...s,marks});
+ const mark=(key,max)=>'<td>'+ofAssessmentInput(key,max,marks,s.serial_no)+'<button type="button" class="of-progress-button of-attachment" data-of-progress="paper" data-of-progress-serial="'+s.serial_no+'" data-of-progress-field="'+key+'" title="مستند التقييم">مرفق</button></td>';
  const base=OF_FIELDS.slice(0,9).map(([key,,max])=>mark(key,max));
  const diag='<td><div class="of-diag-cell">'+
  '<input class="of-number-input" type="number" data-of-field="diagnostic_score" min="0" max="10" step="0.5" '+
- 'value="'+(marks.diagnostic_score??'')+'" placeholder="—" '+(!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+' aria-label="الاختبار التشخيصي من ١٠"></div></td>';
+ 'value="'+(marks.diagnostic_score??'')+'" placeholder="—" '+(!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+' aria-label="الاختبار التشخيصي من ١٠"><button type="button" class="of-progress-button of-attachment" data-of-progress="paper" data-of-progress-serial="'+s.serial_no+'" data-of-progress-field="diagnostic_score">مرفق</button></div></td>';
  const indicator=ofA100(marks);
  const aInput=(key,label,max,cls)=>'<td class="'+cls+'"><input class="of-number-input" type="number" data-of-field="'+key+'" aria-label="'+label+'" min="0" max="'+max+'" step="1" inputmode="numeric" value="'+ofSafe(marks[key]??'')+'" placeholder="—" '+(!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+'></td>';
  const status=locked?'معتمد':marks.status==='draft'?'مسودة':'لم يُرصد';
@@ -235,7 +234,7 @@ function ofRow(s){
  (ofAdmin()&&s.marks?.status==='draft'&&ofCourse(s.marks).total!==null?
   '<button type="button" data-of-approve="'+s.serial_no+'" class="of-soft">اعتماد</button>':'');
  return '<tr data-of-serial="'+s.serial_no+'" class="'+(locked?'of-locked ':'')+category.css+'" title="'+ofSafe(category.detail)+'">'+
- '<th class="of-serial">'+ofNumber(s.serial_no)+'</th>'+
+ '<th class="of-serial"><button type="button" class="of-progress-button" data-of-progress="notes" data-of-progress-serial="'+s.serial_no+'">'+ofNumber(s.serial_no)+'</button></th>'+
  '<th class="of-name">'+ofNameCell(s)+'<span class="of-band-label">'+ofSafe(category.label)+' • '+ofSafe(category.detail)+'</span></th>'+
  diag+base.join('')+
  '<td class="of-subtotal" data-of-subtotal="'+s.serial_no+'">'+
@@ -315,7 +314,7 @@ function ofPage(){
  '<div class="of-info"><b>تنبيه:</b> التشخيص مستقل عن المجموع، ومؤشر A+ وA− بعد المجموع من ١٠٠، ولا يحتسب ضمن الدرجة.<br>'+
  'نقاط A = الموجب الأول (٥٠) + الموجب الثاني (٥٠) − السالب (١٠٠)، بحد أدنى صفر وأقصى ١٠٠. إذا أدخلت رصيدًا إجماليًا أكبر من ٥٠ في الأول، يُوزع تلقائيًا بين الموجبين؛ ويمكن تعديل كل عمود مستقلًا.<br>'+
  'يظهر التقدير (أ، ب، ج، د، هـ) تلقائيًا فور اكتمال الدرجات التسع للأعمال الفصلية والاختبار النهائي من ٤٠، حتى قبل الحفظ. وتُحفظ درجات جميع الطلاب التي تغيّرت بضغطة واحدة على زر «حفظ جميع التعديلات» أسفل الكشف.<br>'+
-  'تظهر أنشطة العلاج عند ≤٥٠٪ من أي بند، والإثراء عند ≥٨٥٪. (*) يعني مجموعًا جزئيًا غير مكتمل.<br>'+
+  'المستوى المرحلي يُحسب من مجموع البنود المرصودة، والعلاج لد/هـ والإثراء لأ/ب. (*) يعني مجموعًا جزئيًا غير مكتمل.<br>'+
   'الملاحظات السلوكية واليومية تُقرأ مباشرة من سجل «ملفات الطلاب والسلوك» بحسب تصنيفها المحفوظ؛ عددها لا يتأثر بإخفاء النص، وزر (+) للإضافة و(−) لفتح السجل وحذف ملاحظة بعد التأكيد.</div></section>'+
  (ofState.error?'<p class="of-error">'+ofSafe(ofState.error)+'</p>':'')+
  (ofState.message?'<p class="of-message">'+ofSafe(ofState.message)+'</p>':'')+
@@ -372,6 +371,7 @@ function ofUpdateTotals(row){
  if(subtotal)subtotal.textContent=totals.seen===0?'—':ofNumber(totals.sum)+(totals.seen===9?'':'*');
  if(total)total.textContent=totals.total===null?'—':ofNumber(totals.total);
  if(level){level.textContent=totals.level||'—';level.dataset.ofBand=totals.level?totals.level[0]:'';}
+ const stage=ofCategory({...s,marks});row.classList.remove(...Object.keys(OF_STAGE_COLORS).map(k=>'of-stage-'+k));row.classList.add(stage.css);const label=row.querySelector('.of-band-label');if(label)label.textContent=stage.label+' • '+stage.detail;
  const indicator=row.querySelector('[data-of-indicator]');
  if(indicator){
   const net=ofA100(values);indicator.textContent=net===null?'—':ofNumber(net);
@@ -550,6 +550,7 @@ function ofPrintableDocument(reports,paper){
  '.of-print-table tbody tr.of-band-yellow td,.of-print-card.of-band-yellow{background:#fff4c6}'+
  '.of-print-table tbody tr.of-band-pink td,.of-print-card.of-band-pink{background:#ffe0e9}'+
  '.of-print-table tbody tr.of-band-blue td,.of-print-card.of-band-blue{background:#e5f2ff}'+
+ Object.entries(OF_STAGE_COLORS).map(([k,v])=>'.of-print-table tbody tr.of-stage-'+k+' td,.of-print-card.of-stage-'+k+'{background:'+v[2]+'}').join('')+
  '.of-print-table tbody tr td,.of-print-card{print-color-adjust:exact;-webkit-print-color-adjust:exact}'+
  '.of-print-table .of-print-name{width:21%;font-weight:bold;text-align:right;white-space:nowrap}'+
  '.of-print-cards{display:grid;grid-template-columns:1fr;gap:4mm}.of-print-card{border:1px solid #aaa;break-inside:avoid;padding:3mm}'+
@@ -566,7 +567,7 @@ function ofPrintableDocument(reports,paper){
  '<span>تاريخ الطباعة: '+ofSafe(ofDate(new Date().toISOString()))+'</span></div>'+
  (portrait?ofPrintedCards(r):ofPrintedTable(r))+
  '<p class="of-legend">(*) مجموع جزئي لم تكتمل عناصره. الاختبار التشخيصي ومؤشر A± من ١٠٠ خارج حساب الإجمالي. '+
- 'المستويات: أ ٩٠–١٠٠؛ ب ٨٠–٨٩؛ ج ٦٥–٧٩؛ د ٥٠–٦٤؛ هـ ٠–٤٩. الألوان: أخضر إثراء أكثر من ٣؛ أصفر إثراء ١–٣؛ وردي علاج؛ أزرق عادي.</p>'+ofSignatureTable()+
+ 'المستويات: أ ٩٠–١٠٠؛ ب ٨٠–٨٩؛ ج ٦٥–٧٩؛ د ٥٠–٦٤؛ هـ ٠–٤٩. الألوان المرحلية: أ لؤلؤي؛ ب أزرق؛ ج أخضر؛ د ذهبي؛ هـ وردي.</p>'+ofSignatureTable()+
  '<footer><span>الإعداد والإشراف: الأستاذ سعيد بن جمعة بن عبدالله البريكي</span>'+
  '<span>مدير المدرسة: الأستاذ عبد الله بن علي العيسائي</span></footer></section>').join('')+
  '</body></html>';
