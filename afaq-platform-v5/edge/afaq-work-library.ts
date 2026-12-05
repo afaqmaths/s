@@ -78,6 +78,41 @@ function youtube(value:string){
  }catch{return null}
 }
 
+// Lesson preparation is the single source of truth for linked materials.
+function lessonLink(v:any){try{if(typeof v!=="string"||v.length>1800)return "";const u=new URL(v.trim());return u.protocol==="https:"&&!u.username&&!u.password?u.href:""}catch{return ""}}
+function lessonText(v:any){return typeof v==="string"?v.slice(0,12000):""}
+function lessonLinks(v:any){return [...new Set(lessonText(v).split(/\r?\n/).map(lessonLink).filter(Boolean))].slice(0,30)}
+function planMaterials(row:any, viewer:any){
+ const b=row.body||{};
+ if(b.is_sample===true||["true","1","نعم"].includes(String(b.is_sample||"").toLowerCase())||/نموذج\s+استرشادي/.test(row.title||""))return null;
+ const editor=["supervisor","supervisor_assistant"].includes(viewer.role);
+ const student=viewer.role==="student";
+ const targeted=student&&viewer.active===true&&Array.isArray(b.classes)&&b.classes.includes(viewer.class_name);
+ const toStudent=targeted&&b.publish_students==="نعم";
+ const toClub=student&&viewer.active===true&&viewer.club===true&&b.publish_club==="نعم";
+ const management=["director","deputy"].includes(viewer.role)&&b.publish_management==="نعم";
+ const it=viewer.role==="it_viewer"&&b.publish_it==="نعم";
+ if(!editor&&!toStudent&&!toClub&&!management&&!it)return null;
+ const answerAllowed=editor||b.release_work_answers==="نعم";
+ const content={worksheet_text:lessonText(b.worksheet_text),worksheet_sections:lessonText(b.worksheet_sections),worksheet_links:[...new Set([lessonLink(b.worksheet_url),...lessonLinks(b.worksheet_links)].filter(Boolean))],board_links:lessonLinks(b.board_links),video_links:lessonLinks(b.video_links),other_links:lessonLinks(b.other_material_links),presentation_url:lessonLink(b.presentation_url),shared_answer_text:answerAllowed?lessonText(b.shared_answer_text):"",answer_links:answerAllowed?lessonLinks(b.shared_answer_links):[],...(editor?{private_answer:lessonText(b.worksheet_answers)}:{})};
+ if(!Object.values(content).some(v=>Array.isArray(v)?v.length:!!v))return null;
+ return {id:row.id,lesson:row.lesson,unit:row.unit,semester:row.semester,title:row.title,lesson_number:lessonText(b.lesson_number),textbook_page:lessonText(b.textbook_page),content,...(editor?{visibility:{students:b.publish_students==="نعم",club:b.publish_club==="نعم",management:b.publish_management==="نعم",it:b.publish_it==="نعم",answers:b.release_work_answers==="نعم",classes:Array.isArray(b.classes)?b.classes:[]}}:{})};
+}
+async function linkedPlans(user:any,preview:boolean,previewClass:any){
+ let viewer={...user,active:false,club:false,class_name:""};
+ if(preview){
+  const classes=["السادس / ٤","السادس / ٥","السادس / ٦"];
+  viewer={...viewer,role:"student",active:classes.includes(previewClass),class_name:classes.includes(previewClass)?previewClass:""};
+ }else if(user.role==="student"){
+  if(!user.student_id)return [];
+  const [st,cl]=await Promise.all([db.from("competition_students").select("active,class_name").eq("student_id",user.student_id).maybeSingle(),db.from("afaq_student_club_members").select("active").eq("student_id",user.student_id).maybeSingle()]);
+  if(st.error||cl.error)throw st.error||cl.error;
+  viewer={...viewer,active:st.data?.active===true,class_name:st.data?.class_name||"",club:cl.data?.active===true};
+ }
+ const {data,error}=await db.from("afaq_teacher_records").select("id,title,unit,lesson,semester,body").eq("record_type","lesson_plan").eq("academic_year","2026/2027").eq("archived",false).order("updated_at",{ascending:false}).limit(800);
+ if(error)throw error;return (data||[]).map(r=>planMaterials(r,viewer)).filter(Boolean);
+}
+
 Deno.serve(async (req:Request)=>{
  const origin=req.headers.get("Origin")||"";
  if(req.method==="OPTIONS")return new Response("ok",{headers:headers(origin)});
@@ -115,7 +150,8 @@ Deno.serve(async (req:Request)=>{
     documents=(dr.data||[]).filter(x=>x.doc_role!=="answer"||canSeeDocument(map.get(x.item_id),viewUser.role));
     videos=vr.data||[];
    }
-   return ok(origin,{lessons:lessons||[],items,documents,videos,
+   const linked_lessons=await linkedPlans(user,preview,b.preview_class);
+   return ok(origin,{lessons:lessons||[],items,documents,videos,linked_lessons,
     can_manage:isSupervisor(viewUser.role),can_see_answers:isStaff(viewUser.role),
     preview_as_student:preview});
   }
