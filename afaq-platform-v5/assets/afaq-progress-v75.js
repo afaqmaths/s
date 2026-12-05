@@ -46,7 +46,7 @@ function paint(d){
  if(!valid()||!dialog)return;ctx.data=d;
  const title=d.allowed?esc(d.student.full_name)+' — الفصل '+ofTerm(ctx.term):'تقدم الطالب';
  dialog.innerHTML='<header><div><h2>'+title+'</h2><small>متابعة المستوى والمستندات والتغذية الراجعة</small></div><button type="button" data-pr75-close>إغلاق</button></header><main>'+
- (!d.allowed?'<p>لا يوجد تصريح من المشرف لعرض هذا السجل حاليًا.</p>':
+ (!d.allowed?'<label>الفصل <select id="pr75Term"><option value="1" '+(ctx.term===1?'selected':'')+'>الأول</option><option value="2" '+(ctx.term===2?'selected':'')+'>الثاني</option></select></label><p>لا يوجد تصريح من المشرف لعرض هذا السجل حاليًا.</p>':
  '<div class="pr75-nav"><button type="button" data-pr75-tab="profile">التقدم والنتائج</button><button type="button" data-pr75-tab="notes">الملاحظات</button><label>الفصل <select id="pr75Term"><option value="1" '+(ctx.term===1?'selected':'')+'>الأول</option><option value="2" '+(ctx.term===2?'selected':'')+'>الثاني</option></select></label></div>'+
  (ctx.tab==='notes'?notes(d):ctx.tab==='paper'?'<h3>'+esc(fields.find(x=>x[0]===ctx.field)?.[1]||'المستند')+'</h3>'+docs(d,ctx.field):profile(d)))+'<p role="status" id="pr75Status"></p></main>';
 }
