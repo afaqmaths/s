@@ -251,8 +251,21 @@ function ofRow(s){
  (!ofEdit()||locked||ofState.savingAll||ofState.loading?'disabled':'')+'>'+ofSafe(marks.remarks||'')+'</textarea></td>'+
  '<td class="of-actions"><small data-of-status="'+s.serial_no+'">'+status+'</small>'+controls+'</td></tr>';
 }
+/* Rank by exact weighted stage percentage, with ungraded students last. */
+const OF_ALL_CLASSES='جميع الشعب الثلاث';
+let ofSortMode='serial';
+function ofRankedStudents(rows,mode='serial'){
+ const staged=(rows||[]).map(r=>({row:r,stage:ofStage(r.marks||{})}));
+ const bySerial=(a,b)=>OF_CLASSES.indexOf(a.row.class_name)-OF_CLASSES.indexOf(b.row.class_name)||Number(a.row.serial_no)-Number(b.row.serial_no)||String(a.row.student_id||'').localeCompare(String(b.row.student_id||''));
+ const byScore=(a,b)=>a.stage.percent===null?(b.stage.percent===null?bySerial(a,b):1):b.stage.percent===null?-1:(b.stage.earned*a.stage.max-a.stage.earned*b.stage.max)||bySerial(a,b);
+ staged.sort(byScore);let rank=0,previous=null;
+ staged.forEach((x,i)=>{if(x.stage.percent===null)x.rank=null;else{if(!previous||x.stage.earned*previous.max!==previous.earned*x.stage.max)rank=i+1;x.rank=rank;previous=x.stage;}});
+ if(mode!=='desc')staged.sort(bySerial);
+ return staged;
+}
+function ofSortReport(report,mode=ofSortMode){return {...report,students:ofRankedStudents(report?.students||[],mode).map(x=>x.row)}}
 function ofTable(report){
- const students=report?.students||[];
+ const students=ofSortReport(report).students;
  const cols=['serial','name','diagnostic',...Array(9).fill('mark'),'subtotal','final','total','level','a-green','a-yellow','a-red','indicator','behavior','remarks','actions'];
  return '<div class="of-table-scroll"><table class="of-table" dir="rtl">'+
  '<colgroup>'+cols.map(c=>'<col class="of-col-'+c+'">').join('')+'</colgroup>'+
@@ -295,6 +308,8 @@ function ofPage(){
  '<button type="button" data-of-term="1" class="'+(ofState.term===1?'active':'')+'">الفصل الدراسي الأول</button>'+
  '<button type="button" data-of-term="2" class="'+(ofState.term===2?'active':'')+'">الفصل الدراسي الثاني</button></div>'+
  '<section class="of-panel of-tools"><label>الشعبة<select id="ofClassSelect">'+classes+'</select></label>'+
+ '<label>ترتيب الطلاب<select id="ofSortMode"><option value="serial" '+(ofSortMode==='serial'?'selected':'')+'>الرقم التسلسلي</option><option value="desc" '+(ofSortMode==='desc'?'selected':'')+'>الأعلى درجة إلى الأقل (النسبة المرحلية)</option></select></label>'+
+ '<button type="button" class="of-soft" id="ofShowAllClasses">عرض درجات الشعب الثلاث وترتيبها</button>'+
  '<label>حجم واتجاه الورق<select id="ofPrintSize">'+
  [['a3-landscape','A3 أفقي (الأوضح للكشف الكبير)'],['a4-landscape','A4 أفقي'],['a4-portrait','A4 عمودي (بطاقة لكل طالب)']].map(x=>
  '<option value="'+x[0]+'"'+(ofState.paper===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+
@@ -683,7 +698,7 @@ async function ofPrint(scope){
    const [a,b]=await Promise.all([1,2].map(term=>ofCall('class_report',{term,class_name:ofState.className})));
    reports=[a.report,b.report];
   }
-  const html=ofPrintableDocument(reports,paper);
+  const html=ofPrintableDocument(reports.map(r=>ofSortReport(r)),paper);
   popup.document.open();popup.document.write(html);
   popup.onload=()=>{popup.focus();popup.print()};
   popup.document.close();
@@ -692,6 +707,9 @@ async function ofPrint(scope){
  }
 }
 function ofBind(){
+ document.getElementById('ofSortMode')?.addEventListener('change',ev=>{if(ofState.savingAll||ofState.loading||ofChangedStudents().length){ev.target.value=ofSortMode;alert('احفظ التعديلات قبل تغيير ترتيب الطلاب.');return}ofSortMode=ev.target.value==='desc'?'desc':'serial';render()});
+ document.getElementById('ofShowAllClasses')?.addEventListener('click',()=>{if(ofState.savingAll||ofState.loading||ofChangedStudents().length){alert('احفظ التعديلات قبل عرض الشعب الثلاث.');return}if(typeof window.afaqOpenAllClassResults==='function')window.afaqOpenAllClassResults(ofState.term,ofSortMode);else alert('حدّث الصفحة لتفعيل العرض الجماعي.');});
+
  document.querySelectorAll('[data-of-term]').forEach(b=>b.addEventListener('click',()=>{
   const value=Number(b.dataset.ofTerm);
   if(value===ofState.term||ofState.savingAll)return;
