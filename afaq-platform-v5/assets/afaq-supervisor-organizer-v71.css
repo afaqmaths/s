@@ -1,0 +1,45 @@
+/* Supervisor management directory. Teacher/student screens retain their original design. */
+.as71-dashboard,.as71-page{direction:rtl;min-width:0;box-sizing:border-box;color:#193d58}
+.as71-dashboard{width:100%;margin-inline:auto}
+.as71-directory{margin:16px 0;padding:clamp(10px,1.5vw,22px);border:1px solid #c7dbe9;background:#f4f9fd;border-radius:18px}
+.as71-directory-heading{margin-bottom:16px}
+.as71-directory-heading h2{margin:0 0 5px;color:#174d78;font-size:clamp(21px,2.3vw,30px)}
+.as71-directory-heading p{margin:0;color:#547184;line-height:1.7}
+.as71-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:start}
+.as71-group{min-width:0;border:1px solid #c6dae8;border-top:4px solid var(--as71-accent);border-radius:14px;background:#fff;box-shadow:0 3px 12px #21394e0b;overflow:hidden}
+.as71-group>summary{display:flex;align-items:center;gap:12px;padding:17px 12px;cursor:pointer;list-style:none;min-height:126px}
+.as71-group>summary::-webkit-details-marker,.as71-local>summary::-webkit-details-marker{display:none}
+.as71-symbol{display:grid;place-items:center;flex:0 0 51px;height:51px;border-radius:13px;background:var(--as71-accent);color:#fff;font-size:29px;font-weight:900}
+.as71-summary-text{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}
+.as71-summary-text strong{font-size:clamp(15px,1.4vw,20px);line-height:1.55;color:var(--as71-accent)}
+.as71-summary-text small{font-size:12px;color:#516c80;line-height:1.6}
+.as71-count{font-size:11px;color:#607b8b}
+.as71-chevron{flex:none;color:var(--as71-accent);font-size:23px;transition:transform .15s}
+.as71-group[open]>.as71-chevron,.as71-group[open]>summary .as71-chevron{transform:rotate(180deg)}
+.as71-group[open]>summary{background:#f8fbfe;border-bottom:1px solid #d6e4ef}
+.as71-items,.as71-local-items{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:10px}
+.as71-entry{display:grid!important;grid-template-columns:minmax(0,1fr) 17px;grid-template-rows:auto auto;gap:4px 8px;align-items:center;text-align:right;min-width:0;width:100%;box-sizing:border-box;background:#f8fbfe!important;color:#254e6d!important;border:1px solid #d4e4ef!important;border-radius:10px;padding:10px 12px!important;text-decoration:none!important;cursor:pointer;font-family:inherit;line-height:1.5}
+.as71-entry strong{font-size:13px;font-weight:800;grid-column:1;grid-row:1;overflow-wrap:anywhere}
+.as71-entry small{font-size:11px;font-weight:400;grid-column:1;grid-row:2;color:#536f83;overflow-wrap:anywhere}
+.as71-arrow{grid-column:2;grid-row:1/3;font-size:21px;justify-self:center;color:var(--as71-accent,#246395)}
+.as71-entry:hover,.as71-entry.as71-current{border-color:var(--as71-accent,#246395)!important;background:#e8f3fc!important}
+.as71-entry:focus-visible,.as71-group>summary:focus-visible,.as71-local>summary:focus-visible{outline:3px solid #d9ae55;outline-offset:-3px}
+.as71-report{margin:12px 0;border:1px solid #c9deeb;border-radius:13px;background:#fff;padding:10px 14px;scroll-margin-top:14px}
+.as71-report>summary{font-weight:800;color:#234f73;padding:7px;cursor:pointer}
+.as71-subnav{display:flex;align-items:flex-start;flex-wrap:wrap;gap:9px;background:#eff6fc;border:1px solid #c6dce9;border-radius:12px;padding:9px;margin:10px 0;min-width:0}
+.as71-local{flex:1;min-width:min(220px,100%);border:1px solid #c5dbe9;border-radius:9px;background:#fff}
+.as71-local>summary{list-style:none;font-weight:800;color:#24577d;padding:10px 12px;cursor:pointer}
+.as71-local>summary::after{content:'⌄';float:left}
+.as71-local-items{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.as71-page>.container{padding-inline:0}
+@media screen{
+ html.afaq-wide-v60 #app .as71-page,html.afaq-wide-v60 #app .as71-dashboard{box-sizing:border-box;width:100%!important;max-width:none!important;margin-inline:0!important;min-width:0!important}
+ html.afaq-wide-v60 #app .as71-page>.container{padding-inline:0!important}
+ html.afaq-wide-v60 #app .as71-directory{padding-inline:clamp(5px,.7vw,12px)}
+ html.afaq-wide-v60 #app .as71-page:has(.lm-register){padding-inline:0!important}
+}
+@media(min-width:1600px){html.afaq-wide-v60 .as71-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.as71-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:590px){.as71-grid{grid-template-columns:minmax(0,1fr);gap:9px}.as71-group>summary{min-height:100px;padding:12px}.as71-symbol{flex-basis:43px;height:43px;font-size:24px}.as71-subnav{flex-direction:column}.as71-local{width:100%}}
+@media(prefers-reduced-motion:reduce){.as71-chevron{transition:none}}
+@media print{.as71-subnav,.as71-directory{display:none!important}}
