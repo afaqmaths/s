@@ -67,6 +67,16 @@ function stageFlag(row:any){
  return {source_key:"stage:"+row.term,source_type:"assessment",source_label:"المستوى المرحلي "+level,raw_score:earned,maximum_score:max,percentage:p,track,active:track!=="standard",reason_public:"المستوى المرحلي "+level+" — "+earned+" من "+max,source_date:null,level};
 }
 function stageFlags(rows:any[]){const sorted=[...rows].sort((a,b)=>Number(b.term)-Number(a.term));for(const row of sorted){const f=stageFlag(row);if(f)return [f]}return []}
+async function learnerPathVisibility(studentId:string,path:any){
+ const term=Number(String(path?.reasons?.[0]?.source_key||"").split(":")[1])||null;
+ const rows=await db.from("afaq_official_math_grades").select(STAGE_SELECT).eq("student_id",studentId).eq("academic_year","2026/2027").order("term",{ascending:false});
+ if(rows.error)throw rows.error;
+ const current=(rows.data||[]).find(r=>stageFlag(r));
+ const t=Number(current?.term)||term||1;
+ const perm=await db.from("afaq_progress_permissions").select("student_visible").eq("student_id",studentId).eq("academic_year","2026/2027").eq("term",t).maybeSingle();
+ if(perm.error)throw perm.error;
+ return perm.data?.student_visible===true?path:{...path,score:null,reasons:[],stage_visibility:false};
+}
 async function currentStageFlags(studentId:string){const q=await db.from("afaq_official_math_grades").select(STAGE_SELECT).eq("student_id",studentId).eq("academic_year","2026/2027").order("term",{ascending:false});if(q.error)throw q.error;return stageFlags(q.data||[])}
 
 async function signalsFor(studentId:string){return await currentStageFlags(studentId)}
@@ -141,7 +151,7 @@ function taskSummary(tasks:any[],history:Record<string,any>){
 
 async function learningPath(studentId:string,requestedTrack=""){
  const student=await studentInfo(studentId);if(!student)return null;
- const [score,signals]=await Promise.all([scoreFor(studentId),signalsFor(studentId)]);
+ const signals=await signalsFor(studentId);
  const active=activeTracks(signals);
  const current=prioritize(active);
  // حتى لو انتقل الطالب من العلاج إلى الإثراء لا تضيع نتائج أنشطته العلاجية القديمة.
@@ -234,19 +244,14 @@ Deno.serve(async(req:Request)=>{
    const allowed=new Set((consents||[]).map(x=>x.student_id));
    if(!allowed.size)return reply(origin,{ok:true,students:[],note:"No parent-approved publications yet"});
    const {data:students,error:er}=await db.from("competition_students").select("student_id,full_name,display_name,class_name,serial_no").eq("active",true);
-   const {data:scores,error:es}=await db.from("afaq_learning_signals").select("student_id,track,active,percentage").eq("active",true);
-   if(er||es)throw er||es;
-   const byFlags=new Map<string,string[]>();
-   for(const row of scores||[]){if(row.track==="enrichment"&&Number(row.percentage)<85)continue;if(!byFlags.has(row.student_id))byFlags.set(row.student_id,[]);byFlags.get(row.student_id)!.push(row.track)}
-   const {data:grades,error:ge}=await db.from("afaq_student_assessments")
-    .select(["student_id",...MARKS.map(x=>x[0])].join(",")).limit(500);
-   if(ge)throw ge;
-   const byGrades=new Map((grades||[]).map(x=>[x.student_id,x]));
+   const grades=await db.from("afaq_official_math_grades").select(STAGE_SELECT).eq("academic_year","2026/2027").limit(1000);
+   if(er||grades.error)throw er||grades.error;
+   const byGrades=new Map<string,any[]>();for(const row of grades.data||[]){if(!byGrades.has(row.student_id))byGrades.set(row.student_id,[]);byGrades.get(row.student_id)!.push(row)}
    const result=(students||[]).filter(s=>allowed.has(s.student_id))
-    .filter(s=>(byFlags.get(s.student_id)||[]).includes("enrichment")&&!(byFlags.get(s.student_id)||[]).includes("remedial"))
-    .map(s=>({name:s.full_name||s.display_name,class_name:s.class_name,serial_no:s.serial_no,
-      score:assessmentPercent(byGrades.get(s.student_id))}))
-    .sort((a,b)=>(b.score||0)-(a.score||0));
+    .map(s=>({s,f:stageFlags(byGrades.get(s.student_id)||[])[0]}))
+    .filter(({f})=>f?.track==="enrichment")
+    .map(({s,f})=>({name:s.full_name||s.display_name,class_name:s.class_name,serial_no:s.serial_no,score:f.percentage}))
+    .sort((a,b)=>b.score-a.score);
    return reply(origin,{ok:true,students:result});
   }
   const u=await session(req);if(!u)return fail(origin,"unauthorized",401);
@@ -254,7 +259,7 @@ Deno.serve(async(req:Request)=>{
    if(u.role!=="student"||Number(u.grade)!==6)return fail(origin,"student_account_required",403);
    const data=await learningPath(u.student_id,tiny(b.track,20));
    if(!data)return fail(origin,"student_not_found",404);
-   return reply(origin,{ok:true,path:data});
+   return reply(origin,{ok:true,path:await learnerPathVisibility(u.student_id,data)});
   }
   if(action==="answer_task"){
    if(u.role!=="student"||Number(u.grade)!==6)return fail(origin,"student_account_required",403);
@@ -271,7 +276,7 @@ Deno.serve(async(req:Request)=>{
    const {error}=await db.from("afaq_learning_answers").insert({student_id:u.student_id,task_id:id,answer_index:answer,is_correct:correct});
    if(error)throw error;
    return reply(origin,{ok:true,correct,correct_answer:task.options[task.correct_index],
-    explanation:task.explanation,feedback:correct?"أحسنت! أنت تتقدم بخطوات رائعة.":"محاولة جيدة. راجع طريقة الحل، ويمكنك المحاولة مرة أخرى.",path:await learningPath(u.student_id,track)});
+    explanation:task.explanation,feedback:correct?"أحسنت! أنت تتقدم بخطوات رائعة.":"محاولة جيدة. راجع طريقة الحل، ويمكنك المحاولة مرة أخرى.",path:await learnerPathVisibility(u.student_id,await learningPath(u.student_id,track))});
   }
   if(action==="staff_overview"){
    if(!staff(u.role))return fail(origin,"forbidden",403);
