@@ -38,15 +38,15 @@ function fbSummaryCards(rows){
  const data=fbCountStats(rows);
  const tiles=[
   ['إجمالي الطلاب',data.count,null],
-  ['الخطة العلاجية • ≤٥٠٪',data.remedial,fbRatio(data.remedial,data.count)],
-  ['الخطة الإثرائية • ≥٨٥٪',data.enrichment,fbRatio(data.enrichment,data.count)],
+  ['الخطة العلاجية • أقل من ٦٥٪',data.remedial,fbRatio(data.remedial,data.count)],
+  ['الخطة الإثرائية • ٨٠٪ فأكثر',data.enrichment,fbRatio(data.enrichment,data.count)],
   ['مؤهلون للمسارين',data.both,fbRatio(data.both,data.count)],
   ['بدؤوا أنشطة المتابعة',data.started,fbRatio(data.started,data.count)]
  ];
  return '<div class="fb-stats">'+tiles.map(([label,n,pct])=>
   '<article><strong>'+fbNum(n)+'</strong><span>'+label+'</span>'+
   (pct!==null?'<em>'+pct+' من إجمالي الطلاب</em>':'<em>طالبًا في النطاق المحدد</em>')+'</article>').join('')+'</div>'+
-  '<p class="fb-stat-footnote">النسبة = عدد الطلاب المؤهلين ÷ إجمالي الطلاب المسجلين × ١٠٠. الطالب الذي يستحق العلاج والإثراء في مهارتين مختلفتين يُحتسب في المسارين.</p>';
+  '<p class="fb-stat-footnote">النسبة = عدد الطلاب المؤهلين ÷ إجمالي الطلاب المسجلين × ١٠٠. يُحدد المسار الحالي وفق المستوى المرحلي، وتبقى المحاولات السابقة محفوظة.</p>';
 }
 function fbClassStats(rows){
  const all=rows||[],visible=FB_CLASS_NAMES.some(name=>all.some(s=>s.class_name===name));
@@ -57,8 +57,8 @@ function fbClassStats(rows){
  subsets.push(['إجمالي الشعب',all]);
  return '<section class="fb-class-comparison"><h3>الإحصائيات حسب الشعبة — العدد والنسبة</h3>'+
   '<div class="fb-table-wrap"><table class="fb-report-table fb-class-table"><thead><tr>'+
-  '<th>الشعبة</th><th>عدد الطلاب</th><th>العلاجي (≤٥٠٪)</th><th>نسبته</th>'+
-  '<th>الإثرائي (≥٨٥٪)</th><th>نسبته</th><th>المساران معًا</th></tr></thead><tbody>'+
+  '<th>الشعبة</th><th>عدد الطلاب</th><th>العلاجي (أقل من ٦٥٪)</th><th>نسبته</th>'+
+  '<th>الإثرائي (٨٠٪ فأكثر)</th><th>نسبته</th><th>المساران معًا</th></tr></thead><tbody>'+
   subsets.map(([name,group])=>{
    const stats=fbCountStats(group);
    return '<tr><th>'+fbText(name)+'</th><td>'+fbNum(stats.count)+'</td>'+
@@ -67,22 +67,8 @@ function fbClassStats(rows){
     '<td>'+fbNum(stats.both)+'</td></tr>';
   }).join('')+'</tbody></table></div></section>';
 }
-function fbStudentBand(student){
- const d=student?.differentiation||{};
- const enrich=Math.max(0,Number(d.enrichment_count)||0),remedy=Math.max(0,Number(d.remedial_count)||0);
- if(remedy)return {css:'fb-band-pink',label:'علاجي',note:'علاج: '+fbNum(remedy)+' • إثراء: '+fbNum(enrich)};
- if(enrich>3)return {css:'fb-band-green',label:'إثراء متكرر',note:'إثراء: '+fbNum(enrich)+' مؤشرات'};
- if(enrich)return {css:'fb-band-yellow',label:'إثرائي',note:'إثراء: '+fbNum(enrich)+' من ٣'};
- return {css:'fb-band-blue',label:'عادي',note:'متابعة عادية'};
-}
-function fbColorLegend(){
- return '<div class="fb-color-legend" aria-label="دليل ألوان تصنيف الطلاب">'+
- '<b>مفتاح الألوان:</b><span class="fb-key fb-key-green">أخضر فاتح: إثراء أكثر من ٣</span>'+
- '<span class="fb-key fb-key-yellow">أصفر: إثراء من ١ إلى ٣</span>'+
- '<span class="fb-key fb-key-pink">وردي: علاج</span>'+
- '<span class="fb-key fb-key-blue">أزرق فاتح: عادي</span>'+
- '<small>اللون الوردي له الأولوية عند اجتماع المسارين. لا تُكرر مؤشرات التقييم الواحد عند حساب مرات الإثراء.</small></div>';
-}
+function fbStudentBand(student){const p=student?.score==null?null:Number(student.score),k=p==null?'none':p>=90?'a':p>=80?'b':p>=65?'c':p>=50?'d':'e';const l={a:'أ',b:'ب',c:'ج',d:'د',e:'هـ',none:'—'};return {css:'of-stage-'+k,label:'المستوى '+l[k],note:p==null?'غير مرصود':fbPct(p)+' • '+(p>=80?'إثرائي':p<65?'علاجي':'متابعة عادية')}}
+function fbColorLegend(){return typeof ofColorLegend==='function'?ofColorLegend():''}
 function fbRowsForReport(report,track='all'){
  const rows=[];
  for(const s of report?.students||[]){
@@ -142,7 +128,7 @@ function fbPaperContents(){
  const label=feedbackState.scope==='class'?'كشف التغذية الراجعة — '+fbText(feedbackState.className):'الكشف العام — جميع الشعب';
  return '<h2>'+label+'</h2>'+fbSummaryCards(feedbackState.report.students||[])+
  fbClassStats(feedbackState.report.students||[])+fbColorLegend()+
- '<p>معيار التمايز: علاجي عند ٥٠٪ فأقل، إثرائي عند ٨٥٪ فأكثر؛ المصدر كل عنصر تحصيلي مرصود أو ملاحظة علمية تستلزم دعمًا.</p>'+
+ '<p>معيار التمايز: علاجي للمستويين د، هـ (أقل من ٦٥٪)، إثرائي لأ، ب (٨٠٪ فأكثر)، وفق مجموع الدرجات المرصودة.</p>'+
  fbDetailedTable(feedbackState.report,feedbackState.track);
 }
 function fbPrintablePage(body,orientation){
@@ -269,7 +255,7 @@ async function fbLoadSelectedStudent(){
 }
 function fbSelectedHTML(paths){
  if(!paths?.length)return '<p>لا توجد إشارات علاجية أو إثرائية نشطة لهذا الطالب وفق درجاته المرصودة أو ملاحظات ضعف التعلم.</p>'+
- '<p>عندما تكون الدرجة ٥٠٪ أو أقل يظهر العلاج، وعندما تبلغ ٨٥٪ فأكثر يظهر الإثراء. أي درجة غير مرصودة لا تؤدي إلى تكليف تلقائي.</p>';
+ '<p>عندما يكون المستوى د أو هـ يظهر العلاج، وعندما يكون أ أو ب يظهر الإثراء. أي درجة غير مرصودة لا تؤدي إلى تكليف تلقائي.</p>';
  return paths.map(p=>'<article class="fb-selected-track"><h4>'+
   (p.track==='remedial'?'🌱 نموذج الأسئلة العلاجية':'🌟 نموذج الأسئلة الإثرائية')+
   (p.archived?' — تدريب محفوظ سابقًا':'')+'</h4>'+
