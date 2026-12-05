@@ -161,3 +161,16 @@
 .work-dashboard-buttons .primary,.work-dashboard-buttons .work-preview-button{font-size:13px;white-space:normal}
 @media(max-width:610px){.work-dashboard-buttons{width:100%;flex-direction:column}
 .work-dashboard-buttons>button{width:100%}}
+
+@media screen{
+ html.afaq-wide-v60 #app .work-page{width:100%!important;max-width:none!important;min-width:0;padding-inline:var(--afaq-screen-gutter)!important}
+ .work-linked-row td,.work-linked-cell{vertical-align:top;background:#f5fbfa}
+ .work-linked-heading{display:grid;gap:6px;margin-bottom:9px;color:#215b59}
+ .work-linked-heading small,.work-linked-status{font-size:12px;line-height:1.6;color:#516d78;display:block}
+ .work-linked-file{display:block;max-width:100%;margin:5px 0;padding:7px 9px;background:#edf7ff;border:1px solid #c5ddeb;border-radius:7px;color:#205e91!important;overflow-wrap:anywhere}
+ .work-linked-text{margin:6px 0;border:1px solid #c9e0df;background:white;border-radius:8px;padding:7px 9px;min-width:0}
+ .work-linked-text summary{font-weight:700;color:#226a61;cursor:pointer}
+ .work-linked-text p{white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;line-height:1.8;max-height:300px;overflow:auto}
+ .work-linked-heading button,.work-linked-text button{font-size:12px;padding:5px 10px}
+ .work-lesson-cell small{display:block}
+}
