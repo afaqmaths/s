@@ -159,6 +159,37 @@ async function profile(id,privateNotes=false){
 }
 async function budget(role){const {data:c}=await db.from("afaq_settings").select("value").eq("key","management_weekly_logins").maybeSingle();const limit=Math.max(0,Math.min(30,Number(c?.value??3)));const shift=new Date(Date.now()+4*3600000);const day=(shift.getUTCDay()+6)%7;shift.setUTCDate(shift.getUTCDate()-day);shift.setUTCHours(0,0,0,0);const start=new Date(shift.getTime()-4*3600000).toISOString();const{count,error}=await db.from("afaq_login_events").select("id",{count:"exact",head:true}).eq("role",role).gte("logged_at",start);if(error)throw error;return{used:count||0,limit}}
 
+function releaseOpen(mode:any,at:any,legacy:boolean,now=Date.now()){
+ if(mode==null||mode==="")return legacy;
+ if(mode==="hidden")return false;
+ if(mode==="immediate")return true;
+ if(!["24h","48h","custom","date"].includes(mode))return false;
+ const t=Date.parse(String(at||""));return Number.isFinite(t)&&now>=t;
+}
+function releaseSettings(b:any,current:any){
+ if(b.answer_release_mode===undefined){
+  if(current?.answer_release_mode)return {answer_release_mode:current.answer_release_mode,answer_release_at:current.answer_release_at,answer_released:current.answer_released};
+  return {answer_release_mode:null,answer_release_at:null,answer_released:b.answer_released===true};
+ }
+ const mode=String(b.answer_release_mode);
+ if(!["hidden","immediate","24h","48h","custom","date"].includes(mode))throw Error("invalid_answer_schedule");
+ let at=null;
+ if(["24h","48h","custom","date"].includes(mode)){
+  if(b.answer_reschedule!==true&&current?.answer_release_mode===mode&&Number.isFinite(Date.parse(current.answer_release_at)))at=current.answer_release_at;
+  else if(mode==="date"){
+   const local=String(b.answer_release_local||"");
+   if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local))throw Error("invalid_answer_schedule");
+   const t=Date.parse(local+"+04:00");if(!Number.isFinite(t))throw Error("invalid_answer_schedule");at=new Date(t).toISOString();
+  }else{
+   const hours=mode==="24h"?24:mode==="48h"?48:Number(b.answer_release_hours);
+   if(!Number.isFinite(hours)||hours<=0||hours>8760)throw Error("invalid_answer_schedule");
+   at=new Date(Date.now()+hours*3600000).toISOString();
+  }
+ }
+ return {answer_release_mode:mode,answer_release_at:at,answer_released:mode==="immediate"};
+}
+
+
 Deno.serve(async req=>{
  const origin=req.headers.get("origin")||"";if(req.method==="OPTIONS")return new Response("ok",{headers:headers(origin)});
  if(req.method!=="POST")return bad(origin,"method_not_allowed",405);
@@ -461,6 +492,13 @@ Deno.serve(async req=>{
    if(e1)throw e1;
    if(!before)return bad(origin,"record_not_found",404);
    if(before.updated_at!==b.expected_updated_at)return bad(origin,"record_changed_reload",409);
+   if(record_type==="lesson_plan"){
+    try{
+     const previous=before.body||{};
+     if(body.answer_release_mode===undefined&&previous.answer_release_mode){body.answer_release_mode=previous.answer_release_mode;body.answer_release_at=previous.answer_release_at;}
+     if(body.answer_release_mode!==undefined){const schedule=releaseSettings(body,previous);body.answer_release_mode=schedule.answer_release_mode;body.answer_release_at=schedule.answer_release_at;body.release_work_answers=schedule.answer_released?"نعم":"لا";delete body.answer_reschedule;}
+    }catch{return bad(origin,"invalid_answer_schedule",400);}
+   }
    const {error:backupError}=await db.from("afaq_teacher_record_versions")
     .insert({record_id:id,content:before,changed_by:role+":"+ss.username});
    if(backupError)throw backupError;
@@ -469,6 +507,9 @@ Deno.serve(async req=>{
     .select("*").maybeSingle());
    if(!error&&!data)return bad(origin,"record_changed_reload",409);
   }else{
+   if(record_type==="lesson_plan"&&body.answer_release_mode!==undefined){
+    try{const schedule=releaseSettings(body,null);body.answer_release_mode=schedule.answer_release_mode;body.answer_release_at=schedule.answer_release_at;body.release_work_answers=schedule.answer_released?"نعم":"لا";delete body.answer_reschedule;}catch{return bad(origin,"invalid_answer_schedule",400);}
+   }
    ({data,error}=await db.from("afaq_teacher_records")
     .insert({...dataIn,created_by:role+":"+ss.username}).select("*").single());
   }
