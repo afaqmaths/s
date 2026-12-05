@@ -31,7 +31,7 @@ const MARKS=[
 ];
 const classify=(score:number|null)=>score===null?"ungraded":score<=50?"remedial":score>=85?"enrichment":"standard";
 const percent=(a:number,b:number)=>b>0?Math.round(a/b*10000)/100:0;
-const activeTracks=(flags:any[])=>["remedial","enrichment"].filter(track=>flags.some(f=>f.active&&f.track===track&&(track!=="enrichment"||Number(f.percentage)>=85)));
+const activeTracks=(flags:any[])=>["remedial","enrichment"].filter(track=>flags.some(f=>f.active&&f.track===track));
 const prioritize=(tracks:string[])=>tracks.includes("remedial")?"remedial":tracks.includes("enrichment")?"enrichment":"standard";
 
 // Each recorded official mark may generate two historical signal keys: count one assessment only.
@@ -48,7 +48,7 @@ function studentDifferentiation(flags:any[]){
  for(const f of flags){
   if(!f.active)continue;
   const id=signalIdentity(String(f.source_key||""));
-  if(f.track==="enrichment"&&Number(f.percentage)>=85)enriched.add(id);
+  if(f.track==="enrichment"&&Number(f.percentage)>=80)enriched.add(id);
   if(f.track==="remedial")remedial.add(id);
  }
  const enrichment_count=enriched.size,remedial_count=remedial.size;
@@ -57,11 +57,19 @@ function studentDifferentiation(flags:any[]){
    enrichment_count>0?"enrichment_low":"standard"};
 }
 
-async function signalsFor(studentId:string){
- const {data,error}=await db.from("afaq_learning_signals").select("source_key,source_type,source_label,raw_score,maximum_score,percentage,track,active,reason_public,source_date")
-  .eq("student_id",studentId).eq("active",true).order("source_date",{ascending:false}).limit(30);
- if(error)throw error;return data||[];
+const STAGE_FIELDS=[["oral_1",5],["oral_2",5],["homework_1",5],["homework_2",5],["question_1",5],["question_2",5],["exam_1",10],["exam_2",10],["project",10],["final_exam",40]] as const;
+const STAGE_SELECT=["student_id","term","diagnostic_score","diagnostic_max",...STAGE_FIELDS.map(([k])=>k)].join(",");
+function stageFlag(row:any){
+ let earned=0,max=0;for(const [k,m] of STAGE_FIELDS){if(row?.[k]!=null){earned+=Number(row[k]);max+=m}}
+ if(!max&&row?.diagnostic_score!=null){earned=Number(row.diagnostic_score);max=Number(row.diagnostic_max||10)}
+ if(!max)return null;
+ const p=earned/max*100,level=p>=90?"أ":p>=80?"ب":p>=65?"ج":p>=50?"د":"هـ",track=p<65?"remedial":p>=80?"enrichment":"standard";
+ return {source_key:"stage:"+row.term,source_type:"assessment",source_label:"المستوى المرحلي "+level,raw_score:earned,maximum_score:max,percentage:p,track,active:track!=="standard",reason_public:"المستوى المرحلي "+level+" — "+earned+" من "+max,source_date:null,level};
 }
+function stageFlags(rows:any[]){const sorted=[...rows].sort((a,b)=>Number(b.term)-Number(a.term));for(const row of sorted){const f=stageFlag(row);if(f)return [f]}return []}
+async function currentStageFlags(studentId:string){const q=await db.from("afaq_official_math_grades").select(STAGE_SELECT).eq("student_id",studentId).eq("academic_year","2026/2027").order("term",{ascending:false});if(q.error)throw q.error;return stageFlags(q.data||[])}
+
+async function signalsFor(studentId:string){return await currentStageFlags(studentId)}
 const assessmentPercent=(r:any)=>{
  if(!r)return null;
  const known=MARKS.filter(([k])=>r[k]!==null&&r[k]!==undefined);
@@ -147,13 +155,13 @@ async function learningPath(studentId:string,requestedTrack=""){
  const progress=await answered(studentId,tasks.map(t=>t.task_id));
  const summary=taskSummary(tasks,progress);
  return {student:{name:student.full_name||student.display_name,class_name:student.class_name,serial_no:student.serial_no},
-  score,track,current_track:current,tracks:active,historic_tracks:historic,
+  score:signals[0]?.percentage??null,track,current_track:current,tracks:active,historic_tracks:historic,
   reasons:signals.filter(s=>s.track===track).map(s=>({
    label:s.source_label,percentage:s.percentage,source_type:s.source_type,
    reason:s.reason_public,date:s.source_date
   })),
   ...summary,tasks:tasks.map(t=>publicTask(t,progress[t.task_id])),
-  thresholds:{remedial_at_or_below:50,enrichment_at_or_above:85},
+  thresholds:{remedial_below:65,enrichment_at_or_above:80},
   archived:!active.includes(track)&&historic.includes(track)};
 }
 
@@ -163,8 +171,7 @@ async function overview(role:string,className=""){
   db.from("competition_students").select("student_id,serial_no,class_name,full_name,display_name")
    .eq("active",true).order("class_name").order("serial_no").limit(500),
   db.from("afaq_student_assessments").select(["student_id",...MARKS.map(x=>x[0])].join(",")).limit(500),
-  db.from("afaq_learning_signals").select("student_id,source_key,source_label,source_type,track,percentage,active,reason_public")
-   .eq("active",true).limit(3000),
+  db.from("afaq_official_math_grades").select(STAGE_SELECT).eq("academic_year","2026/2027").limit(1000),
   db.from("afaq_excellence_publication").select("student_id,parent_consent_confirmed,school_approved").limit(500),
   db.from("afaq_learning_progress_summary").select("student_id,track,completed_questions,total_attempts,initially_correct,currently_correct")
    .limit(500)
@@ -177,9 +184,9 @@ async function overview(role:string,className=""){
  const consent=new Map((consentQuery.data||[]).map(x=>[x.student_id,x]));
  const progress=new Map((progressQuery.data||[]).map(x=>[x.student_id+"|"+x.track,x]));
  return students.filter(s=>!className||s.class_name===className).map(s=>{
-  const indicators=flags.get(s.student_id)||[],tracks=activeTracks(indicators);
+  const indicators=stageFlags(flags.get(s.student_id)||[]),tracks=activeTracks(indicators);
    const differentiation=studentDifferentiation(indicators);
-  const score=assessmentPercent(assessments.get(s.student_id));
+  const score=indicators[0]?.percentage??null;
   const current=prioritize(tracks),published=consent.get(s.student_id);
   const pathProgress:any={};
   for(const track of ["remedial","enrichment"]){
@@ -192,7 +199,7 @@ async function overview(role:string,className=""){
     improvement_percent:percent(latest-first,count)};
   }
   const info:any={name:s.full_name||s.display_name,class_name:s.class_name,serial_no:s.serial_no,
-   score,track:current,tracks,differentiation,
+   score,stage_level:indicators[0]?.level||null,track:current,tracks,differentiation,
    reasons:indicators.map(x=>({label:x.source_label,track:x.track,percentage:x.percentage,
     source_type:x.source_type,reason:x.reason_public})),
    progress_by_track:pathProgress,
