@@ -263,6 +263,15 @@ function ofRankedStudents(rows,mode='serial'){
  if(mode!=='desc')staged.sort(bySerial);
  return staged;
 }
+function ofStageCounts(rows){
+ const counts={a:0,b:0,c:0,d:0,e:0,none:0};
+ for(const r of rows||[])counts[ofStage(r.marks||{}).level]++;
+ return counts;
+}
+function ofStageStatistics(rows){
+ const n=(rows||[]).length,counts=ofStageCounts(rows);
+ return '<section class="of-stage-statistics" aria-label="إحصاء المستويات التحصيلية"><h3>توزيع الطلاب حسب المستوى المرحلي</h3><div class="of-stage-stat-grid">'+Object.entries(OF_STAGE_COLORS).map(([k,v])=>'<article class="of-stage-stat of-stage-'+k+'"><strong>'+ (k==='none'?'غير مرصود':'المستوى '+ofSafe(v[0]))+'</strong><b>'+ofNumber(counts[k])+'</b><small>'+ofNumber(n?counts[k]/n*100:0)+'٪ من '+ofNumber(n)+' طالبًا</small></article>').join('')+'</div></section>';
+}
 function ofSortReport(report,mode=ofSortMode){return {...report,students:ofRankedStudents(report?.students||[],mode).map(x=>x.row)}}
 function ofTable(report){
  const students=ofSortReport(report).students;
@@ -338,7 +347,7 @@ function ofPage(){
  ' — الفصل الدراسي '+ofTerm(ofState.term)+'</h2>'+
  '<p>آخر تحديث للبيانات: '+ofSafe(ofDate(r.updated_at))+
  ' • تاريخ استخراج الكشف: '+ofSafe(ofDate(r.generated_at))+'</p></div>'+
- ofStats(r)+ofTable(r)+ofColorLegend()+
+ ofStats(r)+ofStageStatistics(r.students)+ofTable(r)+ofColorLegend()+
  '<div class="of-save-bar" role="group" aria-label="الحفظ الجماعي لدرجات الشعبة">'+
  '<button id="ofSaveAll" type="button" class="of-save-all" '+
  (!ofEdit()||!ofChangedStudents().length?'disabled':'')+'>💾 حفظ جميع التعديلات للشعبة</button>'+
