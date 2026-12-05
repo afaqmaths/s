@@ -231,7 +231,7 @@ function workPreviewPanel(){
  return '<section class="work-preview-student" role="note">'+
   '<div class="work-preview-identity"><span class="work-preview-avatar">🧑‍🎓</span><div>'+
   '<strong>أنت الآن تعاين أوراق العمل كما يراها طالب الصف السادس</strong>'+
-  '<p>تظهر الدروس والملفات المنشورة فقط، وتختفي أدوات المشرف والحلول المحجوبة. '+summary+'</p>'+
+  '<p>تظهر الدروس والملفات المنشورة فقط، وتختفي أدوات المشرف والحلول المحجوبة. '+summary+'</p><label>معاينة الشعبة <select id="workPreviewClass">'+['السادس / ٤','السادس / ٥','السادس / ٦'].map(x=>'<option '+(x===(workState.previewClass||'السادس / ٤')?'selected':'')+'>'+workEsc(x)+'</option>').join('')+'</select></label>'+
   '</div></div><button type="button" class="work-preview-back" data-work-preview="supervisor">'+
   '↩ العودة إلى وضع المشرف</button></section>';
 }
