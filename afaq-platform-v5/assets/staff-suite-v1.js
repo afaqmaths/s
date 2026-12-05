@@ -199,6 +199,13 @@ function ssLessonCatalogView(){
  ssTxt('الأهداف المقترحة (كل هدف في سطر)','objectives','',3)+
  '<button class="soft" type="submit">إضافة الدرس إلى قائمة الاختيار</button></form></details></section>';
 }
+function ssAnswerSchedule(b={}){
+ const mode=b.answer_release_mode||((b.release_work_answers==='نعم'||b.answer_released===true)?'immediate':'hidden');
+ const valid=['hidden','immediate','24h','48h','custom','date'];
+ let local='';if(b.answer_release_at&&Number.isFinite(Date.parse(b.answer_release_at)))local=new Date(Date.parse(b.answer_release_at)+4*3600000).toISOString().slice(0,16);
+ return '<fieldset class="afaq-answer-schedule"><legend>موعد إظهار نموذج الحل</legend><label>طريقة الإتاحة<select name="answer_release_mode">'+[['hidden','عدم إظهار الحل'],['immediate','إظهار فورًا'],['24h','بعد ٢٤ ساعة'],['48h','بعد ٤٨ ساعة'],['custom','بعد مدة مخصصة (بالساعات)'],['date','في تاريخ وساعة محددين']].map(([k,v])=>'<option value="'+k+'" '+(mode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>المدة المخصصة بالساعات (عند اختيارها)<input type="number" name="answer_release_hours" min="0.5" max="8760" step="0.5" value="'+ssEsc(b.answer_release_hours||24)+'"></label><label>التاريخ والساعة بتوقيت عُمان<input type="datetime-local" name="answer_release_local" value="'+ssEsc(local)+'"></label>'+(local?'<p>الموعد المحفوظ: '+ssEsc(local.replace('T',' — '))+' بتوقيت عُمان</p><label><input type="checkbox" name="answer_reschedule" value="true"> إعادة ضبط الموعد باستخدام الاختيار أعلاه</label>':'')+'<small>تبدأ المدة من حفظ قرار الإتاحة. لا تتغير عند تعديل التحضير إلا بتغيير نوع الإتاحة أو اختيار إعادة ضبط الموعد. الحل الخاص بالمعلم لا يُنشر.</small></fieldset>';
+}
+
 function ssLessonForm(){
  const r=ssCurrentEdit('lesson_plan');
  const all=ssAllLessons(),units=ssUniq([...Object.keys(SS_CATALOG[ssState.term]||{}),...ssCustomLessons().map(x=>x.unit)]);
@@ -260,7 +267,7 @@ function ssLessonForm(){
  free('أسئلة ونشاط علاجي للطلاب ذوي الصعوبات','remedial',3)+free('التعزيز','reinforcement',3)+'</div></div></details><details class="ss-studio-fold"><summary>٤. ورقة العمل والواجب والمخرجات</summary><div class="ss-studio-content"><div class="ss-grid">'+free('الواجب المنزلي','homework',3)+free('نموذج إجابة المعلم (خاص)','worksheet_answers',4)+free('ورقة العمل (نص قابل للطباعة)','worksheet_text',6)+ssInp('رابط ورقة العمل أو PDF (اختياري)','worksheet_url',b.worksheet_url||'','url','maxlength="1000" placeholder="https://..."')+
  '</div><h4>مواد الدرس المرتبطة بمكتبة أوراق العمل</h4><p>تُعرض المواد المحفوظة هنا تلقائيًا في مكتبة أوراق العمل بحسب الفئات المحددة أدناه. رابط لكل سطر، يبدأ بـ HTTPS. لا تضع روابط محرر Lovable أو روابط خاصة في الحقول المشتركة.</p><div class="ss-grid">'+
  free('أقسام ورقة العمل: أساسي، علاجي، إثرائي، تقويم','worksheet_sections',5)+free('روابط أوراق العمل الإضافية','worksheet_links',3)+free('صور السبورة / روابط الملفات والصور','board_links',3)+free('روابط الفيديو / يوتيوب','video_links',3)+free('روابط تعليمية أخرى','other_material_links',3)+free('نموذج حل مخصص للمشاركة (منفصل عن إجابة المعلم الخاصة)','shared_answer_text',4)+free('روابط نماذج الحل المخصصة للمشاركة','shared_answer_links',3)+
- ssFieldSelect('إتاحة الحل المشترك للفئات المنشور لها الدرس','release_work_answers',['لا','نعم'],b.release_work_answers||'لا')+ssFieldSelect('نشر مواد الدرس للإدارة المدرسية (المدير والمساعد)','publish_management',['لا','نعم'],b.publish_management||'لا')+ssFieldSelect('نشر مواد الدرس لحساب تقنية المعلومات','publish_it',['لا','نعم'],b.publish_it||'لا')+
+ ssAnswerSchedule(b)+ssFieldSelect('نشر مواد الدرس للإدارة المدرسية (المدير والمساعد)','publish_management',['لا','نعم'],b.publish_management||'لا')+ssFieldSelect('نشر مواد الدرس لحساب تقنية المعلومات','publish_it',['لا','نعم'],b.publish_it||'لا')+
  '<p>المشرف والمعلم المخوّل (المشرف المساعد) يريان المواد المحفوظة. الطالب يرى المواد عند اختيار شعبته والنشر له، وعضو جماعة آفاق عند تفعيل النشر للجماعة. إجابة المعلم الخاصة لا تُشارك مطلقًا.</p>'+
  free('تأمل المعلم والتغذية الراجعة','reflection',3)+
  free('ملاحظات / أدلة وشواهد','notes',3)+'</div><h4>إرسال الدرس بعد المراجعة</h4><p>اختر الشعب أعلاه للنشر في الحسابات الشخصية. الإجابات الخاصة وملاحظات المعلم لا تظهر للطلاب.</p>'+ssFieldSelect('نشر للطلاب','publish_students',['لا','نعم'],b.publish_students||'لا')+ssFieldSelect('نشر لجماعة آفاق (المعلم الصغير)','publish_club',['لا','نعم'],b.publish_club||'لا')+
@@ -328,6 +335,7 @@ function ssCollectForm(form){
   body.date_prepared=ssStr(f.get('date_prepared'));
   for(const [key,val] of f.entries())if(![...arr,'learning_objectives','custom_objectives','teach_days',...excl].includes(key))
    body[key]=ssStr(val);
+  body.answer_reschedule=f.has('answer_reschedule');
  }else{
   for(const [key,value] of f.entries())if(!excl.includes(key))body[key]=ssStr(value);
   if(type==='motto')body.values=ssItems(f.get('values'));
