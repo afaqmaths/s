@@ -241,7 +241,7 @@ function ofRow(s){
  (result.seen===0?'—':result.seen===9?ofNumber(result.sum):ofNumber(result.sum)+'*')+'</td>'+
  mark('final_exam',40)+
  '<td class="of-total" data-of-total="'+s.serial_no+'">'+(result.total===null?'—':ofNumber(result.total))+'</td>'+
- '<td data-of-level="'+s.serial_no+'" data-of-band="'+(result.level?result.level[0]:'')+'" class="of-level">'+(result.level||'—')+'</td>'+
+ '<td data-of-level="'+s.serial_no+'" class="of-level">'+ofSafe(category.label)+'<small>'+ofSafe(ofStage(marks).percent==null?'—':ofNumber(ofStage(marks).percent)+'٪')+'</small></td>'+
  aInput('a_plus_points','A+ الأول من 50 (أدخل إجماليًا حتى 100 لتوزيعه)','100','of-a-green')+
  aInput('a_plus_second','A+ الثاني من 50','50','of-a-yellow')+
  aInput('a_minus_points','A− خصم من 100','100','of-a-red')+
@@ -262,7 +262,7 @@ function ofTable(report){
  '<th colspan="2">الأسئلة القصيرة</th><th colspan="2">الاختبارات القصيرة</th>'+
  '<th rowspan="2">المشروع<br>١٠</th><th rowspan="2" class="of-summary-head">مجموع<br>٦٠</th>'+
  '<th rowspan="2">النهائي<br>٤٠</th><th rowspan="2" class="of-summary-head">المجموع<br>١٠٠</th>'+
- '<th rowspan="2">المستوى</th><th colspan="4" class="of-indicator-head">نقاط A — مستقلة عن الدرجات</th>'+
+ '<th rowspan="2">المستوى المرحلي</th><th colspan="4" class="of-indicator-head">نقاط A — مستقلة عن الدرجات</th>'+
  '<th rowspan="2" class="of-behavior-head">ملاحظات سلوكية ويومية<br><small>العدد والسجل السابق</small></th><th rowspan="2">الملاحظات</th><th rowspan="2">إجراء</th></tr>'+
  '<tr class="of-subhead">'+
  '<th>١ /٥</th><th>٢ /٥</th><th>١ /٥</th><th>٢ /٥</th>'+
@@ -370,7 +370,7 @@ function ofUpdateTotals(row){
  const level=row.querySelector('[data-of-level]');
  if(subtotal)subtotal.textContent=totals.seen===0?'—':ofNumber(totals.sum)+(totals.seen===9?'':'*');
  if(total)total.textContent=totals.total===null?'—':ofNumber(totals.total);
- if(level){level.textContent=totals.level||'—';level.dataset.ofBand=totals.level?totals.level[0]:'';}
+ if(level){const st=ofStage(marks);level.textContent=ofCategory({...s,marks}).label+(st.percent==null?'':' • '+ofNumber(st.percent)+'٪');delete level.dataset.ofBand;}
  const stage=ofCategory({...s,marks});row.classList.remove(...Object.keys(OF_STAGE_COLORS).map(k=>'of-stage-'+k));row.classList.add(stage.css);const label=row.querySelector('.of-band-label');if(label)label.textContent=stage.label+' • '+stage.detail;
  const indicator=row.querySelector('[data-of-indicator]');
  if(indicator){
@@ -507,7 +507,7 @@ function ofPrintedTable(report){
  '<th rowspan="2">تشخيصي /١٠</th><th colspan="2">الأعمال الشفوية</th><th colspan="2">الواجبات المنزلية</th>'+
  '<th colspan="2">الأسئلة القصيرة</th><th colspan="2">الاختبارات القصيرة</th>'+
  '<th rowspan="2">مشروع /١٠</th><th rowspan="2">المجموع /٦٠</th><th rowspan="2">النهائي /٤٠</th>'+
- '<th rowspan="2">الإجمالي /١٠٠</th><th rowspan="2">المستوى</th>'+
+ '<th rowspan="2">الإجمالي /١٠٠</th><th rowspan="2">المستوى المرحلي</th>'+
  '<th rowspan="2">A+١ /٥٠</th><th rowspan="2">A+٢ /٥٠</th><th rowspan="2">A− /١٠٠</th><th rowspan="2">صافي A /١٠٠</th><th rowspan="2">الملاحظات</th></tr>'+
  '<tr>'+[5,5,5,5,5,5,10,10].map((n,i)=>'<th>'+(i%2+1)+' /'+n+'</th>').join('')+'</tr></thead><tbody>'+
  rows.map(row=>{
@@ -516,7 +516,7 @@ function ofPrintedTable(report){
   return '<tr class="'+ofCategory(row).css+'"><td>'+ofNumber(row.serial_no)+'</td><td class="of-print-name">'+ofSafe(row.full_name)+'</td>'+
    '<td>'+diag+'</td>'+fields+'<td>'+(c.seen===0?'—':ofNumber(c.sum)+(c.complete?'':'*'))+'</td>'+
    '<td>'+ofPrintMark(v.final_exam)+'</td><td>'+(c.total===null?'—':ofNumber(c.total))+'</td>'+
-   '<td>'+(c.level||'—')+'</td><td>'+ofPrintMark(v.a_plus_points)+'</td><td>'+ofPrintMark(v.a_plus_second)+'</td><td>'+ofPrintMark(v.a_minus_points)+'</td><td>'+ofPrintMark(ofA100(v))+'</td>'+
+   '<td>'+ofSafe(ofCategory(row).label)+(ofStage(v).percent==null?'':' • '+ofNumber(ofStage(v).percent)+'٪')+'</td><td>'+ofPrintMark(v.a_plus_points)+'</td><td>'+ofPrintMark(v.a_plus_second)+'</td><td>'+ofPrintMark(v.a_minus_points)+'</td><td>'+ofPrintMark(ofA100(v))+'</td>'+
    '<td>'+ofSafe(v.remarks||'')+'</td></tr>';
  }).join('')+'</tbody></table>';
 }
@@ -530,7 +530,7 @@ function ofPrintedCards(report){
   '<span>'+ofSafe(label)+': '+ofPrintMark(m[k])+' / '+max+'</span>').join('')+'</div>'+
   '<p>الأعمال الفصلية: '+ofNumber(c.sum)+' /٦٠'+(c.complete?'':' (غير مكتملة)')+
   ' | الإجمالي: '+(c.total===null?'—':ofNumber(c.total)+' /١٠٠')+
-  ' | المستوى: '+(c.level||'—')+'</p><p>A± غير الرسمي: '+ofPrintMark(ofA100(m))+' /١٠٠'+
+  ' | المستوى المرحلي: '+ofSafe(ofCategory(row).label)+(ofStage(m).percent==null?'':' • '+ofNumber(ofStage(m).percent)+'٪')+'</p><p>A± غير الرسمي: '+ofPrintMark(ofA100(m))+' /١٠٠'+
   ' • الملاحظات: '+ofSafe(m.remarks||'—')+'</p></article>';
  }).join('')+'</div>';
 }
