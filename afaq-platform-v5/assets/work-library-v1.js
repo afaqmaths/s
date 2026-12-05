@@ -16,6 +16,7 @@ const workAr=n=>new Intl.NumberFormat('ar-OM',{maximumFractionDigits:0}).format(
 const workErrors={
  unauthorized:'انتهت جلسة الدخول. سجل الدخول من جديد.',
  forbidden:'ليس لهذا الحساب صلاحية إجراء العملية.',
+ invalid_answer_schedule:'تحقق من مدة إظهار الحل أو التاريخ والساعة المحددين.',
  invalid_item:'يرجى إدخال عنوان المهمة أو ورقة العمل بصورة صحيحة.',
  invalid_lesson:'اختر درسًا صحيحًا من كتاب الطالب.',
  item_scope_locked:'لا يمكن نقل ورقة العمل إلى درس آخر؛ أنشئ ورقة جديدة في الدرس المقصود.',
@@ -106,11 +107,21 @@ function workUploadButton(item,role){
  if(!workSuper())return '';
  return '<button type="button" class="work-add-small" data-work-upload="'+workEsc(item.id)+'" data-work-role="'+role+'">＋ إرفاق '+(role==='answer'?'حل':role==='video'?'فيديو':'ملف')+'</button>';
 }
+function workAnswerStatus(row){
+ if(!row||row.answer_available===true)return '';
+ const at=Date.parse(row.answer_release_at||'');
+ if(['24h','48h','custom','date'].includes(row.answer_release_mode)&&Number.isFinite(at)){
+  const local=new Intl.DateTimeFormat('ar-OM',{timeZone:'Asia/Muscat',dateStyle:'medium',timeStyle:'short'}).format(new Date(at));
+  return '<span class="work-answer-time">🔒 موعد إتاحة الحل: '+workEsc(local)+' (توقيت عُمان)</span>';
+ }
+ return '<span class="work-empty">🔒 الحل غير متاح حاليًا</span>';
+}
+
 function workDocsCell(item,role){
  if(!item)return '<span class="work-empty">—</span>';
  const docs=workDocuments().filter(d=>d.item_id===item.id&&d.doc_role===role);
- const note=!docs.length?'<span class="work-empty">'+(role==='answer'&&!workStaff()&&!item.answer_released?'🔒 النموذج غير منشور':'لم يُرفق بعد')+'</span>':'';
- return '<div class="work-cell-files">'+docs.map(workDocLink).join('')+note+workUploadButton(item,role)+'</div>';
+ const note=!docs.length?'<span class="work-empty">'+(role==='answer'&&item.answer_available===false?'الحل غير متاح حاليًا':'لم يُرفق بعد')+'</span>':'';
+ return '<div class="work-cell-files">'+docs.map(workDocLink).join('')+(role==='answer'&&item.answer_available===false?workAnswerStatus(item):note)+workUploadButton(item,role)+'</div>';
 }
 function workVideoCell(item){
  if(!item)return '<span class="work-empty">—</span>';
@@ -132,7 +143,7 @@ function workSettings(item){
   '<label>العنوان<input name="title" maxlength="160" value="'+workEsc(item.title)+'" required></label>'+
   '<label>تعليمات إضافية<textarea name="instructions" rows="2">'+workEsc(item.instructions||'')+'</textarea></label>'+
   '<label class="work-check"><input type="checkbox" name="published" '+(item.published?'checked':'')+'> نشر المهمة والملفات للفئة المخصصة</label>'+
-  '<label class="work-check"><input type="checkbox" name="answer_released" '+(item.answer_released?'checked':'')+'> السماح للطلاب بالاطلاع على نماذج الإجابة</label>'+
+  ssAnswerSchedule(item)+
   '<button type="submit" class="primary">💾 حفظ إعدادات '+name+'</button> '+
   '<button type="button" class="work-danger" data-work-delete-item="'+workEsc(item.id)+'">حذف '+name+' ومرفقاتها</button>'+
   '</form></details>';
@@ -157,7 +168,7 @@ function workPlanCells(row){
  const status=v?'<small class="work-linked-status">الفئات: '+workEsc([v.students?'الطلاب ('+(v.classes||[]).join('، ')+')':'',v.club?'جماعة آفاق':'',v.management?'الإدارة':'',v.it?'تقنية المعلومات':''].filter(Boolean).join(' • ')||'المعلم والمشرف فقط')+'</small>':'';
  return [
  '<div class="work-linked-heading"><strong>'+workEsc(row.title||row.lesson)+'</strong><small>من سجل التحضير'+(row.textbook_page?' • ص '+workEsc(row.textbook_page):'')+'</small>'+status+(workSuper()||workStaff()&&auth.user?.role==='supervisor_assistant'?'<button type="button" class="outline" data-work-plan-edit="'+workEsc(row.id)+'" data-work-plan-term="'+workEsc(row.semester)+'">فتح التحضير</button>':'')+'</div>'+workPlanText(b.worksheet_sections,'أقسام ورقة العمل',true)+workPlanText(b.worksheet_text,'ورقة العمل النصية',true)+workPlanLinks(b.worksheet_links,'ورقة عمل'),
- workPlanText(b.shared_answer_text,'الحل المشترك',true)+workPlanLinks(b.answer_links,'نموذج الحل')+(b.private_answer?workPlanText(b.private_answer,'إجابة المعلم الخاصة',true):'')+(!b.shared_answer_text&&!b.answer_links?.length&&!b.private_answer?'<span class="work-empty">لا يوجد حل متاح</span>':''),
+ workPlanText(b.shared_answer_text,'الحل المشترك',true)+workPlanLinks(b.answer_links,'نموذج الحل')+(b.private_answer?workPlanText(b.private_answer,'إجابة المعلم الخاصة',true):'')+(!b.shared_answer_text&&!b.answer_links?.length&&!b.private_answer?(row.answer_available===false?workAnswerStatus(row):'<span class="work-empty">لا يوجد حل متاح</span>'):''),
  workPlanLinks(b.board_links,'صورة السبورة / ملف')+workPlanLinks(b.other_links,'رابط تعليمي')+workPlanLinks(b.presentation_url?[b.presentation_url]:[],'عرض الدرس'),
  workPlanLinks(b.video_links,'فيديو الدرس')
  ].map(x=>x||'<span class="work-empty">—</span>');
@@ -438,7 +449,7 @@ document.addEventListener('submit',async ev=>{
   const data=new FormData(form),title=String(data.get('title')||'').trim();
   await workDo('save_item',{id,kind:original.kind,audience:original.audience,
    lesson_id:original.lesson_id,title,instructions:String(data.get('instructions')||''),
-   published:data.has('published'),answer_released:data.has('answer_released')},
+   published:data.has('published'),answer_release_mode:data.get('answer_release_mode'),answer_release_hours:data.get('answer_release_hours'),answer_release_local:data.get('answer_release_local'),answer_reschedule:data.has('answer_reschedule')},
    'حُفظت إعدادات الورقة ونشرها بنجاح.');
  }catch(error){workSetStatus(workErrorMessage(error),true)}
 });
