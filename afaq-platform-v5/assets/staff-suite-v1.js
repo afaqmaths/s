@@ -258,6 +258,10 @@ function ssLessonForm(){
  
  free('نشاط إثرائي للطلاب المتفوقين','enrichment',3)+
  free('أسئلة ونشاط علاجي للطلاب ذوي الصعوبات','remedial',3)+free('التعزيز','reinforcement',3)+'</div></div></details><details class="ss-studio-fold"><summary>٤. ورقة العمل والواجب والمخرجات</summary><div class="ss-studio-content"><div class="ss-grid">'+free('الواجب المنزلي','homework',3)+free('نموذج إجابة المعلم (خاص)','worksheet_answers',4)+free('ورقة العمل (نص قابل للطباعة)','worksheet_text',6)+ssInp('رابط ورقة العمل أو PDF (اختياري)','worksheet_url',b.worksheet_url||'','url','maxlength="1000" placeholder="https://..."')+
+ '</div><h4>مواد الدرس المرتبطة بمكتبة أوراق العمل</h4><p>تُعرض المواد المحفوظة هنا تلقائيًا في مكتبة أوراق العمل بحسب الفئات المحددة أدناه. رابط لكل سطر، يبدأ بـ HTTPS. لا تضع روابط محرر Lovable أو روابط خاصة في الحقول المشتركة.</p><div class="ss-grid">'+
+ free('أقسام ورقة العمل: أساسي، علاجي، إثرائي، تقويم','worksheet_sections',5)+free('روابط أوراق العمل الإضافية','worksheet_links',3)+free('صور السبورة / روابط الملفات والصور','board_links',3)+free('روابط الفيديو / يوتيوب','video_links',3)+free('روابط تعليمية أخرى','other_material_links',3)+free('نموذج حل مخصص للمشاركة (منفصل عن إجابة المعلم الخاصة)','shared_answer_text',4)+free('روابط نماذج الحل المخصصة للمشاركة','shared_answer_links',3)+
+ ssFieldSelect('إتاحة الحل المشترك للفئات المنشور لها الدرس','release_work_answers',['لا','نعم'],b.release_work_answers||'لا')+ssFieldSelect('نشر مواد الدرس للإدارة المدرسية (المدير والمساعد)','publish_management',['لا','نعم'],b.publish_management||'لا')+ssFieldSelect('نشر مواد الدرس لحساب تقنية المعلومات','publish_it',['لا','نعم'],b.publish_it||'لا')+
+ '<p>المشرف والمعلم المخوّل (المشرف المساعد) يريان المواد المحفوظة. الطالب يرى المواد عند اختيار شعبته والنشر له، وعضو جماعة آفاق عند تفعيل النشر للجماعة. إجابة المعلم الخاصة لا تُشارك مطلقًا.</p>'+
  free('تأمل المعلم والتغذية الراجعة','reflection',3)+
  free('ملاحظات / أدلة وشواهد','notes',3)+'</div><h4>إرسال الدرس بعد المراجعة</h4><p>اختر الشعب أعلاه للنشر في الحسابات الشخصية. الإجابات الخاصة وملاحظات المعلم لا تظهر للطلاب.</p>'+ssFieldSelect('نشر للطلاب','publish_students',['لا','نعم'],b.publish_students||'لا')+ssFieldSelect('نشر لجماعة آفاق (المعلم الصغير)','publish_club',['لا','نعم'],b.publish_club||'لا')+
  '</div></details><div class="ss-studio-save"><button type="submit" class="primary">حفظ التحضير</button>'+(r?'<button type="button" class="outline" data-lp56-open="'+ssEsc(r.id)+'">فتح الحصة المحفوظة</button>':'')+'</div></form><h3>دروسي المحفوظة</h3>'+
@@ -314,9 +318,10 @@ function ssCollectForm(form){
  if(type==='lesson_plan'){
   const arr=['classes','activities','strategies','physical_resources','digital_resources','apps','assessment_types'];
   for(const key of arr)body[key]=f.getAll(key).map(ssStr).filter(Boolean);
+  for(const key of ['worksheet_links','board_links','video_links','other_material_links','shared_answer_links']){const links=ssStr(f.get(key)).split(/\r?\n/).map(v=>v.trim()).filter(Boolean);if(links.length>30)throw Error('الحد الأقصى ٣٠ رابطًا لكل قسم.');for(const val of links){try{const u=new URL(val);if(val.length>1800||u.protocol!=='https:'||u.username||u.password)throw Error('url')}catch{throw Error('أدخل رابط HTTPS صحيحًا في كل سطر من روابط مواد الدرس.')}}}
   for(const key of ['presentation_url','worksheet_url','app_project_url']){const val=ssStr(f.get(key));if(val){try{const u=new URL(val);if(u.protocol!=='https:'||u.username||u.password)throw Error('url')}catch{throw Error('استخدم رابط HTTPS صالحًا للعرض وورقة العمل.')}}}
   if(f.get('publish_students')==='نعم'&&!body.classes.length)throw Error('حدد الشعب المستهدفة قبل نشر الدرس للطلاب.');
-   if((f.get('publish_students')==='نعم'||f.get('publish_club')==='نعم')&&!ssStr(f.get('presentation_url'))&&!ssStr(f.get('main_activity'))&&!ssStr(f.get('worksheet_text')))throw Error('أضف محتوى الدرس قبل نشره.');
+   if((f.get('publish_students')==='نعم'||f.get('publish_club')==='نعم')&&!ssStr(f.get('presentation_url'))&&!ssStr(f.get('main_activity'))&&!ssStr(f.get('worksheet_text'))&&!ssStr(f.get('worksheet_sections'))&&!['worksheet_url','worksheet_links','board_links','video_links','other_material_links'].some(k=>ssStr(f.get(k))))throw Error('أضف محتوى الدرس قبل نشره.');
    const selected=f.getAll('learning_objectives').map(ssStr);
   body.learning_objectives=ssUniq([...selected,...ssItems(f.get('custom_objectives'))]);
   body.teach_days=ssUniq(ssItems(f.get('teach_days')));
