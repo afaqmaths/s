@@ -46,7 +46,7 @@ function panel(){
 }
 gbClassPanel=panel;
 const originalRender=render;
-render=function(...args){const active=here();if(active&&!wasHere){reset();invalidate();if(view.mode==='legacy'){auth.gbClassReport=null;auth.gbClassLoading=false;}}else if(!active&&wasHere)invalidate();wasHere=active;return originalRender.apply(this,args)};
+render=function(...args){const active=here();if(active&&!wasHere){reset();invalidate();view.mode='official';}else if(!active&&wasHere)invalidate();wasHere=active;return originalRender.apply(this,args)};
 document.addEventListener('change',ev=>{if(!here())return;if(ev.target.id==='cr74Class'&&GB_CLASS_NAMES.includes(ev.target.value)){view.cls=ev.target.value;invalidate();void load()}if(ev.target.id==='cr74Term'&&[1,2].includes(Number(ev.target.value))){view.term=Number(ev.target.value);invalidate();void load()}});
 document.addEventListener('click',ev=>{
  if(!here())return;
