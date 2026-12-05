@@ -67,11 +67,11 @@ function calculated(row:Record<string,any>|null){
   final_present,complete,total,level:total===null?null:scoreLevel(total),
   diagnostic_score:row?.diagnostic_score??null,diagnostic_max:Number(row?.diagnostic_max??10),
   remarks:row?.remarks||"",
-  a_plus_points:row?.a_plus_points??null,a_minus_points:row?.a_minus_points??null,
+  a_plus_points:row?.a_plus_points??null,a_plus_second:row?.a_plus_second??null,a_minus_points:row?.a_minus_points??null,
   status:row?.status||"not_started",revision:row?.revision||0,
   updated_at:row?.updated_at||null,approved_at:row?.approved_at||null,recorded_by:row?.recorded_by||null};
 }
-const dataColumns="student_id,academic_year,term,diagnostic_score,diagnostic_max,remarks,a_plus_points,a_minus_points,oral_1,oral_2,homework_1,homework_2,question_1,question_2,exam_1,exam_2,project,final_exam,status,revision,created_at,updated_at,approved_at,recorded_by";
+const dataColumns="student_id,academic_year,term,diagnostic_score,diagnostic_max,remarks,a_plus_points,a_plus_second,a_minus_points,oral_1,oral_2,homework_1,homework_2,question_1,question_2,exam_1,exam_2,project,final_exam,status,revision,created_at,updated_at,approved_at,recorded_by";
 
 // An official assessment is written into two legacy signal keys; count it once.
 function signalIdentity(key:string){
@@ -126,13 +126,13 @@ async function classReport(className:string,term:number){
  const differentiation=await studentDifferentiation(ids);
  const students=roster.map(s=>{
   const marks=calculated(byId.get(s.student_id)||null);
-  const plus=marks.a_plus_points,minus=marks.a_minus_points;
+  const plus=marks.a_plus_points,second=marks.a_plus_second,minus=marks.a_minus_points;
   // Do not import previous assessments. Blank until newly entered for this term.
-  const indicator20=(plus===null&&minus===null)?null:
-   Math.round(Math.min(40,Math.max(0,Number(plus||0)-Number(minus||0)))/2*100)/100;
+  const indicator100=(plus===null&&second===null&&minus===null)?null:Math.min(100,Math.max(0,Number(plus||0)+Number(second||0)-Number(minus||0)));
+  const indicator20=indicator100===null?null:indicator100/5; // compatibility field only; V5 uses indicator100
   return {student_id:s.student_id,serial_no:s.serial_no,class_name:s.class_name,
-   full_name:s.full_name||s.display_name,marks,a_indicator20:indicator20,
-   a_plus_points:plus,a_minus_points:minus,
+   full_name:s.full_name||s.display_name,marks,a_indicator100:indicator100,a_indicator20:indicator20,
+   a_plus_points:plus,a_plus_second:second,a_minus_points:minus,
    differentiation:differentiation.get(s.student_id)||emptyDifferentiation()};
  });
  const timestamps=registers.map(x=>x.updated_at).filter(Boolean).sort();
@@ -155,6 +155,86 @@ async function existing(studentId:string,term:number){
  .eq("student_id",studentId).eq("academic_year",YEAR).eq("term",term).maybeSingle();
  if(r.error)throw r.error;return r.data;
 }
+
+const PROGRESS_BUCKET="afaq-private-assessments";
+const PROGRESS_FIELDS=["diagnostic_score",...FIELDS.map(x=>x[0]),"remedial","enrichment"];
+function stage(row:any){
+ let earned=0,max=0;for(const [k,m] of FIELDS){const v=row?.[k];if(v!=null&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=m){earned+=Number(v);max+=m}}
+ let diagnostic=false;if(!max&&row?.diagnostic_score!=null&&Number(row.diagnostic_score)>=0&&Number(row.diagnostic_score)<=Number(row.diagnostic_max||10)){earned=Number(row.diagnostic_score);max=Number(row.diagnostic_max||10);diagnostic=true}
+ const ratio=max?earned/max*100:null,level=ratio===null?"none":ratio>=90?"a":ratio>=80?"b":ratio>=65?"c":ratio>=50?"d":"e";
+ return {earned,max,percent:ratio,level,diagnostic,track:["a","b"].includes(level)?"enrichment":["d","e"].includes(level)?"remedial":"standard"};
+}
+async function progressParent(req:Request):Promise<Session|null>{
+ const bearer=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
+ if(bearer.length<35||bearer.length>128)return null;
+ const q=await db.from("afaq_parent_sessions").select("student_id,expires_at,token_hash").eq("token_hash",await hash(bearer)).maybeSingle();
+ if(q.error)throw q.error;if(!q.data||Date.parse(q.data.expires_at)<=Date.now())return null;
+ const c=await db.from("afaq_parent_codes").select("active").eq("student_id",q.data.student_id).maybeSingle();if(c.error)throw c.error;if(c.data?.active!==true)return null;
+ return {role:"parent",student_id:q.data.student_id,username:"parent",token_hash:q.data.token_hash};
+}
+async function progressPermission(id:string,term:number){
+ const r=await db.from("afaq_progress_permissions").select("student_visible,parent_visible,notes_visible").eq("student_id",id).eq("academic_year",YEAR).eq("term",term).maybeSingle();
+ if(r.error)throw r.error;return r.data||{student_visible:false,parent_visible:false,notes_visible:false};
+}
+function progressHistory(audit:any[],current:any,term:number){
+ const history:any[]=[];const records=audit.flatMap(a=>[{row:a.before_record,time:a.changed_at},{row:a.after_record,time:a.changed_at}]);
+ const first=[...records.map(a=>a.row),current].find(r=>r?.diagnostic_score!=null);
+ if(term===1&&first){const m=Number(first.diagnostic_max||10),v=Number(first.diagnostic_score);if(m>0&&v>=0&&v<=m)history.push({at:"2026-09-07T00:00:00+04:00",...stage({diagnostic_score:v,diagnostic_max:m}),kind:"diagnostic"})}
+ // Use after_record timestamps only, never fabricate dates for earlier marks.
+ for(const a of [...audit.map(a=>({row:a.after_record,time:a.changed_at})),{row:current,time:current?.updated_at}]){
+  if(!a.row||!a.time)continue;const v=stage(a.row);if(v.percent===null||v.diagnostic)continue;
+  const last=history.at(-1);if(last&&last.kind!=="diagnostic"&&last.earned===v.earned&&last.max===v.max)continue;
+  history.push({at:a.time,...v,kind:"saved"});
+ }
+ return history;
+}
+async function progressData(origin:string,b:any,u:Session){
+ const action=esc(b.action,50),term=getTerm(b.term);if(!term)return fail(origin,"invalid_term");
+ const staff=roleEdit(u.role),own=u.role==="student"||u.role==="parent";
+ if(!staff&&!own)return fail(origin,"forbidden",403);
+ const id=staff?esc(b.student_id,100):u.student_id;if(!id)return fail(origin,"student_not_found",404);
+ const stu=await db.from("competition_students").select("student_id,full_name,serial_no,class_name,active").eq("student_id",id).maybeSingle();if(stu.error)throw stu.error;if(!stu.data?.active)return fail(origin,"student_not_found",404);
+ const perm=await progressPermission(id,term);
+ if(!staff&&!(u.role==="student"?perm.student_visible:perm.parent_visible))return action==="progress_detail"?ok(origin,{allowed:false}):fail(origin,"forbidden",403);
+ const actor=u.role+":"+u.username;
+ if(action==="progress_permission"){
+  if(u.role!=="supervisor")return fail(origin,"forbidden",403);
+  if(["student_visible","parent_visible","notes_visible"].some(k=>typeof b[k]!=="boolean"))return fail(origin,"invalid_permission");
+  const r=await db.from("afaq_progress_permissions").upsert({student_id:id,academic_year:YEAR,term,student_visible:b.student_visible,parent_visible:b.parent_visible,notes_visible:b.notes_visible,updated_at:new Date().toISOString(),updated_by:actor});if(r.error)throw r.error;return ok(origin,{saved:true});
+ }
+ if(action==="progress_detail"){
+  const [r,a,d,n,lp]=await Promise.all([
+   existing(id,term),
+   db.from("afaq_official_math_audit").select("before_record,after_record,changed_at,id").eq("student_id",id).eq("academic_year",YEAR).eq("term",term).order("changed_at").order("id").limit(1000),
+   db.from("afaq_progress_documents").select("id,field,title,mime_type,size_bytes,visible,created_at").eq("student_id",id).eq("academic_year",YEAR).eq("term",term).order("created_at",{ascending:false}),
+   db.from("afaq_school_daily_notes").select("id,note_date,category,description,action_taken,visible_to_student").eq("student_id",id).eq("active",true).in("category",["daily","behavior"]).order("note_date",{ascending:false}).limit(100),
+   db.from("afaq_learning_progress_summary").select("track,completed_questions,total_attempts,initially_correct,currently_correct").eq("student_id",id)
+  ]);if(a.error||d.error||n.error||lp.error)throw a.error||d.error||n.error||lp.error;
+  const marks=calculated(r);const current=stage(r);const safeMarks:any={};for(const k of ["diagnostic_score","diagnostic_max",...FIELDS.map(x=>x[0])])safeMarks[k]=(marks as any)[k];
+  return ok(origin,{allowed:true,student:{student_id:id,full_name:stu.data.full_name,class_name:stu.data.class_name,serial_no:stu.data.serial_no},term,stage:current,marks:safeMarks,history:progressHistory(a.data||[],r,term),documents:(d.data||[]).filter(x=>staff||x.visible===true),notes:staff?(n.data||[]):perm.notes_visible?(n.data||[]).filter(x=>x.visible_to_student===true):[],remarks:staff||perm.notes_visible?marks.remarks:"",progress:lp.data||[],...(staff?{permissions:perm}: {})});
+ }
+ if(action==="progress_upload"){
+  if(!staff)return fail(origin,"forbidden",403);
+  const field=esc(b.field,40),title=esc(b.title,160),mime=esc(b.mime_type,80),encoded=String(b.base64||"");
+  const ext:any={"application/pdf":"pdf","image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+  if(!PROGRESS_FIELDS.includes(field as any)||title.length<2||!ext[mime]||encoded.length>7200000||!/^[A-Za-z0-9+/=]+$/.test(encoded))return fail(origin,"invalid_attachment");
+  let bytes:Uint8Array;try{bytes=Uint8Array.from(atob(encoded),x=>x.charCodeAt(0))}catch{return fail(origin,"invalid_attachment")}
+  const valid=mime==="application/pdf"?bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70:mime==="image/jpeg"?bytes[0]===255&&bytes[1]===216:mime==="image/png"?bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71:bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70&&bytes[8]===87&&bytes[9]===69&&bytes[10]===66&&bytes[11]===80;
+  if(!valid||bytes.length<10||bytes.length>5242880)return fail(origin,"invalid_attachment");
+  const path="progress/"+crypto.randomUUID()+"."+ext[mime];const upload=await db.storage.from(PROGRESS_BUCKET).upload(path,bytes,{contentType:mime,upsert:false});if(upload.error)throw upload.error;
+  const r=await db.from("afaq_progress_documents").insert({student_id:id,academic_year:YEAR,term,field,title,file_path:path,mime_type:mime,size_bytes:bytes.length,visible:false,updated_by:actor}).select("id").single();if(r.error){await db.storage.from(PROGRESS_BUCKET).remove([path]);throw r.error}return ok(origin,{saved:true,id:r.data.id});
+ }
+ if(["progress_file","progress_edit_file","progress_delete_file"].includes(action)){
+  const doc=esc(b.id,50);if(!/^[a-f0-9-]{36}$/i.test(doc))return fail(origin,"invalid_attachment");
+  const r=await db.from("afaq_progress_documents").select("*").eq("id",doc).eq("student_id",id).eq("academic_year",YEAR).eq("term",term).maybeSingle();if(r.error)throw r.error;if(!r.data||(!staff&&!r.data.visible))return fail(origin,"forbidden",403);
+  if(action==="progress_file"){const q=await db.storage.from(PROGRESS_BUCKET).createSignedUrl(r.data.file_path,60);if(q.error)throw q.error;return ok(origin,{url:q.data.signedUrl})}
+  if(!staff)return fail(origin,"forbidden",403);
+  if(action==="progress_edit_file"){const title=esc(b.title,160);if(title.length<2||typeof b.visible!=="boolean")return fail(origin,"invalid_attachment");if(b.visible!==r.data.visible&&u.role!=="supervisor")return fail(origin,"forbidden",403);const q=await db.from("afaq_progress_documents").update({title,visible:b.visible,updated_at:new Date().toISOString(),updated_by:actor}).eq("id",doc);if(q.error)throw q.error;return ok(origin,{saved:true})}
+  const q=await db.from("afaq_progress_documents").delete().eq("id",doc);if(q.error)throw q.error;await db.storage.from(PROGRESS_BUCKET).remove([r.data.file_path]);return ok(origin,{deleted:true});
+ }
+ return fail(origin,"unknown_action",404);
+}
+
 Deno.serve(async req=>{
  const origin=req.headers.get("origin")||"";
  if(req.method==="OPTIONS")return new Response("ok",{headers:header(origin)});
@@ -163,8 +243,10 @@ Deno.serve(async req=>{
  try{
   let body:any;try{body=await req.json()}catch{return fail(origin,"invalid_json")}
   const action=esc(body?.action,50);
-  const session=await authenticate(req);
+  const isProgress=action.startsWith("progress_");
+  const session=await authenticate(req)||(isProgress?await progressParent(req):null);
   if(!session)return fail(origin,"unauthorized",401);
+  if(isProgress)return await progressData(origin,body,session);
   if(action==="student_approved"){
    if(session.role!=="student"||!session.student_id)return fail(origin,"forbidden",403);
    const q=await db.from("afaq_official_math_grades").select(dataColumns)
@@ -184,6 +266,24 @@ Deno.serve(async req=>{
    if(!term)return fail(origin,"invalid_term");
    const reports=await Promise.all(CLASSES.map(c=>classReport(c,term)));
    return ok(origin,{academic_year:YEAR,term,reports,generated_at:new Date().toISOString()});
+  }
+  if(action==="lesson_participation"||action==="lesson_participation_list"){
+   if(!roleEdit(session.role))return fail(origin,"forbidden",403);
+   const lesson=Number(body.lesson_id),cls=esc(body.class_name,40);
+   if(!Number.isSafeInteger(lesson)||lesson<1||!CLASSES.includes(cls as any))return fail(origin,"invalid_lesson_or_class");
+   const l=await db.from("afaq_teacher_records").select("id,academic_year,semester,body").eq("id",lesson).eq("record_type","lesson_plan").eq("archived",false).eq("academic_year",YEAR).maybeSingle();
+   if(l.error)throw l.error;if(!l.data)return fail(origin,"lesson_not_found",404);
+   const term=Number(l.data.semester);if(!getTerm(term))return fail(origin,"invalid_term");
+   if(action==="lesson_participation_list"){
+    const r=await db.from("afaq_lesson_participation_v56").select("student_id,lesson_date,activity,kind,points,after_a,created_at").eq("lesson_id",lesson).eq("class_name",cls).order("created_at",{ascending:false}).limit(200);
+    if(r.error)throw r.error;
+    return ok(origin,{events:r.data||[],report:await classReport(cls,term)});
+   }
+   const batch=esc(body.batch_id,36),date=esc(body.lesson_date,10),activity=esc(body.activity,120),kind=esc(body.kind,10),points=Number(body.points),students=body.students;
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(batch)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!activity||!["plus","minus"].includes(kind)||!Number.isInteger(points)||points<1||points>100||!Array.isArray(students)||students.length<1||students.length>40||students.some((x:unknown)=>!Number.isInteger(x)||Number(x)<1||Number(x)>100))return fail(origin,"invalid_participation");
+   const r=await db.rpc("afaq_apply_lesson_participation_v56",{p_batch:batch,p_lesson:lesson,p_class:cls,p_date:date,p_activity:activity,p_kind:kind,p_points:points,p_students:students,p_actor:session.role+":"+session.username});
+   if(r.error){const msg=String(r.error.message);return fail(origin,/^(invalid_participation|invalid_student:|approved_reopen_first:|positive_cap:|negative_cap:|class_not_selected|lesson_not_found|batch_conflict)/.test(msg)?msg:"participation_save_failed",409)}
+   return ok(origin,{result:r.data});
   }
   if(action==="save_batch"){
    if(!roleEdit(session.role))return fail(origin,"forbidden",403);
@@ -225,8 +325,9 @@ Deno.serve(async req=>{
     if(diag!==null&&(!Number.isFinite(diag)||diag<0||diag>10))
       return fail(origin,"invalid_diagnostic_score:"+String(serial),400);
     const patch:Record<string,unknown>={diagnostic_max:10,diagnostic_score:diag,remarks:esc(raw.remarks,500)};
-    for(const field of ["a_plus_points","a_minus_points"]){
-     const points=parseScore(raw[field],500);
+    for(const field of ["a_plus_points","a_plus_second","a_minus_points"]){
+     if(field==="a_plus_second"&&!Object.hasOwn(raw,field))continue;
+     const points=parseScore(raw[field],field==="a_minus_points"?100:50);
      if(points===undefined)return fail(origin,"invalid_mark:"+field+":"+String(serial),400);
      patch[field]=points;
     }
@@ -306,8 +407,9 @@ Deno.serve(async req=>{
    patch.diagnostic_score=diag;
    patch.diagnostic_max=diagnostic_max;
    patch.remarks=remarks;
-   for(const key of ["a_plus_points","a_minus_points"]){
-    const points=parseScore(body[key],500);
+   for(const key of ["a_plus_points","a_plus_second","a_minus_points"]){
+    if(key==="a_plus_second"&&!Object.hasOwn(body,key))continue;
+    const points=parseScore(body[key],key==="a_minus_points"?100:50);
     if(points===undefined)return fail(origin,"invalid_mark:"+key,400);
     patch[key]=points;
    }
