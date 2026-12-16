@@ -127,3 +127,7 @@
 .honor-period-dates[hidden]{display:none!important}
 .honor-period-presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 @media(max-width:620px){.honor-period-dates{grid-template-columns:1fr}}
+
+/* V86: non-photographic honor portraits. */
+.hub-home .honor-portrait .honor-avatar-art{display:block;width:100%;height:100%;object-fit:contain}
+.hub-home .honor-avatar-caption{font-size:10px;color:#61778a;text-align:center;line-height:1.4}
