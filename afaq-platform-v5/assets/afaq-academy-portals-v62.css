@@ -115,3 +115,22 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 @media(max-width:1000px){.academy-journey-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.academy-journey-grid{gap:7px}.academy-journey-grid .academy-link-card{padding:10px 5px!important}.academy-journey-grid .academy-link-card strong{font-size:14px}.academy-journey-grid .academy-link-card small{font-size:11px}}
 @media print{.academy-student-shortcuts,.academy-journey-return{display:none!important}}
+
+/* V84: eleven fixed curriculum slots, urgent panel mirrors the small subject image. */
+#academy-subject-directory .academy-curriculum-strip{display:grid!important;grid-template-columns:repeat(11,minmax(0,1fr))!important;grid-auto-flow:column;gap:6px!important;align-items:stretch;min-width:0}
+#academy-subject-directory .academy-curriculum-strip>.academy-link-card{padding:8px 3px!important;min-width:0;gap:5px!important;overflow-wrap:anywhere;white-space:normal!important}
+#academy-subject-directory .academy-curriculum-strip .academy-card-icon{min-width:30px!important;width:34px;height:34px;font-size:21px!important;border-radius:9px}
+#academy-subject-directory .academy-curriculum-strip strong{font-size:clamp(10px,.85vw,14px)!important;line-height:1.45}
+#academy-subject-directory .academy-curriculum-strip small{font-size:10px!important;line-height:1.45}
+.hub-home .afaq-national-top-row.academy-home-carousel{grid-template-columns:260px minmax(0,1fr) 260px!important;column-gap:13px!important}
+.hub-home .academy-home-carousel>.academy-home-slide{grid-column:1/3!important;grid-row:1!important}
+.hub-home .academy-home-carousel>.academy-urgent-card{grid-column:3!important;grid-row:1!important;height:var(--national-row-height,155px);box-sizing:border-box;position:relative;min-width:0;overflow:hidden;border:1px solid #bc835c;border-radius:18px;background:linear-gradient(145deg,#743b32,#c07945);color:white;isolation:isolate;display:flex;align-items:center;justify-content:center;text-align:center}
+.academy-urgent-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.65);z-index:-1}
+.academy-urgent-symbol{position:absolute;inset-inline-end:8px;inset-block-start:-12px;font-size:95px;opacity:.12}
+.academy-urgent-copy{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;min-width:0;overflow-wrap:anywhere}
+.academy-urgent-copy strong{font-size:clamp(16px,1.7vw,25px);color:white;line-height:1.3}
+.academy-urgent-copy small{font-size:12px;color:#fff6e8}
+.academy-urgent-copy a,.academy-urgent-copy button{font-size:12px;color:white!important;background:#ffffff24;border:1px solid #ffffff80;padding:5px 9px;border-radius:7px;text-decoration:none;cursor:pointer}
+.hub-home .academy-home-carousel>.academy-home-controls,.hub-home .academy-home-carousel>.academy-home-branches{grid-column:1/-1!important}
+@media(max-width:1100px){#academy-subject-directory .academy-curriculum-strip{grid-template-columns:repeat(11,minmax(90px,1fr))!important;overflow-x:auto;padding-bottom:7px}.hub-home .afaq-national-top-row.academy-home-carousel{grid-template-columns:minmax(130px,22%) minmax(0,1fr) minmax(130px,22%)!important}.academy-home-slide>.academy-theme-pair{grid-template-columns:minmax(130px,28.2%) minmax(0,1fr)!important}}
+@media(max-width:540px){.hub-home .afaq-national-top-row.academy-home-carousel{grid-template-columns:minmax(85px,23%) minmax(0,1fr) minmax(85px,23%)!important;column-gap:6px!important}.academy-home-slide>.academy-theme-pair{grid-template-columns:minmax(85px,30%) minmax(0,1fr)!important;gap:6px!important}.academy-urgent-copy{padding:4px}.academy-urgent-copy strong{font-size:13px}.academy-urgent-copy small,.academy-urgent-copy a,.academy-urgent-copy button{font-size:10px}}
