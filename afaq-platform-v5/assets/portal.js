@@ -132,7 +132,7 @@ const staffMenu=[['overview','الملخص العام'],['students','الطلا�
 function staffPanel(){const role=auth.user.role,sections=staffMenu.filter(([key])=>isAdmin()||key==='overview'||key==='content'||canEdit()&&key==='students');return `<div class="dashboard-banner"><div><h2>${e(roleLabel[role])}</h2><p>لوحة حقيقية متصلة بقاعدة البيانات — الصلاحيات تُتحقق منها على الخادم</p></div><button class="outline" id="portalLogout">خروج آمن</button></div><div class="chips">${sections.map(([k,label])=>`<button class="chip ${auth.section===k?'sel':''}" data-tab="${k}">${label}</button>`).join('')}</div>${auth.error||auth.message?infoMessage():''}${auth.section==='overview'?staffOverview():auth.section==='students'&&canEdit()?studentAdmin():auth.section==='content'?contentAdmin():auth.section==='messages'&&isAdmin()?messagesAdmin():auth.section==='security'&&isAdmin()?securityAdmin():'<div class="notice">هذا القسم غير متاح لحسابك.</div>'}`}
 function staffContestView(){
  const students=auth.contestStaff;if(!students)return '<div class="panel"><h3>نتائج مسابقة نجوم آفاق</h3><p>لا يمكن عرض النتائج في الوقت الحالي. افتح بوابة المسابقة لعرضها عند توفر الاتصال.</p></div>';
- const detail=['supervisor','supervisor_assistant'].includes(auth.user?.role);
+ const detail=['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role);
  const list=[...students].sort((a,b)=>(b.total||0)-(a.total||0));
  const count=list.filter(x=>x.qualified).length;
  return '<div class="panel"><h3>🏆 نتائج مسابقة نجوم آفاق الرياضيات</h3>'+
