@@ -5,7 +5,7 @@ const AR_API='https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-student
 const arEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arNum=n=>new Intl.NumberFormat('ar-OM',{maximumFractionDigits:2}).format(Number(n)||0);
 const arToday=()=>new Date(Date.now()+14400000).toISOString().slice(0,10);
-const arStaff=()=>['supervisor','supervisor_assistant'].includes(auth.user?.role);
+const arStaff=()=>['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role);
 const arOwner=()=>auth.user?.role==='supervisor';
 const arStudent=()=>auth.user?.role==='student';
 const arTypes=[['diagnostic','التشخيصي'],['oral','الشفوي'],['homework','الواجبات'],['question','الأسئلة القصيرة'],['short_exam','الاختبارات القصيرة'],['project','المشروع'],['final_exam','النهائي'],['total','المجموع من ١٠٠'],['work_samples','أوراق التقييم']];
