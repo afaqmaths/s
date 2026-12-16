@@ -163,3 +163,7 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 .hub-home .foot-v10-promo.academy-football-wide>div:not(.academy-football-frame){align-items:center;text-align:center;width:100%;box-sizing:border-box}
 .hub-home .academy-discovery-closed{padding:18px;border:1px dashed #b28c48;border-radius:12px;background:#fff5db;color:#6c4b13;text-align:center;font-weight:800}
 .hub-home .afaq-promo-area[data-academy-discovery-closed="true"] .afaq-promo-two-sides{display:none!important}
+
+/* V91: avoid an empty column after consolidating the knowledge shortcuts. */
+.hub-home .afaq-mid-layout.academy-mid-single{grid-template-columns:minmax(0,1fr)!important}
+.hub-home .afaq-mid-layout.academy-mid-single>.afaq-mid-center,.hub-home .afaq-mid-layout.academy-mid-single>.afaq-mid-side{grid-column:1/-1!important;width:100%!important;max-width:none!important}

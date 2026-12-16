@@ -160,6 +160,7 @@ function enrichHomeServices(home){
  homeServiceCard('الدعم والتواصل','الاستفسارات والاقتراحات والتواصل مع إدارة المنصة.','تواصل','✉','teal','data-route="support"','فتح الدعم والتواصل')+
  homeServiceCard('لوحة الشرف','تكريم الطلبة وعرض الإنجازات المنشورة المعتمدة.','تميز وإنجاز','★','amber','data-academy-service="honor"','عرض لوحة الشرف')+
  homeServiceCard('الأخبار والمستجدات','تنبيهات المنصة والأخبار العامة والعلمية والرياضية.','مستجدات','▣','purple','data-academy-service="news"','عرض الأخبار')+
+ homeServiceCard('المرح والتسلية','ألغاز وتحديات وألعاب رياضية تفاعلية.','مرح وتعلّم','☺','rose','data-route="fun"','فتح المرح والتسلية')+
  '</div></details>';
  grid.insertAdjacentElement('afterend',more);
  const extraGrid=more.querySelector('.afaq-about-rich-cards');
@@ -184,10 +185,12 @@ hubHome=function(...args){
   const cta=hero.querySelector('.afaq-hero-content [data-route="afaq_directory"]');if(cta){cta.dataset.route=PAGE+'math';cta.textContent='دخول بوابة آفاق ماثس الرياضية';}
   hero.insertAdjacentHTML('afterend',directory());
  }else home.prepend(document.createRange().createContextualFragment(directory()));
- /* Keep the section positions and general content. Replace specialized math blocks with entry links. */
- const tiles=home.querySelector('.afaq-home-sections');if(tiles){
-  const group=tiles.querySelector('.hub-gate-grid');
-  if(group)group.querySelectorAll('[data-route="learning"],[data-route="library"],[data-route="fun"],[data-route="contests"],[data-route="teaching_initiatives"]').forEach(n=>{n.dataset.route=PAGE+'math';});
+ /* V91: consolidate the old knowledge shortcuts into the single services section. */
+ const tiles=home.querySelector('.afaq-home-sections');if(tiles&&home.querySelector('.afaq-about-2026 .afaq-about-rich-cards')){
+  const parent=tiles.parentElement,mid=tiles.closest('.afaq-mid-layout');
+  tiles.remove();
+  if(parent?.classList.contains('afaq-mid-side')&&!parent.children.length)parent.remove();
+  if(mid&&mid.children.length===1)mid.classList.add('academy-mid-single');
  }
  const discovery=home.querySelector('.afaq-promo-area');
  const scientific=home.querySelector('#afaq-scientific');
@@ -197,7 +200,7 @@ hubHome=function(...args){
  const learningPath=home.querySelector('.afaq-about-learning-path');if(learningPath){learningPath.setAttribute('aria-label','مسارات المعلمين والطلاب');learningPath.innerHTML=journeyCards();}
  enrichHomeServices(home);
  const intro=home.querySelector('.afaq-final-intro-copy');if(intro){const main=intro.closest('.afaq-final-intro-main');if(main){main.querySelector('.afaq-final-intro-illustration')?.remove();main.classList.add('afaq-intro-text-only');}const h=intro.querySelector('h2');if(h)h.textContent='ما هي أكاديمية آفاق التعليمية وآفاق ماثس الرياضية؟';const paragraphs=intro.querySelectorAll(':scope > p');if(paragraphs[0]){paragraphs[0].textContent='أكاديمية آفاق التعليمية بوابة معرفية عُمانية تجمع المواد التعليمية في صفحات مستقلة، وتحافظ على خدمات آفاق ماثس الرياضية المتخصصة. تتدرج البوابات في بناء المهارات من المفاهيم الأساسية إلى الأنشطة العملية والاختبارات والمشروعات المرتبطة بالحياة اليومية، مع تطوير المواد واعتمادها تباعًا. تضم الأكاديمية مكتبة علمية وتاريخية، ومكتبة للاستماع والوسائط، وألعابًا ومسابقات تحفيزية، ومساحات للتواصل والشراكة بين الطالب وولي الأمر والمدرسة.';paragraphs[0].classList.add('afaq-intro-full-paragraph');}paragraphs[1]?.remove();paragraphs[2]?.remove();const academyEntry=intro.querySelector('.afaq-about-primary-actions [data-route="afaq_directory"]');if(academyEntry){academyEntry.removeAttribute('data-route');academyEntry.setAttribute('data-academy-service','subjects');academyEntry.textContent='دخول أكاديمية آفاق التعليمية';}const mathsEntry=intro.querySelector('.afaq-about-primary-actions [data-route="learning"]');if(mathsEntry){mathsEntry.dataset.route=PAGE+'math';mathsEntry.textContent='دخول آفاق ماثس الرياضية';}}
- const aboutHeading=home.querySelector('.afaq-about-block-heading h3');if(aboutHeading)aboutHeading.textContent='ماذا تجد في أكاديمية آفاق التعليمية وآفاق ماذس الرياضية؟';
+ const aboutHeading=home.querySelector('.afaq-about-block-heading h3');if(aboutHeading)aboutHeading.textContent='ماذا تجد في أكاديمية آفاق التعليمية وآفاق ماثس الرياضية؟';
  const aboutSub=home.querySelector('.afaq-about-block-heading>p');if(aboutSub)aboutSub.textContent='تعرّف على أبرز الخدمات التعليمية والمعرفية، وانتقل مباشرة إلى القسم المناسب، أو افتح المزيد من خدمات الأكاديمية.';
  const about=home.querySelector('.afaq-final-introduction.afaq-about-2026');
  const directorySection=home.querySelector('#academy-subject-directory');
