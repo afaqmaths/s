@@ -12,7 +12,8 @@ const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const supervisor=()=>auth.user?.role==='supervisor'&&Boolean(auth.token);
 const https=u=>{try{const v=new URL(String(u||''));return v.protocol==='https:'&&v.hostname.length>2&&!v.username&&!v.password}catch{return false}};
 const category=code=>stateHonor.categories.find(x=>x.category_code===code)||{category_code:code,title:labels[C.indexOf(code)],description:descriptions[C.indexOf(code)]};
-const students=(code,admin=false)=>(admin?stateHonor.admin:stateHonor.entries).filter(x=>x.category_code===code).sort((a,b)=>a.sort_order-b.sort_order||a.id-b.id);
+const students=(code,admin=false)=>(admin?stateHonor.admin:stateHonor.entries).filter(x=>x.category_code===code).sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity)||a.sort_order-b.sort_order||a.id-b.id);
+const gradeAccess=()=>!!auth.token&&['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role);
 const portrait=(url,name)=>https(url)?'<img loading="lazy" decoding="async" src="'+e(url)+'" alt="'+e(name)+'">':'<span aria-hidden="true">🎓</span>';
 /* V86: illustrated, non-identifying student avatars. Never imply a real likeness. */
 function honorAvatar(student){
@@ -21,15 +22,16 @@ function honorAvatar(student){
  const [bg,ink,gold]=palette[hash%palette.length];
  return '<svg class="honor-avatar-art" viewBox="0 0 160 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="صورة رمزية توضيحية، ليست صورة الطالب الحقيقية"><rect width="160" height="180" rx="14" fill="'+bg+'"/><circle cx="80" cy="75" r="52" fill="#fff" opacity=".55"/><path d="M16 176c3-40 26-59 64-59s61 19 64 59" fill="'+ink+'"/><circle cx="80" cy="79" r="30" fill="'+ink+'"/><path d="M39 63 80 44l41 19-41 19z" fill="'+gold+'" stroke="#fff" stroke-width="2"/><path d="M57 73v10c13 10 33 10 46 0V73" fill="'+gold+'"/><path d="M120 64v23" stroke="'+gold+'" stroke-width="3" stroke-linecap="round"/><circle cx="120" cy="90" r="4" fill="'+gold+'"/><path d="m70 118 10 12 10-12" fill="none" stroke="#fff" stroke-width="3"/><circle cx="80" cy="145" r="12" fill="'+gold+'" stroke="#fff" stroke-width="2"/><path d="m80 138 2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#fff"/></svg>';
 }
-function studentCard(s){
+function studentCard(s,index=0){
  if(!s)return '<article class="honor-person honor-empty"><div class="honor-portrait">'+portrait('','')+'</div>'+
  '<strong>اسم الطالب</strong><p>مساحة للنبذة عن تفوق الطالب وإنجازه</p>'+
  '<div class="honor-quote"><b>رؤيتي وكلمتي</b><span>مساحة لكلمة الطالب</span></div>'+
  '<div class="honor-quote"><b>نصيحتي لزملائي</b><span>مساحة لنصيحته</span></div></article>';
- return '<article class="honor-person"><div class="honor-portrait">'+(https(s.image_url)?portrait(s.image_url,'صورة '+s.student_name):honorAvatar(s))+'</div>'+(!https(s.image_url)?'<small class="honor-avatar-caption">صورة رمزية توضيحية</small>':'')+
+ const rank=Number.isInteger(s.rank)&&s.rank>0?s.rank:null;const order=rank??index+1;const badge='<span class="honor-rank honor-rank-'+Math.min(order,4)+'" title="'+(rank?'المركز الفعلي':'ترتيب العرض')+'"><b>'+e(order)+'</b><small>'+(rank?'المركز':'العرض')+'</small></span>';
+ return '<article class="honor-person"><div class="honor-portrait">'+badge+(https(s.image_url)?portrait(s.image_url,'صورة '+s.student_name):honorAvatar(s))+'</div>'+(!https(s.image_url)?'<small class="honor-avatar-caption">صورة رمزية توضيحية</small>':'')+
  '<strong>'+e(s.student_name)+'</strong><p>'+e(s.achievement||'')+'</p>'+
  '<div class="honor-quote"><b>رؤيتي وكلمتي</b><span>'+e(s.student_message||'—')+'</span></div>'+
- '<div class="honor-quote"><b>نصيحتي لزملائي</b><span>'+e(s.advice||'—')+'</span></div></article>';
+ '<div class="honor-quote"><b>نصيحتي لزملائي</b><span>'+e(s.advice||'—')+'</span></div><div class="honor-card-actions"><button type="button" data-honor-cert="'+Number(s.id)+'">طباعة شهادة التقدير</button>'+(rank&&gradeAccess()?'<button type="button" data-honor-basis="'+Number(s.id)+'">متابعة الدرجات الفعلية</button>':'')+'</div></article>';
 }
 const openNow=()=>{const v=stateHonor.visibility,t=Date.now()+stateHonor.serverOffset;return stateHonor.publicLoaded&&v.allowed&&(v.mode==='public'||(v.mode==='scheduled'&&t>=Date.parse(v.public_from)&&t<Date.parse(v.public_until)))};
 const omanDate=val=>val?new Intl.DateTimeFormat('ar-OM',{timeZone:'Asia/Muscat',dateStyle:'medium',timeStyle:'short'}).format(new Date(val)):'';
@@ -213,7 +215,29 @@ async function remove(id){
  }catch(err){stateHonor.error='تعذر الحذف: '+err.message}
  finally{stateHonor.working=false;render()}
 }
+function printHonor(s){
+ if(!s||!openNow())return alert('انتهت فترة إتاحة لوحة الشرف.');
+ const p=window.open('','_blank');if(!p)return alert('اسمح بفتح نافذة الطباعة.');
+ const rank=Number.isInteger(s.rank)&&s.rank>0?'المركز '+s.rank:'';
+ const title=category(s.category_code).title;
+ p.document.open();p.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة تقدير — '+e(s.student_name)+'</title><style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#183b60;text-align:center;margin:0;background:white}.cert{border:8px double #b28c45;padding:22mm 12mm;min-height:160mm;border-radius:10px}h1{font-size:38px;color:#99712e;margin:12px}h2{font-size:30px;margin:18px}p{font-size:18px;line-height:1.7}.rank{display:inline-block;background:#f8e9bb;padding:8px 22px;border-radius:20px;font-weight:bold}.foot{font-size:14px;color:#586b7f;margin-top:25px}button{padding:10px 20px;margin:10px}@media print{button{display:none}}</style></head><body><button id="print">طباعة / حفظ PDF</button><article class="cert"><p>أكاديمية آفاق التعليمية — آفاق ماثس الرياضية</p><h1>شهادة تقدير</h1><p>تقديرًا للتميز والجهد والمثابرة، تُمنح هذه الشهادة للطالب</p><h2>'+e(s.student_name)+'</h2><p>'+e(title)+'</p>'+(rank?'<p class="rank">'+e(rank)+'</p>':'')+'<p>'+e(s.achievement||'تقديرًا لتميزه وإنجازه')+'</p><div class="foot">معلم الرياضيات : سعيد بن جمعة بن عبدالله البريكي<br>العام الدراسي 2026 / 2027 — الفصل الأول<br>شهادة تقدير صفية من لوحة الشرف، وليست شهادة نتائج رسمية</div></article></body></html>');p.document.close();p.document.getElementById('print').onclick=()=>p.print();
+}
+async function showHonorBasis(id){
+ if(!gradeAccess())return alert('تفاصيل الدرجات متاحة للمعلم والمشرف فقط.');
+ const token=auth.token;let d;
+ try{d=await hubCall('honor_board_basis',{id},token)}catch(err){return alert('تعذر فتح تفاصيل الاحتساب: '+err.message)}
+ if(token!==auth.token||!gradeAccess())return;
+ const b=d.basis,g=b.grades||{};
+ const fields=[['oral_1','شفوي ١',5],['oral_2','شفوي ٢',5],['homework_1','واجب ١',5],['homework_2','واجب ٢',5],['question_1','سؤال ١',5],['question_2','سؤال ٢',5],['exam_1','اختبار ١',10],['exam_2','اختبار ٢',10],['project','مشروع',10],['final_exam','اختبار نهائي',40]];
+ const dlg=document.createElement('dialog');dlg.className='honor-basis-dialog';dlg.dir='rtl';
+ dlg.innerHTML='<header><h2>تفاصيل الاحتساب — '+e(b.student_name)+'</h2><button type="button" data-honor-basis-close>إغلاق</button></header><p>'+e(b.class_name)+' • الفصل '+e(b.term)+' • '+e(b.year)+'</p><p><b>المركز '+e(b.rank)+'</b> — '+e(category(b.category_code).title)+'</p>'+
+ (b.category_code==='academic'?'<p>التحصيل: '+e(b.raw)+' / '+e(b.max)+' — '+Number(b.score).toFixed(2)+'٪ '+(b.complete?'(مكتمل من ١٠٠)':'(مرحلي، وفق المرصود فقط)')+'</p>':'<p>مجموع A+ : '+e(b.score)+' / ١٠٠</p>')+
+ '<table><thead><tr><th>عنصر التقويم</th><th>الدرجة المرصودة</th><th>الحد الأعلى</th></tr></thead><tbody>'+fields.map(([k,n,m])=>'<tr><td>'+e(n)+'</td><td>'+e(g[k]??'غير مرصود')+'</td><td>'+m+'</td></tr>').join('')+'<tr><td>A+ الأول</td><td>'+e(g.a_plus_points??'غير مرصود')+'</td><td>50</td></tr><tr><td>A+ الثاني</td><td>'+e(g.a_plus_second??'غير مرصود')+'</td><td>50</td></tr></tbody></table><p>حالة السجل: '+(g.status==='approved'?'معتمد':'غير معتمد / مرحلي')+'</p><p>المصدر: سجل درجات الرياضيات الأصلي. نقاط A+ لا تدخل في التحصيل الدراسي.</p><button type="button" data-honor-progress>فتح ملف تقدم الطالب والمرفقات</button>';
+ document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.querySelector('[data-honor-basis-close]').onclick=()=>dlg.close();dlg.querySelector('[data-honor-progress]').onclick=()=>{if(auth.token!==token||!gradeAccess())return;dlg.close();if(typeof window.afaqOpenProgress==='function')window.afaqOpenProgress(b.student_id,b.term,'profile');else alert('ملف التقدم غير متاح في هذه الواجهة.');};dlg.showModal();
+}
 function bind(){
+ document.querySelectorAll('[data-honor-cert]').forEach(b=>b.addEventListener('click',()=>printHonor(stateHonor.entries.find(x=>x.id===Number(b.dataset.honorCert)))));
+ document.querySelectorAll('[data-honor-basis]').forEach(b=>b.addEventListener('click',()=>void showHonorBasis(Number(b.dataset.honorBasis))));
  document.querySelectorAll('[data-honor-fold]').forEach(d=>d.addEventListener('toggle',()=>{if(!d.isConnected)return;if(d.open&&openNow())openCategories.add(d.dataset.honorFold);else openCategories.delete(d.dataset.honorFold)}));
  document.querySelectorAll('[data-honor-toggle-all]').forEach(b=>b.addEventListener('click',()=>{if(!openNow())return;const open=b.dataset.honorToggleAll==='open';openCategories.clear();if(open)C.forEach(x=>openCategories.add(x));document.querySelectorAll('[data-honor-fold]').forEach(d=>d.open=open);}));
  const vf=document.getElementById('honorVisibility');
