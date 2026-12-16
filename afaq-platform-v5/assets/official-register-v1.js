@@ -84,7 +84,7 @@ function ofStage(m={}){
  const p=max?earned/max*100:null,level=p===null?'none':p>=90?'a':p>=80?'b':p>=65?'c':p>=50?'d':'e';
  return {earned,max,percent:p,level,diagnostic,track:level==='a'||level==='b'?'enrichment':level==='d'||level==='e'?'remedial':'standard'};
 }
-const OF_STAGE_COLORS={a:['أ','لؤلؤي','#f9f8f3'],b:['ب','أزرق','#cde8fa'],c:['ج','أخضر','#d4efd6'],d:['د','ذهبي','#f6dfa0'],e:['هـ','وردي','#f6cddd'],none:['—','غير مرصود','#f0f2f4']};
+const OF_STAGE_COLORS={a:['أ','لؤلؤي','#f9f8f3'],b:['ب','ذهبي','#f6dfa0'],c:['ج','أخضر','#d4efd6'],d:['د','أزرق','#cde8fa'],e:['هـ','وردي','#f6cddd'],none:['—','غير مرصود','#f0f2f4']};
 function ofCategory(s){
  const p=ofStage(s?.marks||{}),l=OF_STAGE_COLORS[p.level];
  return {css:'of-stage-'+p.level,label:'المستوى '+l[0],detail:p.percent===null?'لا توجد درجات مرصودة':ofNumber(p.percent)+'٪ ('+ofNumber(p.earned)+' / '+ofNumber(p.max)+')'+(p.diagnostic?' • تشخيصي فقط':'')+' • '+(p.track==='enrichment'?'إثرائي':p.track==='remedial'?'علاجي':'متابعة عادية')};
