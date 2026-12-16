@@ -63,15 +63,18 @@ function themeBlock(id,override=null){
 }
 
 /* Two synchronized images on the academy homepage; preserve the original Oman artwork. */
-const HOME_ORDER=['national','math','islamic','poetry','english','science','scientists','geography','space','preIslam','islamHistory','modern','technology','arts','ethics'];
-const HOME_SUBJECT={math:'math',islamic:'islamic',poetry:'arabic',english:'english',science:'science',geography:'social',technology:'technology',arts:'arts',ethics:'life'};
+Object.assign(themes,{arabic:['اللغة العربية','#60415e','#b07991',['القراءة','النحو','الأدب','البلاغة']],social:['الدراسات الاجتماعية','#20594c','#549d7b',['التاريخ','الجغرافيا','المواطنة']],life:['المهارات الحياتية','#315d45','#70a274',['الصحة','البيئة','المهارات الشخصية']],music:['المهارات الموسيقية','#68457a','#ad85bd',['♫','الإيقاع','الأناشيد']],sport:['الرياضة المدرسية','#215b75','#55a1a9',['اللياقة','الألعاب الرياضية']]});
+const HOME_ORDER=['math','islamic','arabic','english','science','social','technology','life','arts','music','sport'];
+const HOME_BRANCHES={math:['الأعداد','الجبر','الهندسة','القياس','الإحصاء والاحتمالات'],islamic:['القرآن الكريم','الحديث الشريف','العقيدة','الفقه','السيرة النبوية'],arabic:['القراءة','النحو والصرف','الشعر','الأدب','البلاغة','الإملاء'],english:['القراءة','الكتابة','المحادثة','القواعد','المفردات'],science:['الفيزياء','الكيمياء','الأحياء','الكون','العلماء'],social:['التاريخ','الجغرافيا','القيم الوطنية','التاريخ الجاهلي','التاريخ الإسلامي','التاريخ المعاصر'],technology:['الحاسوب','البرمجة','الذكاء الاصطناعي','الأمن الرقمي'],life:['الصحة','البيئة','الأخلاقيات','المهارات الشخصية'],arts:['الرسم','التصميم','الزخرفة'],music:['الإيقاع','الأناشيد','الثقافة الموسيقية'],sport:['اللياقة البدنية','الألعاب الرياضية']};
+let homeExpanded=false;
+const HOME_SUBJECT={math:'math',islamic:'islamic',arabic:'arabic',english:'english',science:'science',social:'social',technology:'technology',arts:'arts',life:'life'};
 let homeIndex=0,homeDue=0,homePaused=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true,homeCycleKey='';
 function homeSlides(cfg=settings('home')){
  const keys=[...HOME_ORDER];
- if(cfg.theme==='custom'&&(https(cfg.main_url)||https(cfg.small_url)||String(cfg.small_lines||'').trim()))keys.push('custom');
+
  return keys.map(key=>{
   const subject=HOME_SUBJECT[key],base=subject?settings(subject):{};
-  const shared=base.theme===key?base:{};
+  const shared=base.theme===key||({arabic:'poetry',social:'geography',life:'ethics'}[key]===base.theme)?base:{};
   const own=cfg.theme===key?cfg:{};
   return {...shared,...own,theme:key,main_url:own.main_url||shared.main_url||'',small_url:own.small_url||shared.small_url||'',small_lines:own.small_lines||shared.small_lines||'',interval:own.interval||shared.interval||6};
  });
@@ -87,6 +90,7 @@ function makeHomeCarousel(home,row){
  const controls=document.createElement('div');controls.className='academy-home-controls';
  controls.innerHTML='<div class="academy-home-controls-main"><button type="button" data-academy-cycle="prev" aria-label="الموضوع السابق">‹</button><strong data-academy-cycle-title></strong><button type="button" data-academy-cycle="next" aria-label="الموضوع التالي">›</button><button type="button" data-academy-cycle="pause"></button></div><div class="academy-home-tabs" role="group" aria-label="أقسام الصور التعليمية">'+slides.map((s,i)=>'<button type="button" data-academy-slide-index="'+i+'">'+esc(themes[s.theme][0])+'</button>').join('')+'</div>';
  row.appendChild(controls);
+ const branches=document.createElement('div');branches.className='academy-home-branches';branches.style.cssText='grid-column:1/-1;width:100%;padding:12px;box-sizing:border-box';branches.hidden=true;row.appendChild(branches);
  return row;
 }
 function paintHomeSlide(row,reset=false){
@@ -97,9 +101,10 @@ function paintHomeSlide(row,reset=false){
  const current=slides[homeIndex],national=current.theme==='national'&&!https(current.main_url)&&!https(current.small_url)&&!String(current.small_lines||'').trim()&&!!row.querySelector(':scope > .v9-oman-horizon');
  const alt=row.querySelector('.academy-home-slide');
  row.classList.toggle('academy-home-other',!national);
- if(alt){alt.hidden=national;if(!national){alt.innerHTML=themeBlock('home',current);const pair=alt.firstElementChild;if(pair)pair.dataset.academyHomePair='1';}}
+ if(alt){alt.hidden=national;if(!national){alt.innerHTML=themeBlock('home',current);const pair=alt.firstElementChild;if(pair){pair.dataset.academyHomePair='1';for(const el of pair.querySelectorAll('.academy-theme-small,.academy-theme-large')){el.dataset.academyExpand='1';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','عرض فروع '+themes[current.theme][0]);el.style.cursor='pointer';}}}}
  row.querySelector('[data-academy-cycle-title]').textContent=themes[current.theme][0]+' · '+(homeIndex+1)+' / '+slides.length;
  row.querySelectorAll('[data-academy-slide-index]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.academySlideIndex)===homeIndex)));
+ const branches=row.querySelector('.academy-home-branches');if(branches){branches.hidden=!homeExpanded;branches.innerHTML='<strong>فروع '+esc(themes[current.theme][0])+'</strong><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+(HOME_BRANCHES[current.theme]||[]).map(v=>'<span style="padding:8px 12px;border:1px solid #7893ab;border-radius:8px">'+esc(v)+'</span>').join('')+'</div>'+(HOME_SUBJECT[current.theme]?'<button type="button" class="outline" style="margin-top:10px" data-route="academy_'+HOME_SUBJECT[current.theme]+'">فتح بوابة المادة</button>':'');}
  const pause=row.querySelector('[data-academy-cycle="pause"]');pause.textContent=homePaused?'تشغيل التتابع':'إيقاف مؤقت';pause.setAttribute('aria-pressed',String(homePaused));
  if(reset||!homeDue)homeDue=Date.now()+homeDuration(cfg);
 }
@@ -315,9 +320,10 @@ document.addEventListener('click',ev=>{
   if(target)document.querySelector(target)?.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'});return
  }
  const teacher=ev.target.closest('[data-academy-teacher]');if(teacher){if(!auth.user){selectEntryGate('supervision');return}if(!canEdit()||!auth.token){alert('أعمال المعلم متاحة للحسابات المخوّلة فقط.');return}if(typeof window.afaqEnterTeacherWorkspace==='function')window.afaqEnterTeacherWorkspace();return}
+ const expand=ev.target.closest('[data-academy-expand]');if(expand&&state.page==='home'){homeExpanded=!homeExpanded;homePaused=true;paintHomeSlide(expand.closest('[data-academy-home-carousel]'),true);return}
  const changeSlide=ev.target.closest('[data-academy-slide-index],[data-academy-cycle]');if(changeSlide&&state.page==='home'){
   const row=changeSlide.closest('[data-academy-home-carousel]');if(!row)return;
-  if(changeSlide.hasAttribute('data-academy-slide-index'))homeIndex=Number(changeSlide.dataset.academySlideIndex);
+  if(changeSlide.hasAttribute('data-academy-slide-index')){homeIndex=Number(changeSlide.dataset.academySlideIndex);homeExpanded=true;homePaused=true;}
   else if(changeSlide.dataset.academyCycle==='prev')homeIndex--;
   else if(changeSlide.dataset.academyCycle==='next')homeIndex++;
   else if(changeSlide.dataset.academyCycle==='pause')homePaused=!homePaused;
@@ -331,6 +337,7 @@ document.addEventListener('click',ev=>{
  const s=ev.target.closest('[data-academy-section]');if(s&&isPage(state.page)){selectedSection=s.dataset.academySection;render();return}
  const e=ev.target.closest('[data-academy-edit]');if(e&&canManage()){editId=e.dataset.academyEdit;render();}
 });
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('[data-academy-expand]')){ev.preventDefault();ev.target.click()}});
 document.addEventListener('change',ev=>{if(ev.target.id==='academy-manage-id'&&canManage()){manageId=ev.target.value;editId='';notice='';error='';render()}});
 document.addEventListener('submit',async ev=>{
  if(!['academy-theme-form','academy-resource-form'].includes(ev.target.id)||!canManage()||adminBusy)return;
