@@ -320,7 +320,7 @@ async function loadPublic(){if(busy)return;busy=true;try{const x=await api('publ
 async function loadAdmin(){if(!canManage()||adminBusy)return;const token=auth.token;adminBusy=true;adminOwner=token;try{const r=await api('content_list');if(token===auth.token)admin=(r.items||[]).filter(x=>String(x.unit||'').startsWith('afaq:portal:'))}catch(err){error=err.message}finally{adminBusy=false;if(token===auth.token&&state.page==='dashboard'&&auth.section==='academy_portals')render()}}
 function manage(id){if(!canManage())return;manageId=id==='home'||find(id)?id:'home';editId='';notice='';error='';admin=[];auth.section='academy_portals';route('dashboard');void loadAdmin()}
 const priorPanel=staffPanel;staffPanel=function(...args){return auth.section==='academy_portals'?adminPage():priorPanel.apply(this,args)};
-const priorDash=hubStaffDashboard;hubStaffDashboard=function(...args){const h=priorDash.apply(this,args);return h+(canManage()&&!h.includes('العودة إلى حساب المشرف')?'<section class="container panel"><h2>'+GROUP+'</h2><button class="primary" data-academy-manage="home">إدارة البوابات التعليمية</button></section>':'')};
+const priorDash=hubStaffDashboard;hubStaffDashboard=function(...args){const h=priorDash.apply(this,args);return h+(canManage()&&!window.afaqTeacherNavigationView?.()&&!h.includes('العودة إلى حساب المشرف')?'<section class="container panel"><h2>'+GROUP+'</h2><button class="primary" data-academy-manage="home">إدارة البوابات التعليمية</button></section>':'')};
 /* Save only the selected public resource category in browser history. */
 let restoreSection=null;
 window.afaqAcademyNavigationView=()=>isSubjectPage(state.page)?selectedSection:null;

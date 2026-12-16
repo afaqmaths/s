@@ -167,3 +167,25 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 /* V91: avoid an empty column after consolidating the knowledge shortcuts. */
 .hub-home .afaq-mid-layout.academy-mid-single{grid-template-columns:minmax(0,1fr)!important}
 .hub-home .afaq-mid-layout.academy-mid-single>.afaq-mid-center,.hub-home .afaq-mid-layout.academy-mid-single>.afaq-mid-side{grid-column:1/-1!important;width:100%!important;max-width:none!important}
+
+/* V92: mathematics teacher professional workspace. */
+.teacher92-home{--t92-ink:#173c60;--t92-line:#c8dce9;max-width:1540px!important;width:100%;box-sizing:border-box}
+.teacher92-welcome{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(115deg,#153b63,#28657c);color:white;border-radius:18px;padding:22px;margin:14px 0}
+.teacher92-welcome h1{font-size:clamp(21px,2.6vw,35px);line-height:1.55;margin:7px 0;color:white!important}
+.teacher92-welcome h1 small{font-size:.55em;color:#ffe4aa;display:inline-block}.teacher92-welcome p{color:#e7f6ff!important;margin:5px 0 12px}
+.teacher92-kicker{color:#ffe0a2;font-weight:800}.teacher92-classes,.teacher92-welcome-actions,.teacher92-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.teacher92-classes span{background:#ffffff20;border:1px solid #ffffff60;border-radius:8px;padding:5px 10px;color:white}
+.teacher92-welcome-actions button{background:#fff!important;color:#17456b!important}
+.teacher92-section,.teacher92-saved{margin:16px 0;padding:18px;background:#fff;border:1px solid var(--t92-line);border-radius:16px;box-shadow:0 5px 16px #12395b0c}
+.teacher92-section h2{font-size:clamp(19px,2vw,26px);color:var(--t92-ink)!important;margin:0 0 6px}
+.teacher92-section>p{margin:0 0 13px;color:#58718a;line-height:1.8}
+.teacher92-priority{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.teacher92-card{--accent:#28638e;display:flex!important;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;min-height:165px;background:linear-gradient(145deg,#fff,#eff7fb)!important;color:var(--t92-ink)!important;border:1px solid var(--t92-line)!important;border-top:4px solid var(--accent)!important;border-radius:13px;padding:14px!important;text-align:right;cursor:pointer}
+.teacher92-card:hover{box-shadow:0 6px 16px #12395b20}.teacher92-card strong{font-size:17px;line-height:1.55}.teacher92-card small{font-size:12px;line-height:1.75;color:#526e83;white-space:normal}
+.teacher92-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#dbeaf4;color:var(--accent);font-size:25px}.teacher92-open{margin-top:auto;font-size:12px;color:var(--accent);font-weight:800}
+.teacher92-grades{--accent:#197660}.teacher92-results{--accent:#3855a3}.teacher92-cert{--accent:#a37b28}.teacher92-student{--accent:#7856a4}.teacher92-feedback{--accent:#187e88}
+.teacher92-groups,.teacher92-refgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.teacher92-group{border:1px solid var(--t92-line);border-radius:12px;padding:12px;background:#f7fbff;min-width:0}.teacher92-group summary{cursor:pointer;font-weight:800;color:var(--t92-ink)}
+.teacher92-links{display:grid;gap:7px;margin-top:9px}.teacher92-links button,.teacher92-refgrid button{white-space:normal;text-align:right;line-height:1.6;min-height:42px}.teacher92-settings-link{display:inline-flex;padding:9px 12px;text-decoration:none;border:1px solid var(--t92-line);border-radius:9px;color:#245a86}
+.teacher92-home .academy-initiative-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+@media(max-width:900px){.teacher92-priority,.teacher92-groups,.teacher92-refgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher92-home .academy-initiative-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.teacher92-priority,.teacher92-groups,.teacher92-refgrid{grid-template-columns:1fr}.teacher92-section{padding:12px}.teacher92-card{min-height:135px}.teacher92-welcome{padding:15px}}

@@ -366,7 +366,7 @@ async function loadPublic(){
   initState.settings={...initState.settings,...(res.settings||{})};
   initState.items=res.items||[];
   initState.publicLoaded=true;
-  if(state.page==='home'||state.page==='academy_math')render();
+  if(state.page==='home'||state.page==='academy_math'||(state.page==='dashboard'&&auth.section==='overview'&&window.afaqTeacherNavigationView?.()))render();
  }catch(err){initState.error='تعذر تحميل سجل المبادرات: '+err.message}
 }
 async function loadAdmin(){
