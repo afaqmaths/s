@@ -198,3 +198,57 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 .hub-home .academy-home-carousel.academy-four-cards>.academy-bader-card>span{position:absolute;bottom:3px;inset-inline:9px;background:#086d3edb;border:1px solid #fff;border-radius:8px;padding:3px 7px;text-align:center;font-size:clamp(12px,1.4vw,18px);font-weight:900;color:#fff}
 .hub-home .academy-home-carousel.academy-four-cards>.academy-bader-card:focus-visible{outline:3px solid #1769a5;outline-offset:3px}
 @media(max-width:850px){.hub-home .afaq-national-top-row.academy-home-carousel.academy-four-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.hub-home .academy-home-carousel.academy-four-cards>.academy-urgent-card{grid-column:1!important;grid-row:2!important}.hub-home .academy-home-carousel.academy-four-cards>.academy-bader-card{grid-column:2!important;grid-row:2!important}.hub-home .academy-home-carousel.academy-four-cards>.academy-home-controls{grid-row:3!important}.hub-home .academy-home-carousel.academy-four-cards>.academy-home-branches{grid-row:4!important}.hub-home .academy-home-carousel.academy-four-cards>.academy-home-slide{grid-column:1/-1!important}.hub-home .academy-home-carousel.academy-four-cards>.academy-home-slide>.academy-theme-pair{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* V98: compact, consistent mathematics portal, without changing the other subject portals. */
+#app .math98-portal{max-width:none!important;min-width:0;box-sizing:border-box}
+#app .math98-portal .math98-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f1f7fb;border:1px solid #c5dce9;border-inline-start:4px solid #246b96;border-radius:12px;padding:10px 15px;margin:8px 0 12px}
+#app .math98-title h1{font-size:clamp(22px,2.5vw,30px);margin:0;color:#174d77}
+#app .math98-title p{margin:2px 0;color:#58748a;font-size:13px}
+#app .math98-portal .math98-about{margin:0!important;padding:0!important;border:0!important;background:none!important;display:block!important}
+#app .math98-portal .math98-block,#app .math98-portal>.academy-subject-resources{display:block!important;border:1px solid #cbdce8!important;border-radius:13px;background:#fff!important;padding:14px!important;margin:10px 0!important;min-width:0;box-sizing:border-box}
+#app .math98-portal .math98-intro{grid-template-columns:1fr!important;display:block!important;min-height:0!important;max-width:none!important}
+#app .math98-portal .afaq-final-intro-copy{width:100%!important;max-width:none!important}
+#app .math98-portal .afaq-final-intro-copy>p{max-width:none!important;width:100%!important;text-align:justify;line-height:1.85!important;font-size:14px!important;margin:5px 0!important}
+#app .math98-portal h2,#app .math98-portal .afaq-about-block-heading h3{font-size:clamp(19px,2vw,25px)!important;color:#194d78!important;line-height:1.5!important;margin:0 0 9px!important}
+#app .math98-portal .afaq-about-primary-actions,#app .math98-portal .afaq-about-learning-path{margin:8px 0!important;padding:0!important;min-height:0!important}
+#app .math98-portal .afaq-about-learning-path{background:transparent!important;border:0!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:7px!important;box-shadow:none!important}
+#app .math98-portal .afaq-about-path-steps{margin:0!important;gap:5px!important}
+#app .math98-portal .afaq-about-path-steps span{font-size:11px!important;padding:4px 7px!important}
+#app .math98-knowledge{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#app .math98-knowledge details{border:1px solid #c8deeb;border-radius:10px;padding:8px 10px;background:#f5faff;min-width:0;align-self:start}
+#app .math98-knowledge details[open]{grid-column:1/-1}
+#app .math98-knowledge summary{cursor:pointer;color:#235c86;font-size:14px;font-weight:800;line-height:1.8}
+#app .math98-knowledge summary>span{color:#26747d;font-size:20px;margin-inline-end:7px}
+#app .math98-knowledge summary small{color:#58758a;font-weight:500;font-size:11px;margin-inline-start:5px}
+#app .math98-knowledge-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0}
+#app .math98-knowledge-grid article{border:1px solid #d5e4ee;background:#fff;border-radius:9px;padding:9px;min-width:0;overflow-wrap:anywhere}
+#app .math98-knowledge-grid strong,#app .math98-knowledge-grid small{display:block;color:#245980;line-height:1.6}
+#app .math98-knowledge-grid p,#app .math98-note{font-size:12px!important;line-height:1.7!important;margin:3px 0!important;color:#4d677a}
+#app .math98-symbol{display:inline-block;color:#217478;background:#e4f4f2;padding:3px 7px;border-radius:6px;font-weight:800;direction:ltr;margin-bottom:5px}
+#app .math98-portal .afaq-about-block-heading{margin:0 0 8px!important;padding:0!important;display:block!important;text-align:start!important}
+#app .math98-portal .afaq-about-block-heading p{font-size:13px!important;max-width:none!important;margin:0!important}
+#app .math98-portal .afaq-about-rich-cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:1fr;gap:8px!important;margin:0!important}
+#app .math98-portal .afaq-about-rich-card{min-height:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px!important;border-radius:10px!important;box-shadow:none!important;background:#f7fbff!important}
+#app .math98-portal .afaq-final-card-art{display:grid!important;place-items:center;align-self:center;width:42px!important;height:42px!important;min-height:42px!important;max-height:42px!important;border-radius:9px;background:#e4f0fa!important;color:#245f8c;font-size:26px!important;font-weight:800;margin:0!important}
+#app .math98-portal .afaq-about-card-body{display:block!important;min-width:0;flex:1}
+#app .math98-portal .afaq-about-card-body h3{font-size:14px!important;line-height:1.5!important;margin:0 0 5px!important;text-align:center}
+#app .math98-portal .afaq-about-card-body p{font-size:12px!important;line-height:1.75!important;margin:0!important;white-space:normal!important;overflow:visible!important;-webkit-line-clamp:unset!important}
+#app .math98-portal .afaq-about-card-link{font-size:11px!important;min-height:0!important;padding:6px!important;margin-top:auto!important}
+#app .math98-portal .academy-subject-grid{gap:8px!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#app .math98-portal .math98-journeys{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))!important;margin:0 0 8px!important}
+#app .math98-portal .academy-link-card{min-height:0!important;gap:4px!important;padding:10px 6px!important;border-radius:10px!important;box-shadow:none!important}
+#app .math98-portal .academy-card-icon{min-width:40px!important;width:40px;height:40px;font-size:23px!important;border-radius:8px}
+#app .math98-portal .academy-link-card strong{font-size:13px!important}
+#app .math98-portal .academy-link-card small{font-size:11px!important}
+#app .math98-portal .math98-account{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#app .math98-portal .academy-math-tools{margin:10px 0!important}
+#app .math98-portal .academy-math-tools .academy-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#app .math98-portal .academy-tool-card{padding:10px!important;border-radius:10px!important}
+#app .math98-portal .academy-tool-card h3{font-size:15px;margin:3px 0}
+#app .math98-portal .academy-tool-card p{font-size:12px;margin:4px 0}
+#app .math98-portal .academy-filter{gap:5px!important;margin:5px 0 9px!important}
+#app .math98-portal .academy-filter button{padding:6px 9px!important;font-size:12px!important;min-height:0!important}
+#app .math98-portal .academy-resource-grid:empty{display:none!important}
+#app .math98-portal .academy-math-initiatives{margin:10px 0!important}
+@media(max-width:1000px){#app .math98-portal .academy-subject-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}#app .math98-portal .afaq-about-rich-cards,#app .math98-knowledge-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:550px){#app .math98-portal .math98-block,#app .math98-portal>.academy-subject-resources{padding:9px!important}#app .math98-portal .academy-subject-grid,#app .math98-portal .academy-math-tools .academy-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app .math98-knowledge{grid-template-columns:1fr}}
