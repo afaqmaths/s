@@ -10,7 +10,9 @@ const subjects=[
  ['social','الدراسات الاجتماعية','التاريخ والجغرافيا والحضارات','🌍','geography'],
  ['technology','تقنية المعلومات','التقنية والبرمجة','⌘','technology'],
  ['arts','الفنون','الفنون والتصميم والإبداع','🎨','arts'],
- ['life','المهارات الحياتية','السلوك والأخلاقيات والمهارات','🤝','ethics']
+ ['life','المهارات الحياتية','السلوك والأخلاقيات والمهارات','🤝','ethics'],
+ ['music','المهارات الموسيقية','الإيقاع والأناشيد والثقافة الموسيقية','♫','music'],
+ ['sport','الرياضة المدرسية','اللياقة البدنية والألعاب الرياضية','⚽','sport']
 ].map(([id,title,desc,icon,theme])=>({id,title,desc,icon,theme}));
 const themes={
  national:['القيم الوطنية','#8b2532','#17694b',['🇴🇲','الانتماء','المواطنة','المسؤولية']],
@@ -67,7 +69,7 @@ Object.assign(themes,{arabic:['اللغة العربية','#60415e','#b07991',['
 const HOME_ORDER=['islamic','arabic','english','math','science','social','technology','life','arts','music','sport'];
 const HOME_BRANCHES={math:['الأعداد','الجبر','الهندسة','القياس','الإحصاء والاحتمالات'],islamic:['القرآن الكريم','الحديث الشريف','العقيدة','الفقه','السيرة النبوية'],arabic:['القراءة','النحو والصرف','الشعر','الأدب','البلاغة','الإملاء'],english:['القراءة','الكتابة','المحادثة','القواعد','المفردات'],science:['الفيزياء','الكيمياء','الأحياء','الكون','العلماء'],social:['التاريخ','الجغرافيا','القيم الوطنية','التاريخ الجاهلي','التاريخ الإسلامي','التاريخ المعاصر'],technology:['الحاسوب','البرمجة','الذكاء الاصطناعي','الأمن الرقمي'],life:['الصحة','البيئة','الأخلاقيات','المهارات الشخصية'],arts:['الرسم','التصميم','الزخرفة'],music:['الإيقاع','الأناشيد','الثقافة الموسيقية'],sport:['اللياقة البدنية','الألعاب الرياضية']};
 let homeExpanded=false;
-const HOME_SUBJECT={math:'math',islamic:'islamic',arabic:'arabic',english:'english',science:'science',social:'social',technology:'technology',arts:'arts',life:'life'};
+const HOME_SUBJECT={math:'math',islamic:'islamic',arabic:'arabic',english:'english',science:'science',social:'social',technology:'technology',arts:'arts',life:'life',music:'music',sport:'sport'};
 let homeIndex=0,homeDue=0,homePaused=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true,homeCycleKey='';
 function homeSlides(cfg=settings('home')){
  const keys=[...HOME_ORDER];
@@ -87,6 +89,12 @@ function makeHomeCarousel(home,row){
  row.setAttribute('aria-label','معرض آفاق التعليمي المتجدد');
  row.dataset.academyHomeCarousel='1';
  const custom=document.createElement('div');custom.className='academy-home-slide';custom.hidden=true;row.appendChild(custom);
+ const urgent=document.createElement('aside');urgent.className='academy-urgent-card';urgent.setAttribute('aria-label','المستجدات');
+ const label=String(cfg.urgent_title||'المستجد').trim()||'المستجد';
+ const image=https(cfg.urgent_image_url),link=https(cfg.urgent_link);
+ urgent.innerHTML=(image?'<img src="'+esc(image)+'" alt="" referrerpolicy="no-referrer">':'<span class="academy-urgent-symbol" aria-hidden="true">✦</span>')+'<div class="academy-urgent-copy"><strong>'+esc(label)+'</strong>'+(cfg.urgent_text?'<small>'+esc(cfg.urgent_text)+'</small>':'')+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+esc(cfg.urgent_link_label||'فتح الرابط')+'</a>':'')+(canManage()?'<button type="button" data-academy-manage="home">تعديل المستجد</button>':'')+'</div>';
+ row.appendChild(urgent);
+
  const controls=document.createElement('div');controls.className='academy-home-controls';
  controls.innerHTML='<div class="academy-home-controls-main"><button type="button" data-academy-cycle="prev" aria-label="الموضوع السابق">‹</button><strong data-academy-cycle-title></strong><button type="button" data-academy-cycle="next" aria-label="الموضوع التالي">›</button><button type="button" data-academy-cycle="pause"></button></div><div class="academy-home-tabs" role="group" aria-label="أقسام الصور التعليمية">'+slides.map((s,i)=>'<button type="button" data-academy-slide-index="'+i+'">'+esc(themes[s.theme][0])+'</button>').join('')+'</div>';
  row.appendChild(controls);
@@ -115,7 +123,7 @@ function tickHome(){
 
 const button=(route,title,desc,icon='✦')=>'<button class="academy-link-card" type="button" data-route="'+esc(route)+'"><span class="academy-card-icon">'+esc(icon)+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></button>';
 function directory(){
- return '<section id="academy-subject-directory" class="academy-directory" aria-label="'+GROUP+'"><div class="academy-section-head"><h2>'+GROUP+'</h2><p>اختر المادة التعليمية، لكل بوابة محتواها وأقسامها المستقلة.</p></div><div class="academy-subject-grid">'+subjects.map(s=>{const a=settings(s.id);return button(PAGE+s.id,a.title||s.title,a.description||s.desc,s.icon)}).join('')+'</div>'+
+ return '<section id="academy-subject-directory" class="academy-directory" aria-label="'+GROUP+'"><div class="academy-section-head"><h2>'+GROUP+'</h2><p>اختر المادة التعليمية، لكل بوابة محتواها وأقسامها المستقلة.</p></div><div class="academy-subject-grid academy-curriculum-strip">'+HOME_ORDER.map(find).filter(Boolean).map(s=>{const a=settings(s.id);return button(PAGE+s.id,a.title||s.title,a.description||s.desc,s.icon)}).join('')+'</div>'+
  (canManage()?'<button type="button" class="outline" data-academy-manage="home">إدارة ثيمات الرئيسية والبوابات التعليمية</button>':'')+'</section>';
 }
 
@@ -142,7 +150,7 @@ function enrichHomeServices(home){
   if(route==='teaching_initiatives'){btn.removeAttribute('data-route');btn.setAttribute('data-academy-initiatives','');btn.textContent='عرض المبادرات بالتفصيل ↗';}
  });
  grid.insertAdjacentHTML('afterbegin',
-  homeServiceCard('بوابات المناهج التعليمية','تسع بوابات مستقلة للرياضيات والعلوم واللغات والتربية الإسلامية وغيرها، تُضاف مواردها تدريجيًا.','مناهج ومعارف','▦','blue','data-academy-service="subjects"','استعرض بوابات المناهج')+
+  homeServiceCard('بوابات المناهج التعليمية','إحدى عشرة بوابة مستقلة للرياضيات والعلوم واللغات والتربية الإسلامية وغيرها، تُضاف مواردها تدريجيًا.','مناهج ومعارف','▦','blue','data-academy-service="subjects"','استعرض بوابات المناهج')+
   homeServiceCard('آفاق ماثس الرياضية','الرياضيات التفاعلية بجميع خدماتها الأصلية في بوابة مستقلة.','رياضيات','π','cyan','data-route="academy_math"','دخول بوابة الرياضيات')
  );
  const more=document.createElement('details');more.className='academy-services-more';more.innerHTML='<summary>استكشف المزيد من خدمات الأكاديمية وآفاق ماثس الرياضية</summary><div class="afaq-final-about-cards afaq-about-rich-cards">'+
@@ -177,6 +185,7 @@ hubHome=function(...args){
   const group=tiles.querySelector('.hub-gate-grid');
   if(group)group.querySelectorAll('[data-route="learning"],[data-route="library"],[data-route="fun"],[data-route="contests"],[data-route="teaching_initiatives"]').forEach(n=>{n.dataset.route=PAGE+'math';});
  }
+ const honor=home.querySelector('.afaq-honor-board'),discovery=home.querySelector('.afaq-promo-area');if(honor&&discovery&&!honor.contains(discovery))discovery.before(honor);
  const scientific=home.querySelector('#afaq-scientific');
  if(scientific&&typeof window.afaqTeacherInitiativesSummary==='function'){const summary=document.createElement('div');summary.innerHTML=window.afaqTeacherInitiativesSummary();scientific.replaceWith(summary.firstElementChild);}
  const teacher=home.querySelector('.afaq-teacher-initiatives');if(teacher&&!teacher.querySelector('[data-academy-initiatives-entry]')){const h=teacher.querySelector('.afaq-initiatives-main-heading');if(h)h.insertAdjacentHTML('beforeend','<button type="button" class="primary" data-academy-initiatives data-academy-initiatives-entry>مبادرات الأستاذ سعيد البريكي — العرض الكامل في بوابة الرياضيات</button>');}
@@ -278,7 +287,7 @@ function adminPage(){
  (notice?'<p role="status">'+esc(notice)+'</p>':'')+(error?'<p role="alert" class="notice">'+esc(error)+'</p>':'')+
  (adminBusy?'<p>جارٍ تحميل الإعدادات المحفوظة…</p>':'<form id="academy-theme-form" class="panel"><h2>الصور والثيمة</h2>'+
  (manageId==='home'?'':'<label>اسم البوابة<input name="title" required maxlength="100" value="'+esc(a.title)+'"></label><label>الوصف<textarea name="description" maxlength="500">'+esc(a.description)+'</textarea></label>')+
- (manageId==='home'?'<p>تبدأ الرئيسية بألوان عُمان، ثم تنتقل تلقائيًا بين جميع الثيمات التعليمية. اختر هنا ثيمة لتخصيص صورها، أو خصص ثيمة المادة من بوابتها.</p><label>مدة عرض كل موضوع (بالثواني)<input type="number" name="home_cycle_seconds_v83" min="3" max="60" value="'+esc(a.home_cycle_seconds_v83||3)+'"></label>':'')+
+ (manageId==='home'?'<p>تبدأ الرئيسية بألوان عُمان، ثم تنتقل تلقائيًا بين جميع الثيمات التعليمية. اختر هنا ثيمة لتخصيص صورها، أو خصص ثيمة المادة من بوابتها.</p><label>مدة عرض كل موضوع (بالثواني)<input type="number" name="home_cycle_seconds_v83" min="3" max="60" value="'+esc(a.home_cycle_seconds_v83||3)+'"></label><fieldset><legend>بطاقة العاجل أو المستجد</legend><label>العنوان<input name="urgent_title" maxlength="80" value="'+esc(a.urgent_title||'المستجد')+'"></label><label>وصف مختصر<input name="urgent_text" maxlength="150" value="'+esc(a.urgent_text||'')+'"></label><label>رابط الصورة HTTPS<input type="url" name="urgent_image_url" value="'+esc(a.urgent_image_url||'')+'"></label><label>عنوان الرابط<input name="urgent_link_label" maxlength="80" value="'+esc(a.urgent_link_label||'')+'"></label><label>رابط المستجد HTTPS<input type="url" name="urgent_link" value="'+esc(a.urgent_link||'')+'"></label></fieldset>':'')+
  '<label>الثيمة<select name="theme">'+opts(Object.entries(themes).map(([k,v])=>[k,v[0]]),a.theme)+'</select></label>'+
  '<label>رابط الصورة الكبيرة (HTTPS)<input name="main_url" type="url" value="'+esc(a.main_url)+'"></label><label>رابط الصورة الصغيرة (HTTPS)<input name="small_url" type="url" value="'+esc(a.small_url)+'"></label>'+
  '<a href="https://images.google.com/" target="_blank" rel="noopener noreferrer">البحث عن صور مناسبة (تحقق من حق استخدامها)</a>'+
@@ -344,7 +353,7 @@ document.addEventListener('submit',async ev=>{
  ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f)),token=auth.token,id=manageId,isTheme=f.id==='academy-theme-form';
  let payload;
  try{
-  if(isTheme){for(const k of ['main_url','small_url'])if(d[k]&&!https(d[k]))throw Error('روابط الصور يجب أن تكون HTTPS.');const old=admin.find(r=>r.unit===unit(id,'settings')&&r.kind==='library');payload={id:old?.id,kind:'library',unit:unit(id,'settings'),title:'إعدادات بوابة '+(find(id)?.title||'الرئيسية'),body:JSON.stringify({...d,interval:Number(d.interval)||6}),published:true};}
+  if(isTheme){for(const k of ['main_url','small_url','urgent_image_url','urgent_link'])if(d[k]&&!https(d[k]))throw Error('روابط الصور يجب أن تكون HTTPS.');const old=admin.find(r=>r.unit===unit(id,'settings')&&r.kind==='library');payload={id:old?.id,kind:'library',unit:unit(id,'settings'),title:'إعدادات بوابة '+(find(id)?.title||'الرئيسية'),body:JSON.stringify({...d,interval:Number(d.interval)||6}),published:true};}
   else{if(d.resource_url&&!https(d.resource_url))throw Error('رابط المورد يجب أن يكون HTTPS.');const old=resourceRows(id,admin).find(r=>String(r.id)===editId);payload={id:old?.id,kind:'library',unit:unit(id,'resources'),title:d.title,grade:d.grade||null,body:JSON.stringify({section:d.section,description:d.description}),resource_url:d.resource_url,published:!!d.published};}
   const submit=f.querySelector('[type="submit"]');if(submit)submit.disabled=true;
   await api('save_content',payload);if(auth.token!==token)return;notice='حُفظ المحتوى في قاعدة البيانات.';error='';editId='';await loadAdmin();await loadPublic();
