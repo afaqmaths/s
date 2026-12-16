@@ -16,15 +16,16 @@ const teachers=()=>'<p>ادخل مباشرة باسم المستخدم وكلم�
 const grade6=(a,b)=>'<details class="v78-school"><summary>الصف السادس — الشعب '+a+' و'+(a+1)+' و'+b+'</summary><p>اختر الشعبة، ثم ادخل باسم المستخدم والرقم السري المعتمدين. يُحدّد الخادم الشعبة من حساب الطالب.</p>'+gateGrid(range(3).map(i=>gate('السادس / '+(a+i-1),'الدخول بحساب معتمد','data-hub-login="student" data-v78-class="'+(a+i-1)+'"')).join(''))+'</details>';
 const students=()=>'<div class="v78-school-list"><details class="v78-school" open><summary>'+school(1)+'</summary>'+grade6(1,3)+grade6(4,6)+gateGrid([5,7,8].map(n=>gate(({5:'الصف الخامس',7:'الصف السابع',8:'الصف الثامن'})[n],'الحساب التدريبي المتاح','data-hub-login="demo" data-v78-grade="'+n+'"')).join(''))+'</details>'+[2,3].map(n=>'<details class="v78-school"><summary>'+school(n)+' — '+(n===2?'نموذج الذكور':'نموذج الإناث')+'</summary><div class="v78-grades">'+range(12).map(g=>'<span>الصف '+g+'<small>قيد الإعداد</small></span>').join('')+'</div>'+pending+'</details>').join('')+'</div>';
 function markup(){
-return '<div class="v78-entry" dir="rtl"><p class="v78-intro">اختر البوابة، ثم المدرسة أو الفئة المناسبة لحسابك.</p><div class="v78-grid hub-gate-grid">'+
-details('01','الإدارة المدرسية','🏫','١٠ إدارات مدرسية',admin())+
-details('02','المعلمون','▤','٥ مدارس • ١٠ معلمين لكل مادة',teachers())+
-details('03','الطلاب','🎓','٣ نماذج مدرسية',students())+
-action('04','جماعة آفاق ماثس الرياضية','👥','المجلس والأعضاء والمهام','data-afaq-club-open="1"')+
-action('05','الإشراف','⚙','المشرف الرئيسي والمساعد وتقنية المعلومات','data-hub-login="supervisor"')+
-action('06','التصفح كزائر','🌐','استكشف المحتوى العام','data-route="visitor"')+
-action('07','دخول ولي الأمر','🤝','متابعة نتائج الأبناء','data-route="parent"')+
-'</div></div>';
+ const entries=[
+ details('01','الإدارة المدرسية','🏫','١٠ إدارات مدرسية',admin()),
+ details('02','المعلمون','▤','٥ مدارس • ١٠ معلمين لكل مادة',teachers()),
+ details('03','الطلاب','🎓','٣ نماذج مدرسية',students()),
+ action('04','جماعة آفاق ماثس الرياضية','👥','المجلس والأعضاء والمهام','data-afaq-club-open="1"'),
+ action('05','الإشراف','⚙','المشرف الرئيسي والمساعد وتقنية المعلومات','data-hub-login="supervisor"'),
+ action('06','التصفح كزائر','🌐','استكشف المحتوى العام','data-route="visitor"'),
+ action('07','دخول ولي الأمر','🤝','متابعة نتائج الأبناء','data-route="parent"')
+ ];
+ return '<div class="v78-entry v83-entry" dir="rtl"><p class="v78-intro">اختر البوابة، ثم المدرسة أو الفئة المناسبة لحسابك.</p><div class="v83-strip">'+entries.map((entry,i)=>'<div class="v83-slot v83-slot-'+(i+1)+'">'+entry+'</div>').join('')+'</div></div>';
 }
 const previous=hubHome;
 hubHome=function(...args){
@@ -47,6 +48,6 @@ document.addEventListener('click',ev=>{
  const pick=ev.target.closest('[data-v78-pick]');if(pick){const root=pick.closest('.v78-card');root.querySelector('[data-v78-teacher]').value=pick.dataset.v78Pick;refresh(root);return}
  const grade=ev.target.closest('[data-v78-grade]');if(grade){const select=document.getElementById('loginGrade');if(select)select.value=grade.dataset.v78Grade;}
 });
-document.addEventListener('toggle',ev=>{const d=ev.target;if(d.matches?.('.v78-grid > details.v78-card')&&d.open){d.parentElement.querySelectorAll(':scope > details.v78-card[open]').forEach(x=>{if(x!==d)x.open=false;});}},true);
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d.matches?.('.v83-slot > details.v78-card')&&d.open){d.closest('.v83-strip').querySelectorAll('.v83-slot > details.v78-card[open]').forEach(x=>{if(x!==d)x.open=false;});}},true);
 window.afaqSchoolEntryTest={code,subjects,markup};
 })();
