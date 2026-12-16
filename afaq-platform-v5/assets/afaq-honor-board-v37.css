@@ -131,3 +131,22 @@
 /* V86: non-photographic honor portraits. */
 .hub-home .honor-portrait .honor-avatar-art{display:block;width:100%;height:100%;object-fit:contain}
 .hub-home .honor-avatar-caption{font-size:10px;color:#61778a;text-align:center;line-height:1.4}
+
+/* V87: live ranks, certificates and protected grade basis. */
+.hub-home .honor-portrait{position:relative;isolation:isolate}
+.hub-home .honor-rank{position:absolute;inset-block-start:4px;inset-inline-start:4px;z-index:2;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;width:42px;height:42px;border:2px solid #fff;border-radius:50%;background:#dbeaf7;color:#234d72;font-size:12px!important;opacity:1!important;box-shadow:0 2px 5px #0003}
+.hub-home .honor-rank b{font-size:19px;line-height:1}
+.hub-home .honor-rank small{font-size:9px;line-height:1.4}
+.hub-home .honor-rank-1{background:#f5d273;color:#77511a}
+.hub-home .honor-rank-2{background:#dce2e8;color:#3f5367}
+.hub-home .honor-rank-3{background:#e7b68e;color:#744521}
+.hub-home .honor-card-actions{display:grid;gap:6px;margin-top:5px}
+.hub-home .honor-card-actions button,.honor-basis-dialog button{border:1px solid #c1d4e5;background:#eef6fd;color:#194b6e;border-radius:8px;padding:8px 5px;font:inherit;font-size:11px;cursor:pointer;line-height:1.6}
+.hub-home .honor-card-actions button[data-honor-cert]{background:#fff4d8;border-color:#d5bc7c;color:#795821}
+.honor-basis-dialog{width:min(680px,94vw);max-height:90vh;overflow:auto;padding:18px;border:1px solid #bdd0df;border-radius:14px;background:#fff;color:#214c72}
+.honor-basis-dialog::backdrop{background:#10294299}
+.honor-basis-dialog header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.honor-basis-dialog h2{font-size:18px;margin:0}
+.honor-basis-dialog table{width:100%;border-collapse:collapse;text-align:center}
+.honor-basis-dialog td,.honor-basis-dialog th{border:1px solid #d7e3ed;padding:6px;font-size:12px}
+.honor-basis-dialog th{background:#e9f2fa}
