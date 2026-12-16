@@ -48,6 +48,7 @@ function policyForm(){
  '<p>تُحفظ الصلاحيات على الخادم، وتُطبّق عند طلب فتح محتوى المبادرات المحمي.</p></div>'+
  '<button type="button" data-route="initiative_permissions">📨 متابعة طلبات الإذن</button></div>'+
  '<p class="ia-policy-current" role="status">الحالة الحالية: <strong>'+E(stat)+'</strong></p>'+
+ (d.mode==='permission'&&d.approval_mode==='auto'&&d.public_until?'<p class="ia-policy-current">الموافقة التلقائية بعد ٦٠ ثانية حتى '+E(new Date(d.public_until).toLocaleString('ar-OM',{timeZone:'Asia/Muscat'}))+' (بتوقيت عُمان)، ثم تعود الموافقة اليدوية.</p>':'')+
  (opts.error?'<p class="ia-policy-error" role="alert">'+E(opts.error)+'</p>':'')+
  (opts.notice?'<p class="ia-policy-notice" role="status">'+E(opts.notice)+'</p>':'')+
  '<form id="iaPolicyForm" class="ia-policy-form">'+
@@ -62,7 +63,7 @@ function policyForm(){
  [['public','إظهار مباشر للفئات المحددة'],['permission','إظهار بإذن أو تفعيل تلقائي'],['hidden','إخفاء المحتوى المحمي']].
  map(([value,title])=>'<option value="'+value+'"'+(mode===value?' selected':'')+'>'+title+'</option>').join('')+
  '</select></label>'+durationHtml(d)+'</div>'+
- '<small>تبدأ المدة من لحظة حفظ الإعدادات. يُستخدم تحديد الأيام لإتاحة العرض المباشر؛ انتهاء المدة يعيد المحتوى إلى نظام الإذن.</small></fieldset>'+
+ '<small>تبدأ المدة من لحظة حفظ الإعدادات. عند اختيار العرض المباشر يعود المحتوى إلى نظام الإذن بعد انتهاء المدة. وعند اختيار الإذن مع الموافقة التلقائية تعود الموافقات إلى المراجعة اليدوية بعد انتهاء المدة.</small></fieldset>'+
  '<fieldset><legend>٣. طريقة قبول طلب الدخول عند اختيار «بإذن»</legend>'+
  '<div class="ia-policy-approval-grid">'+
  '<label><input type="radio" name="approval_mode" value="manual"'+(d.approval_mode!=='auto'?' checked':'')+'>'+
@@ -241,8 +242,8 @@ attach=function(){
   }
   const mode=String(fd.get('mode')||'permission');
   const approval_mode=String(fd.get('approval_mode')||'manual');
-  // Only open-visibility periods expire; the permission system has its own authorization gate.
-  const public_until=mode==='public'&&d!=='unlimited'?
+  // A finite automatic-approval period also expires; the server then requires manual approval.
+  const public_until=(mode==='public'||(mode==='permission'&&approval_mode==='auto'))&&d!=='unlimited'?
    new Date(Date.now()+days*86400000).toISOString():null;
   opts.loading=true;opts.error='';opts.notice='';
   try{

@@ -624,3 +624,10 @@
 #app .init96-compact .afaq-community-empty-image{height:75px!important;font-size:30px!important}
 #app .init96-compact .afaq-other-category{min-height:0!important;padding:10px!important}
 @media(max-width:600px){#app .init96-choice{flex-basis:98px;min-width:98px}#app .afaq-teacher-initiatives.init96-compact{padding:8px!important}}
+
+/* V97: restore full published explanations when a disclosure is opened. */
+#app .init96-science .afaq-scientific-card:not([hidden]){min-height:0!important;align-items:stretch!important;cursor:default!important}
+#app .init96-science .afaq-scientific-card-brief p,#app .init96-science .afaq-scientific-card-head p,#app .init96-science .afaq-scientific-skill p{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;-webkit-line-clamp:unset!important;line-height:1.85!important;font-size:14px!important}
+#app .init96-science .afaq-scientific-artboard{width:100%;box-sizing:border-box}
+#app .init96-science .afaq-scientific-card-brief{width:100%;box-sizing:border-box}
+#app .ia-home-initiatives-restricted .init96-compact>.init96-rail,#app .ia-home-initiatives-restricted .init96-compact>.init96-hint{display:none!important}

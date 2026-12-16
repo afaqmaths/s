@@ -199,7 +199,8 @@ hubHome=function(...args){
  }
  const discovery=home.querySelector('.afaq-promo-area');
  const scientific=home.querySelector('#afaq-scientific');
- if(scientific&&typeof window.afaqTeacherInitiativesSummary==='function'){const summary=document.createElement('div');summary.innerHTML=window.afaqTeacherInitiativesSummary();scientific.replaceWith(summary.firstElementChild);}
+ // V97: retain original full scientific content; the V96 disclosure rail controls its visibility.
+ if(scientific)scientific.classList.add('init97-full-details');
  const teacher=home.querySelector('.afaq-teacher-initiatives');if(teacher&&!teacher.querySelector('[data-academy-initiatives-entry]')){const h=teacher.querySelector('.afaq-initiatives-main-heading');if(h)h.insertAdjacentHTML('beforeend','<button type="button" class="primary" data-academy-initiatives data-academy-initiatives-entry>مبادرات الأستاذ سعيد البريكي — العرض الكامل في بوابة الرياضيات</button>');}
  const gallery=home.querySelector('.afaq-about-math-gallery');if(gallery){gallery.innerHTML=button(PAGE+'math','آفاق ماثس الرياضية','الرياضيات التفاعلية والمجسمات وخلاط الرياضيات','π')}
  const learningPath=home.querySelector('.afaq-about-learning-path');if(learningPath){learningPath.setAttribute('aria-label','مسارات المعلمين والطلاب');learningPath.innerHTML=journeyCards();}

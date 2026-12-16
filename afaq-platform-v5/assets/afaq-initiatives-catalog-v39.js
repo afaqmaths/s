@@ -143,13 +143,14 @@ function scientificCard(item){
  if(item.route==='mixer'&&typeof mx25Html==='function'){
   return '<article class="afaq-scientific-card afaq-scientific-card--mixer">'+
    '<div class="afaq-scientific-card-tag">🎛️ عرض تفاعلي قبل الدخول الكامل</div>'+
-   mx25Html()+'</article>';
+   '<div class="afaq-scientific-card-brief"><b>فكرة المبادرة وأهدافها</b><p>'+esc(details?.details||item.description||'خلاط الرياضيات')+'</p>'+(item.comment&&item.comment!==details?.details?'<p>'+esc(item.comment)+'</p>':'')+(details?.benefit?'<p>'+esc(details.benefit)+'</p>':'')+'</div>'+mx25Html()+'</article>';
  }
  return '<article class="afaq-scientific-card">'+
   '<div class="afaq-scientific-card-head"><span class="afaq-scientific-card-symbol">'+esc(item.icon||'✦')+'</span>'+
   '<div><h4>'+esc(item.title)+'</h4><p>'+esc(item.description||details?.caption||'تجربة تعليمية مبتكرة')+'</p></div></div>'+
   '<div class="afaq-scientific-artboard">'+scientificArtwork(item)+'</div>'+
   '<div class="afaq-scientific-card-brief"><b>💡 فكرة المبادرة</b><p>'+esc(details?.details||item.comment||item.description||'اكتشف مفهومًا رياضيًا مع أمثلة وتطبيقات.')+'</p></div>'+
+  (item.comment&&details?.details&&item.comment!==details.details?'<div class="afaq-scientific-card-brief"><b>ملاحظات وتوضيحات إضافية</b><p>'+esc(item.comment)+'</p></div>':'')+
   (details?'<div class="afaq-scientific-mini-example"><span>🧪 مثال تطبيقي مصغّر</span>'+
    '<strong dir="rtl">'+esc(details.math)+'</strong></div>'+
    '<div class="afaq-scientific-skill"><b>🎯 ماذا نتعلّم؟</b><p>'+esc(details.benefit)+'</p></div>':'')+
