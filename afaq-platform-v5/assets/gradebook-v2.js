@@ -244,7 +244,7 @@ auth.gbSelectedClass=auth.gbSelectedClass||GB_CLASS_NAMES[0];
 auth.gbClassReport=null;
 auth.gbClassLoading=false;
 auth.gbClassError='';
-const gbClassAllowed=()=>['supervisor','supervisor_assistant'].includes(auth.user?.role);
+const gbClassAllowed=()=>['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role);
 async function gbLoadClassReport(className=auth.gbSelectedClass){
  if(!gbClassAllowed()||!GB_CLASS_NAMES.includes(className))return;
  auth.gbSelectedClass=className;auth.gbClassReport=null;
