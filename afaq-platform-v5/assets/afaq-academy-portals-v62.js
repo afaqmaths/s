@@ -64,7 +64,7 @@ function themeBlock(id,override=null){
 
 /* Two synchronized images on the academy homepage; preserve the original Oman artwork. */
 Object.assign(themes,{arabic:['اللغة العربية','#60415e','#b07991',['القراءة','النحو','الأدب','البلاغة']],social:['الدراسات الاجتماعية','#20594c','#549d7b',['التاريخ','الجغرافيا','المواطنة']],life:['المهارات الحياتية','#315d45','#70a274',['الصحة','البيئة','المهارات الشخصية']],music:['المهارات الموسيقية','#68457a','#ad85bd',['♫','الإيقاع','الأناشيد']],sport:['الرياضة المدرسية','#215b75','#55a1a9',['اللياقة','الألعاب الرياضية']]});
-const HOME_ORDER=['math','islamic','arabic','english','science','social','technology','life','arts','music','sport'];
+const HOME_ORDER=['islamic','arabic','english','math','science','social','technology','life','arts','music','sport'];
 const HOME_BRANCHES={math:['الأعداد','الجبر','الهندسة','القياس','الإحصاء والاحتمالات'],islamic:['القرآن الكريم','الحديث الشريف','العقيدة','الفقه','السيرة النبوية'],arabic:['القراءة','النحو والصرف','الشعر','الأدب','البلاغة','الإملاء'],english:['القراءة','الكتابة','المحادثة','القواعد','المفردات'],science:['الفيزياء','الكيمياء','الأحياء','الكون','العلماء'],social:['التاريخ','الجغرافيا','القيم الوطنية','التاريخ الجاهلي','التاريخ الإسلامي','التاريخ المعاصر'],technology:['الحاسوب','البرمجة','الذكاء الاصطناعي','الأمن الرقمي'],life:['الصحة','البيئة','الأخلاقيات','المهارات الشخصية'],arts:['الرسم','التصميم','الزخرفة'],music:['الإيقاع','الأناشيد','الثقافة الموسيقية'],sport:['اللياقة البدنية','الألعاب الرياضية']};
 let homeExpanded=false;
 const HOME_SUBJECT={math:'math',islamic:'islamic',arabic:'arabic',english:'english',science:'science',social:'social',technology:'technology',arts:'arts',life:'life'};
