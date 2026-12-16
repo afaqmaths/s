@@ -285,7 +285,7 @@ function decorate(){
  }
  if(state.page==='home'||state.page==='afaq_directory'){
   // All gate buttons are wrapped with a separate management button; never nest buttons.
-  app.querySelectorAll('.hub-home .hub-gate-grid > .hub-gate, .hub-home .afaq-footer-topic[data-route], .hub-home .afaq-mid-initiative-link[data-route], .afaq-directory-page .afaq-directory-links > .afaq-directory-link')
+  app.querySelectorAll('.hub-home .hub-gate-grid > .hub-gate, .hub-home .v83-slot > .v78-action, .hub-home .afaq-footer-topic[data-route], .hub-home .afaq-mid-initiative-link[data-route], .afaq-directory-page .afaq-directory-links > .afaq-directory-link')
    .forEach(insertCard);
   if(state.page==='home')app.querySelectorAll('.afaq-about-rich-card').forEach(insertAboutCard);
   if(state.page==='afaq_directory')
