@@ -4,6 +4,7 @@
 const eligible=()=>!!auth.token&&auth.user?.role==='supervisor'&&!(typeof window.afaqTeacherNavigationView==='function'&&window.afaqTeacherNavigationView());
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const fixed=[
+ {id:'accounts',kind:'tab',target:'account_inventory',name:'إدارة الحسابات والأرقام السرية',desc:'كشف آني وإحصاءات الحسابات',icon:'users',color:'gold'},
  {id:'permissions',kind:'route',target:'initiative_permissions',name:'إدارة الأذونات',desc:'مراجعة طلبات الإذن واعتمادها',icon:'key',color:'gold'},
  {id:'grades',kind:'tab',target:'official_register',name:'إدارة الدرجات',desc:'سجل الرصد الفعلي للطلاب',icon:'chart',color:'blue'},
  {id:'lessons',kind:'tab',target:'lesson_preparation',name:'تحضير الدروس',desc:'سجل تحضير الدروس الموحد',icon:'book',color:'green'}
@@ -15,7 +16,7 @@ const optional=[
  {id:'content',kind:'tab',target:'content',name:'إدارة المحتوى',desc:'المواد التعليمية والموارد',icon:'book',color:'purple'},
  {id:'club',kind:'tab',target:'afaq_student_club',name:'جماعة آفاق',desc:'المعلم الصغير والمهام',icon:'users',color:'green'},
  {id:'home',kind:'tab',target:'home_promos',name:'إعلانات الرئيسية',desc:'الإعلانات والروابط',icon:'home',color:'purple'},
- {id:'accounts',kind:'tab',target:'security',name:'الحسابات والصلاحيات',desc:'إدارة الحسابات ورموز الدخول',icon:'users',color:'gold'},
+ 
  {id:'print',kind:'tab',target:'hub_print',name:'الطباعة والتصدير',desc:'التقارير والمستندات',icon:'book',color:'blue'},
  {id:'parents',kind:'tab',target:'hub_parent_codes',name:'حسابات أولياء الأمور',desc:'رموز الدخول المخصصة',icon:'users',color:'purple'},
  {id:'dashboard',kind:'tab',target:'overview',name:'لوحة المشرف الرئيسية',desc:'مراكز الإدارة السبعة',icon:'home',color:'blue'}
