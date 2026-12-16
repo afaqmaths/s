@@ -224,7 +224,7 @@ function goAnchor(key){
  route('home',false);
  window.requestAnimationFrame(()=>{
   const area=selector?document.querySelector('#app .hub-home '+selector):null;
-  if(area){area.scrollIntoView({behavior:'smooth',block:'start'});area.setAttribute('tabindex','-1')}
+  if(area){window.afaqRevealInitiative?.(area);area.scrollIntoView({behavior:'smooth',block:'start'});area.setAttribute('tabindex','-1')}
   else window.scrollTo({top:0,behavior:'smooth'});
  });
 }

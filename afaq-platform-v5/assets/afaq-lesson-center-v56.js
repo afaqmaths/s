@@ -211,7 +211,7 @@ render=function(){
 };
 document.addEventListener('click',ev=>{
  const ref=ev.target.closest('[data-teacher-home-anchor]');
- if(ref&&allowed()&&teaching){const selector=teacherHomeAnchors[ref.dataset.teacherHomeAnchor];if(selector){route('home',false);const target=document.querySelector('#app '+selector);if(target){const fold=target.closest('details');if(fold)fold.open=true;target.scrollIntoView({behavior:'smooth',block:'start'});}else{document.querySelector('#app')?.scrollIntoView({behavior:'smooth',block:'start'});}}return;}
+ if(ref&&allowed()&&teaching){const selector=teacherHomeAnchors[ref.dataset.teacherHomeAnchor];if(selector){route('home',false);const target=document.querySelector('#app '+selector);if(target){const fold=target.closest('details');if(fold)fold.open=true;window.afaqRevealInitiative?.(target);target.scrollIntoView({behavior:'smooth',block:'start'});}else{document.querySelector('#app')?.scrollIntoView({behavior:'smooth',block:'start'});}}return;}
  const edit=ev.target.closest('[data-afaq-teach-edit]');if(edit&&teaching&&allowed()){auth.section=SECTION;if(typeof window.afaqOpenMatrixRecord==='function')window.afaqOpenMatrixRecord(edit.dataset.afaqTeachEdit);else ssChooseTeacherRecord(edit.dataset.afaqTeachEdit);return}
  if(ev.target.closest('#afaqImportLesson')){ev.preventDefault();importLesson()}
  if(ev.target.closest('[data-afaq-feed-refresh]'))void loadFeed(true);

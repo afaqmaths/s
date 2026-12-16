@@ -590,3 +590,37 @@
   min-height:48px!important;
  }
 }
+
+/* V96 — small icon rails instead of the oversized blue introduction and stacked sections. */
+#app .afaq-teacher-initiatives.init96-compact{display:flex!important;flex-direction:column;gap:9px!important;margin:12px 0!important;padding:12px!important;border:1px solid #cbdce8;border-radius:14px;background:#fbfdff;min-width:0;box-sizing:border-box}
+#app .init96-compact>.afaq-initiatives-main-heading{background:transparent!important;border:0!important;box-shadow:none!important;padding:5px 2px!important;border-radius:0!important;gap:3px!important;margin:0!important;align-items:flex-start!important;text-align:start!important;color:#194971!important}
+#app .init96-compact>.afaq-initiatives-main-heading>span{display:none!important}
+#app .init96-compact>.afaq-initiatives-main-heading h2{font-size:clamp(19px,2vw,25px)!important;color:#194971!important;line-height:1.5!important}
+#app .init96-compact>.afaq-initiatives-main-heading p{font-size:12px!important;color:#5b7085!important;line-height:1.7!important}
+#app .init96-compact [data-academy-initiatives-entry]{margin:4px 0!important;padding:5px 10px!important;font-size:12px!important;min-height:0!important;line-height:1.5!important}
+#app .init96-rail{display:flex!important;flex-wrap:nowrap!important;align-items:stretch;gap:7px;overflow-x:auto;max-width:100%;min-width:0;padding:3px 2px 6px;scrollbar-width:thin;box-sizing:border-box}
+#app .init96-choice{flex:1 0 105px;min-width:105px;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;gap:4px;padding:8px 5px!important;min-height:76px!important;background:#f2f7fb!important;border:1px solid #c7d9e7!important;border-radius:10px!important;color:#245477!important;text-align:center;white-space:normal;cursor:pointer;box-shadow:none!important}
+#app .init96-choice strong{font-size:12px!important;line-height:1.5!important;color:inherit!important}
+#app .init96-icon{display:grid;place-items:center;font-size:23px;line-height:1.2;min-height:27px}
+#app .init96-caret{font-size:13px;line-height:1;color:#54798d}
+#app .init96-choice.init96-selected{background:#e2f1ea!important;border-color:#36866d!important;color:#145b46!important}
+#app .init96-choice.init96-selected .init96-caret{transform:rotate(180deg)}
+#app .init96-choice:focus-visible{outline:3px solid #3885ae;outline-offset:2px}
+#app .init96-panel[hidden],#app .init96-content-grid[hidden],#app .init96-hint[hidden]{display:none!important}
+#app .init96-hint{font-size:11px!important;line-height:1.5!important;color:#687f90!important;margin:0!important;padding:0!important}
+#app .init96-compact>section.init96-panel{padding:12px!important;border-radius:12px!important;box-shadow:none!important;min-height:0!important}
+#app .init96-compact .afaq-initiative-heading,#app .init96-compact .afaq-initiative-subtitle,#app .init96-science .afaq-initiative-heading{padding:3px 0 8px!important;margin:0 0 8px!important;gap:3px!important;text-align:start!important;align-items:flex-start!important}
+#app .init96-compact .afaq-initiative-heading h3,#app .init96-compact .afaq-initiative-subtitle h3,#app .init96-science .afaq-initiative-heading h3{font-size:19px!important;line-height:1.5!important}
+#app .init96-compact .afaq-initiative-heading p,#app .init96-compact .afaq-initiative-subtitle p,#app .init96-science .afaq-initiative-heading p{font-size:12px!important;line-height:1.7!important;margin:0!important}
+#app .init96-compact .afaq-initiative-bottom,#app .init96-science .afaq-initiative-bottom{margin:8px 0!important;gap:6px!important}
+#app .init96-compact .afaq-initiative-more,#app .init96-compact .afaq-initiative-manage,#app .init96-science .afaq-initiative-more,#app .init96-science .afaq-initiative-manage{padding:7px 10px!important;font-size:12px!important}
+#app .init96-content-grid:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto!important;gap:8px!important;min-height:0!important;margin:8px 0!important}
+#app .init96-content-grid>.init96-panel:not([hidden]){width:100%!important;min-width:0!important;box-sizing:border-box}
+#app .init96-compact .afaq-community-placeholder{min-height:0!important;padding:10px!important;gap:4px!important}
+#app .init96-compact .afaq-community-placeholder>span{font-size:23px!important}
+#app .init96-compact .afaq-community-placeholder strong{font-size:15px!important}
+#app .init96-compact .afaq-community-placeholder p{font-size:12px!important}
+#app .init96-compact .afaq-community-card figure{height:clamp(100px,16vw,175px)!important}
+#app .init96-compact .afaq-community-empty-image{height:75px!important;font-size:30px!important}
+#app .init96-compact .afaq-other-category{min-height:0!important;padding:10px!important}
+@media(max-width:600px){#app .init96-choice{flex-basis:98px;min-width:98px}#app .afaq-teacher-initiatives.init96-compact{padding:8px!important}}

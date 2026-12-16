@@ -459,7 +459,78 @@ async function removeItem(id){
  }catch(err){initState.error='تعذر الحذف: '+err.message}
  finally{initState.busy=false;if(state.page==='dashboard'&&auth.section==='teacher_initiatives_admin')render()}
 }
+
+/* V96 — compact disclosure rails. Retain existing content, permissions and action handlers. */
+const initiativeOpen=new Map();
+let initiativeContext='';
+const mainCategories=[
+ ['afaq-scientific','∑','العلمية والرياضية'],
+ ['afaq-community','🤝','المجتمعية'],
+ ['afaq-youtube','▶','قناة يوتيوب'],
+ ['afaq-other-initiatives','✦','المجالات الأخرى']
+];
+function compactInitiativeRail(host,panels,labels,key,grid){
+ if(!panels.length||host.dataset.init96Rail)return;
+ host.dataset.init96Rail='1';
+ const rail=document.createElement('div');rail.className='init96-rail';rail.setAttribute('role','group');rail.setAttribute('aria-label','اختيار القسم لعرضه أو طيه');
+ const buttons=panels.map((panel,i)=>{
+  panel.classList.add('init96-panel');if(!panel.id)panel.id='init96-'+key.replace(/[^a-zA-Z0-9_-]/g,'-')+'-'+i;
+  const b=document.createElement('button');b.type='button';b.className='init96-choice';b.setAttribute('aria-controls',panel.id);
+  const icon=document.createElement('span');icon.className='init96-icon';icon.setAttribute('aria-hidden','true');icon.textContent=labels[i][0];
+  const title=document.createElement('strong');title.textContent=labels[i][1];
+  const caret=document.createElement('span');caret.className='init96-caret';caret.setAttribute('aria-hidden','true');caret.textContent='⌄';
+  b.append(icon,title,caret);rail.appendChild(b);
+  return b;
+ });
+ const hint=document.createElement('p');hint.className='init96-hint';hint.textContent='اضغط على أي أيقونة لعرض محتواها، واضغط مرة أخرى لطيها.';
+ if(grid){grid.before(rail,hint);grid.classList.add('init96-content-grid');}
+ else{panels[0].before(rail,hint);}
+ function show(index){
+  if(!Number.isInteger(index)||index<0||index>=panels.length)index=-1;
+  initiativeOpen.set(key,index);
+  for(let i=0;i<panels.length;i++){
+   const visible=index===i;panels[i].hidden=!visible;buttons[i].setAttribute('aria-expanded',String(visible));
+   buttons[i].classList.toggle('init96-selected',visible);
+   if(!visible)panels[i].querySelectorAll('iframe').forEach(frame=>{if(frame.closest('.afaq-youtube-inline'))frame.remove();});
+  }
+  if(grid)grid.hidden=index<0;
+  hint.hidden=index>=0;
+ }
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>show(initiativeOpen.get(key)===i?-1:i)));
+ panels.forEach((p,i)=>{p._init96Reveal=()=>show(i);});
+ show(initiativeOpen.get(key)??-1);
+}
+function setupCompactInitiatives(){
+ const context=state.page+'|'+(auth.user?.role||'guest')+'|'+(auth.user?.username||'');
+ if(initiativeContext!==context){initiativeContext=context;initiativeOpen.clear();}
+ document.querySelectorAll('#app .afaq-teacher-initiatives').forEach((root,n)=>{
+  root.classList.add('init96-compact');
+  const groups=mainCategories.map(([id,icon,title])=>({panel:root.querySelector(':scope > #'+id),label:[icon,title]})).filter(x=>x.panel);
+  compactInitiativeRail(root,groups.map(x=>x.panel),groups.map(x=>x.label),'category-'+n,null);
+ });
+ document.querySelectorAll('#app #afaq-scientific').forEach((root,n)=>{
+  const grid=root.querySelector('.afaq-scientific-grid,.academy-initiative-summary-grid');if(!grid)return;
+  root.classList.add('init96-science');
+  const cards=[...grid.children].filter(x=>x.matches('.afaq-scientific-card,.academy-initiative-summary-card'));
+  const items=initState.publicLoaded?currentItems('scientific'):placeholders;
+  const labels=cards.map((c,i)=>[items[i]?.icon||c.querySelector('.afaq-scientific-card-symbol')?.textContent||'✦',items[i]?.title||c.querySelector('h4,strong')?.textContent||'المبادرة '+(i+1)]);
+  compactInitiativeRail(root,cards,labels,'science-'+n,grid);
+ });
+ document.querySelectorAll('#app #afaq-other-initiatives').forEach((root,n)=>{
+  const grid=root.querySelector('.afaq-other-grid');if(!grid)return;
+  const cards=[...grid.children].filter(x=>x.matches('.afaq-other-category'));
+  const titles=[['🩺','الصحية'],['🌿','البيئية'],['✦','مجالات أخرى']];
+  compactInitiativeRail(root,cards,cards.map((c,i)=>titles[i]||['✦',c.querySelector('h3')?.textContent||'مبادرة']),'other-'+n,grid);
+ });
+}
+/* Direct links from the directory and teacher workspace must open any collapsed ancestors. */
+window.afaqRevealInitiative=function(node){
+ if(!node)return;
+ const chain=[];for(let p=node;p;p=p.parentElement)if(typeof p._init96Reveal==='function')chain.unshift(p);
+ chain.forEach(p=>p._init96Reveal());
+};
 function bind(){
+ setupCompactInitiatives();
  document.querySelectorAll('[data-init-admin]').forEach(btn=>btn.addEventListener('click',()=>openAdmin(btn.dataset.initAdmin)));
  document.querySelectorAll('[data-init-reload]').forEach(btn=>btn.addEventListener('click',()=>loadAdmin()));
  document.getElementById('afaqInitSettings')?.addEventListener('submit',event=>{event.preventDefault();submitSettings(event.currentTarget)});
