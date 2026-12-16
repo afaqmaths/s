@@ -14,12 +14,19 @@ const https=u=>{try{const v=new URL(String(u||''));return v.protocol==='https:'&
 const category=code=>stateHonor.categories.find(x=>x.category_code===code)||{category_code:code,title:labels[C.indexOf(code)],description:descriptions[C.indexOf(code)]};
 const students=(code,admin=false)=>(admin?stateHonor.admin:stateHonor.entries).filter(x=>x.category_code===code).sort((a,b)=>a.sort_order-b.sort_order||a.id-b.id);
 const portrait=(url,name)=>https(url)?'<img loading="lazy" decoding="async" src="'+e(url)+'" alt="'+e(name)+'">':'<span aria-hidden="true">🎓</span>';
+/* V86: illustrated, non-identifying student avatars. Never imply a real likeness. */
+function honorAvatar(student){
+ const palette=[['#e0edf9','#255d88','#bca15e'],['#e5f2e6','#356b61','#b79b53'],['#ede5f8','#63518d','#c39a55'],['#f9e9da','#9b633f','#b78c46'],['#e1f2f2','#286c78','#b89a57'],['#f7e8ef','#8b526e','#bb9b58']];
+ let hash=0;for(const ch of String(student.student_name||student.id||''))hash=(Math.imul(hash,31)+ch.codePointAt(0))>>>0;
+ const [bg,ink,gold]=palette[hash%palette.length];
+ return '<svg class="honor-avatar-art" viewBox="0 0 160 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="صورة رمزية توضيحية، ليست صورة الطالب الحقيقية"><rect width="160" height="180" rx="14" fill="'+bg+'"/><circle cx="80" cy="75" r="52" fill="#fff" opacity=".55"/><path d="M16 176c3-40 26-59 64-59s61 19 64 59" fill="'+ink+'"/><circle cx="80" cy="79" r="30" fill="'+ink+'"/><path d="M39 63 80 44l41 19-41 19z" fill="'+gold+'" stroke="#fff" stroke-width="2"/><path d="M57 73v10c13 10 33 10 46 0V73" fill="'+gold+'"/><path d="M120 64v23" stroke="'+gold+'" stroke-width="3" stroke-linecap="round"/><circle cx="120" cy="90" r="4" fill="'+gold+'"/><path d="m70 118 10 12 10-12" fill="none" stroke="#fff" stroke-width="3"/><circle cx="80" cy="145" r="12" fill="'+gold+'" stroke="#fff" stroke-width="2"/><path d="m80 138 2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#fff"/></svg>';
+}
 function studentCard(s){
  if(!s)return '<article class="honor-person honor-empty"><div class="honor-portrait">'+portrait('','')+'</div>'+
  '<strong>اسم الطالب</strong><p>مساحة للنبذة عن تفوق الطالب وإنجازه</p>'+
  '<div class="honor-quote"><b>رؤيتي وكلمتي</b><span>مساحة لكلمة الطالب</span></div>'+
  '<div class="honor-quote"><b>نصيحتي لزملائي</b><span>مساحة لنصيحته</span></div></article>';
- return '<article class="honor-person"><div class="honor-portrait">'+portrait(s.image_url,'صورة '+s.student_name)+'</div>'+
+ return '<article class="honor-person"><div class="honor-portrait">'+(https(s.image_url)?portrait(s.image_url,'صورة '+s.student_name):honorAvatar(s))+'</div>'+(!https(s.image_url)?'<small class="honor-avatar-caption">صورة رمزية توضيحية</small>':'')+
  '<strong>'+e(s.student_name)+'</strong><p>'+e(s.achievement||'')+'</p>'+
  '<div class="honor-quote"><b>رؤيتي وكلمتي</b><span>'+e(s.student_message||'—')+'</span></div>'+
  '<div class="honor-quote"><b>نصيحتي لزملائي</b><span>'+e(s.advice||'—')+'</span></div></article>';
