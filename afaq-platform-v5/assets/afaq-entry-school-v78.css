@@ -37,3 +37,17 @@
 .hub-home .v78-parent .v78-mini{max-width:380px;width:100%}
 @media(max-width:720px){.hub-home .v78-grid.hub-gate-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hub-home .v78-selects{grid-template-columns:1fr}.hub-home .v78-teacher-ids,.hub-home .v78-grades{grid-template-columns:repeat(3,minmax(0,1fr))}.hub-home .v78-card>summary,.hub-home .v78-action.hub-gate{min-height:115px!important}}
 @media(max-width:380px){.hub-home .v78-grid.hub-gate-grid{grid-template-columns:1fr!important}}
+
+/* V82: one desktop strip, expanded content below the seven gates. */
+.hub-home .v78-grid.hub-gate-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
+.hub-home .v78-grid>.v78-card{display:contents!important}
+.hub-home .v78-grid>.v78-card>summary{background:linear-gradient(145deg,#fff,#f1f7fc);border:1px solid #c6d7e7;border-radius:12px;box-shadow:0 3px 12px #23456b12}
+.hub-home .v78-grid>.v78-card[open]>summary{border:2px solid #3f749e}
+.hub-home .v78-grid>.v78-card>.v78-body{grid-column:1/-1;order:8;border:1px solid #c6d7e7;border-radius:12px}
+.hub-home .v78-grid>.v78-card:not([open])>.v78-body{display:none!important}
+.hub-home .v78-grid>.v78-card>summary,.hub-home .v78-grid>.v78-action.hub-gate{min-height:120px!important;height:100%;padding:20px 7px 10px!important;gap:4px}
+.hub-home .v78-grid>.v78-card>summary strong,.hub-home .v78-grid>.v78-action>strong{font-size:clamp(.75rem,1.05vw,1rem)!important;line-height:1.45}
+.hub-home .v78-grid>.v78-card>summary small,.hub-home .v78-grid .v78-description{font-size:.72rem!important}
+.hub-home .v78-grid .v78-action[data-hub-login="supervisor"]{background:linear-gradient(145deg,#f5e5b5,#fff9e9)!important;border-color:#b78a35!important;color:#604619!important}
+.hub-home .v78-grid .v78-action[data-route="parent"]{background:linear-gradient(145deg,#f9e2ec,#fff4f8)!important;border-color:#c68aa5!important;color:#783d58!important}
+@media(max-width:900px){.hub-home .v78-grid.hub-gate-grid{grid-template-columns:repeat(7,minmax(115px,1fr))!important;overflow-x:auto;padding-bottom:8px;align-items:stretch!important}.hub-home .v78-grid>.v78-card>.v78-body{min-width:0}}
