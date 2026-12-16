@@ -3,6 +3,31 @@
 const API='https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-platform-api';
 const GAME='https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-contest-v2';
 const tokenKey='afaq_access_token_v2';
+const teacherContestKey='afaq_teacher_v79_token';
+const teacherContestEndpoint='https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-owner-teacher-v79';
+const teacherContest={profile:null,token:sessionStorage.getItem(teacherContestKey)||'',busy:false};
+async function teacherContestCall(action,payload={},credential=teacherContest.token){
+ const response=await fetch(teacherContestEndpoint,{method:'POST',headers:{'Content-Type':'application/json',...(credential?{Authorization:'Bearer '+credential}:{})},body:JSON.stringify({action,...payload}),cache:'no-store'});
+ const data=await response.json();
+ if(!response.ok||!data.ok){const error=new Error(({invalid_credentials:'بيانات حساب المعلم غير صحيحة',unauthorized:'انتهت جلسة المعلم، سجّل الدخول مجددًا.',temporarily_locked:'توقف الدخول مؤقتًا بسبب المحاولات المتكررة.',account_inactive:'حساب المعلم غير مفعّل.'})[data.error]||'تعذر التحقق من حساب المعلم.');error.code=data.error;throw error}
+ return data;
+}
+async function openTeacherContest(){
+ const x=await teacherContestCall('me');
+ if(x.must_change){location.href='teacher.html?settings=1';return false}
+ if(!x.profile||x.profile.subject!=='الرياضيات')throw Error('الحساب غير مخصص لمعلم الرياضيات.');
+ teacherContest.profile=x.profile;return true;
+}
+function teacherContestHome(){
+ const p=teacherContest.profile;
+ return '<section class="contest-lock contest-multi-login" dir="rtl"><div class="contest-icon">👨‍🏫</div><h2>نجوم آفاق الرياضيات — حساب المعلم</h2><h3>'+friendly(p.name)+'</h3><p>'+friendly(p.school)+' • '+friendly(p.subject)+' • '+friendly(p.username)+'</p><p>تم التحقق من حساب المعلم المعتمد. لا تُحسب مشاركات المعلم ضمن المحاولات الرسمية للطلاب، ولا تُمنح صلاحيات المشرف تلقائيًا.</p><div class="contest-guest-links"><a class="primary" href="index.html?teacher=1#dashboard">لوحة معلم الرياضيات</a><a class="outline" href="index.html?teacher=1#contests">المسابقات والأنشطة التعليمية</a><a class="outline" href="competition.html?accounts=1">حسابات المسابقة الأخرى</a><button type="button" class="outline" id="teacherContestLogout">خروج من حساب المعلم</button></div><p class="muted">عرض نتائج المسابقة داخل حساب المعلم يتطلب اعتماد صلاحية التقارير على الخادم.</p><p role="status">'+friendly(STATE.loginMessage||'')+'</p></section>';
+}
+function bindTeacherContest(){
+ document.getElementById('teacherContestLogout')?.addEventListener('click',async()=>{
+  try{await teacherContestCall('logout')}catch{}
+  sessionStorage.removeItem(teacherContestKey);teacherContest.token='';teacherContest.profile=null;STATE.loginRole='teacher';STATE.loginMessage='';render();
+ });
+}
 
 /* Original synthesized motivational cues, stage celebrations and user-controlled sound. */
 let afaqAudioEnabled=localStorage.getItem('afaq_stars_sound')!=='off';
@@ -985,7 +1010,7 @@ function studentGateLock(){
  '<a class="outline" href="index.html#dashboard">العودة إلى حسابي</a></div>';
 }
 const contestLoginRoles=[
- ['student','👨‍🎓 طالب 6'],['supervisor','👨‍🏫 المشرف الرئيسي'],
+ ['student','👨‍🎓 طالب 6'],['teacher','👨‍🏫 معلم الرياضيات'],['supervisor','👨‍🏫 المشرف الرئيسي'],
  ['supervisor_assistant','🧑‍🏫 المشرف المساعد'],['it_viewer','💻 مشرف تقنية المعلومات'],
  ['director','🏫 مدير المدرسة'],['deputy','📋 مساعد المدير'],
  ['demo','🎯 الحساب التدريبي (٥ و٧ و٨)']
@@ -993,7 +1018,7 @@ const contestLoginRoles=[
 function guest(){
  const role=contestLoginRoles.some(([k])=>k===STATE.loginRole)?STATE.loginRole:'student';
  const needsUsername=!['supervisor','supervisor_assistant','director','deputy'].includes(role);
- const userTitle=role==='student'?'اسم المستخدم للطالب':role==='it_viewer'?'اسم مستخدم تقنية المعلومات':'اسم المستخدم';
+ const userTitle=role==='student'?'اسم المستخدم للطالب':role==='it_viewer'?'اسم مستخدم تقنية المعلومات':role==='teacher'?'اسم المستخدم للمعلم':'اسم المستخدم';
  return '<section class="contest-lock contest-multi-login" dir="rtl"><div class="contest-icon">🔐</div>'+
  '<h2>بوابة نجوم آفاق الرياضيات</h2><p>كل حسابات المنصة المعتمدة متاحة هنا، وفق الصلاحيات المسجلة لكل مستخدم.</p>'+
  '<div class="guest-avatar-row">'+image(window.AFAQ_ENTRY_ART?.student,'الصورة المعتمدة للطالب','approved-guest-avatar')+
@@ -1004,7 +1029,7 @@ function guest(){
  '<form id="contestRoleLoginForm" class="contest-role-login-form">'+
  '<h3>تسجيل دخول '+friendly(contestLoginRoles.find(x=>x[0]===role)?.[1]||'المنصة')+'</h3>'+
  (needsUsername?'<label>'+userTitle+'<input name="username" type="text" autocomplete="username" required maxlength="80" placeholder="'+
- (role==='it_viewer'?'IT01':'اسم المستخدم')+'"></label>':'')+
+ (role==='it_viewer'?'IT01':role==='teacher'?'1MA4':'اسم المستخدم')+'"></label>':'')+
  (role==='demo'?'<label>الصف الدراسي<select name="grade"><option value="5">الخامس</option><option value="7">السابع</option><option value="8">الثامن</option></select></label>':'')+
  '<label>الرقم السري<input name="pin" type="password" autocomplete="current-password" required minlength="4" maxlength="80" placeholder="الرقم السري للحساب"></label>'+
  '<button class="primary" type="submit" '+(STATE.loginBusy?'disabled':'')+'>🔐 دخول الحساب</button>'+
@@ -1020,6 +1045,13 @@ async function contestDirectLogin(form){
  const grade=role==='demo'?Number(values.get('grade')||5):6;
  STATE.loginBusy=true;STATE.loginMessage='جارٍ التحقق من الحساب...';
  try{
+  if(role==='teacher'){
+   const r=await teacherContestCall('login',{username,pin},'');
+   if(!r.token)throw Error('تعذر إنشاء جلسة المعلم.');
+   teacherContest.token=r.token;sessionStorage.setItem(teacherContestKey,r.token);
+   if(r.must_change){location.href='teacher.html?settings=1';return}
+   await openTeacherContest();STATE.loginMessage='';STATE.loginBusy=false;render();return;
+  }
   const r=await api('login',{role,username,pin,grade});
   if(!r.token||!r.user)throw Error('بيانات الحساب غير معتمدة');
   STATE.token=r.token;sessionStorage.setItem(tokenKey,r.token);
@@ -1031,7 +1063,7 @@ async function contestDirectLogin(form){
  render();
 }
 function resetPlay(){clearInterval(STATE.timer);clearTimeout(STATE.holdHandle);afaqCueHistory.clear();STATE.timer=null;STATE.holdHandle=null;STATE.readyStage=0;STATE.waitingUntil=0;STATE.stageBreakUntil=0;STATE.breakReady=false;STATE.breakAutoBusy=false;STATE.breakRetryAt=0;STATE.hintFor=null;STATE.audioNotice='';STATE.lastFeedback=null;STATE.feedbackQuestion=null;STATE.feedbackAnswer=null;STATE.stageScores={};STATE.completedStages=[];STATE.feedbackStage=1;STATE.index=0;STATE.question=null;STATE.questions=[];STATE.answers={};STATE.result=null;STATE.attemptId=null;STATE.attemptNo=0;STATE.feedback='';STATE.error='';STATE.lastFeedback=null;STATE.bank=null;STATE.busy=false;STATE.certificateView=null}
-function render(){clearInterval(STATE.timer);const showQ=getCurrent();
+function render(){clearInterval(STATE.timer);if(teacherContest.profile){root.innerHTML=teacherContestHome();bindTeacherContest();return}const showQ=getCurrent();
  root.innerHTML=!STATE.user?guest():student()&&!STATE.user.pin_changed?passwordChangeLock():student()&&STATE.access?.allowed===false?studentGateLock():STATE.user?.role==='it_viewer'?itViewerHome():STATE.certificateView?certificatePage():STATE.waitingUntil>Date.now()?transition():STATE.result?result():STATE.readyStage?readyPage():showQ?quiz():home();
   if(supervisor()&&!isTester()&&STATE.previewModel)root.insertAdjacentHTML('afterbegin',
    '<div class="contest-tester-active"><b>🔬 تجربة المشرف للنموذج '+friendly(STATE.previewModel)+' — نفس شاشة الطالب والتوقيت والتصحيح، دون احتساب درجات الطلاب</b><button class="outline" id="stopModelPreview">إيقاف التجربة والعودة للإدارة</button></div>');
@@ -1384,4 +1416,8 @@ function bind(){
  document.getElementById('editModel')?.addEventListener('change',ev=>{STATE.editModel=ev.target.value;STATE.bank=null;render()});
  if(STATE.bank)bindBank();
 }
-(async()=>{await authenticate();try{STATE.catalog=(await back('catalog')).models||[]}catch(err){STATE.error=err.message}render()})();
+(async()=>{
+ const params=new URLSearchParams(location.search),preferTeacher=params.get('teacher')==='1'||(!STATE.token&&params.get('accounts')!=='1'&&teacherContest.token);
+ if(preferTeacher){STATE.loginRole='teacher';STATE.token='';if(teacherContest.token){try{if(await openTeacherContest()){render();return}}catch(err){if(err.code==='unauthorized'){teacherContest.token='';sessionStorage.removeItem(teacherContestKey)}STATE.loginMessage=err.message;}}render();return}
+ await authenticate();try{STATE.catalog=(await back('catalog')).models||[]}catch(err){STATE.error=err.message}render()
+})();
