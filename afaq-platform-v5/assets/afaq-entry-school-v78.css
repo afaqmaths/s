@@ -36,3 +36,10 @@
 .hub-home .v83-entry .v78-body a{overflow-wrap:anywhere;font-size:11px}
 .hub-home .v83-entry .v78-note{margin-top:8px!important}
 @media(max-width:850px){.hub-home .v83-entry .v83-strip{grid-template-columns:repeat(7,minmax(115px,1fr))!important;overflow-x:auto!important;overscroll-behavior-inline:contain;padding-bottom:8px}}
+
+/* V84 distinct entry colors, keep V83 vertical layout. */
+.hub-home .v83-entry .v83-slot-1>.v78-card>summary{background:linear-gradient(145deg,#d6eafa,#f1f8ff)!important;border-color:#76a9d4!important}
+.hub-home .v83-entry .v83-slot-2>.v78-card>summary{background:linear-gradient(145deg,#d8ebdc,#f4fbf5)!important;border-color:#84b394!important}
+.hub-home .v83-entry .v83-slot-3>.v78-card>summary{background:linear-gradient(145deg,#e5dbfa,#f8f4ff)!important;border-color:#aa95d3!important}
+.hub-home .v83-entry .v83-slot-4 .v78-action{background:linear-gradient(145deg,#d1eee9,#f1fffc)!important;border-color:#64afa4!important}
+.hub-home .v83-entry .v83-slot-6 .v78-action{background:linear-gradient(145deg,#fce0cc,#fff6ef)!important;border-color:#dba178!important}
