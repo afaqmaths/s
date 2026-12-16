@@ -1,5 +1,5 @@
 /* Achievement bands are independent from points and old per-assessment signals. */
-.of-stage-a{--stage:#f9f8f3}.of-stage-b{--stage:#cde8fa}.of-stage-c{--stage:#d4efd6}.of-stage-d{--stage:#f6dfa0}.of-stage-e{--stage:#f6cddd}.of-stage-none{--stage:#f0f2f4}
+.of-stage-a{--stage:#f9f8f3}.of-stage-b{--stage:#f6dfa0}.of-stage-c{--stage:#d4efd6}.of-stage-d{--stage:#cde8fa}.of-stage-e{--stage:#f6cddd}.of-stage-none{--stage:#f0f2f4}
 .of-table tbody tr[class*="of-stage-"]>th,.of-table tbody tr[class*="of-stage-"]>td,.cr74-table tbody tr[class*="of-stage-"]>th,.cr74-table tbody tr[class*="of-stage-"]>td,.fb-report-table tbody tr[class*="of-stage-"]>td,.pr75-history tr[class*="of-stage-"]>td{background:var(--stage)!important;color:#203b4e}
 .of-table tbody tr[class*="of-stage-"] input.of-number-input{background:rgba(255,255,255,.45);color:#173f59}.of-table tbody tr[class*="of-stage-"] .of-a-green{box-shadow:inset 0 -3px #51ab78}.of-table tbody tr[class*="of-stage-"] .of-a-yellow{box-shadow:inset 0 -3px #c3a83c}.of-table tbody tr[class*="of-stage-"] .of-a-red{box-shadow:inset 0 -3px #d66a73}
 .of-color-legend>span[class*="of-stage-"],.fb-color-legend>span[class*="of-stage-"]{background:var(--stage);border:1px solid #b6c8d2;border-radius:7px;padding:6px 9px;color:#193e53}
