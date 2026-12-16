@@ -13,8 +13,8 @@ const ofState={
  loading:false,attemptedKey:'',error:'',message:'',
  drafts:{},busy:{},savingAll:false,paper:'a3-landscape',totalUpdating:false,certificateSerial:''
 };
-const ofRead=()=>['supervisor','supervisor_assistant','director','deputy'].includes(auth.user?.role);
-const ofEdit=()=>['supervisor','supervisor_assistant'].includes(auth.user?.role);
+const ofRead=()=>['supervisor','supervisor_assistant','director','deputy','teacher'].includes(auth.user?.role);
+const ofEdit=()=>['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role);
 const ofAdmin=()=>auth.user?.role==='supervisor';
 const ofSafe=v=>e(String(v??''));
 const ofNumber=v=>new Intl.NumberFormat('ar-OM',{maximumFractionDigits:2}).format(Number(v)||0);
