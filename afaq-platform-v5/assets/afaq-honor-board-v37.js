@@ -6,7 +6,7 @@ const C=['academic','a_plus','rising','afaq','noor','math_club'];
 const icons=['🏅','🌟','🚀','🏆','💻','🔢'];
 const labels=['المتفوقون دراسيًا','المتفوقون في A+','النجوم الصاعدون','المتفوقون في منصة آفاق','المتفوقون في منصة نور','النجوم البارزون في جماعة الرياضيات'];
 const descriptions=['تفوق دراسي وتحصيل متميز','المشاركة والتفاعل الإيجابي','الإصرار والتقدم المستمر','إنجازات وتحديات آفاق ماث','الواجبات والتعلم في منصة نور','المبادرات والابتكار الرياضي'];
-const stateHonor={settings:{title:'لوحة الشرف — نجوم آفاق الرياضيات',subtitle:'نحتفي بالتميز والعطاء',image_url:''},categories:[],entries:[],admin:[],loaded:false,loading:false,working:false,error:'',message:'',selected:'academic',editing:null};
+const stateHonor={settings:{title:'لوحة الشرف — نجوم آفاق الرياضيات',subtitle:'نحتفي بالتميز والعطاء',image_url:''},categories:[],entries:[],admin:[],loaded:false,loading:false,working:false,error:'',message:'',selected:'academic',editing:null,automatic:{academic:[],a_plus:[]},automaticCounts:{}};
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const supervisor=()=>auth.user?.role==='supervisor'&&Boolean(auth.token);
 const https=u=>{try{const v=new URL(String(u||''));return v.protocol==='https:'&&v.hostname.length>2&&!v.username&&!v.password}catch{return false}};
@@ -30,9 +30,9 @@ function board(){
  '<p>'+e(stateHonor.settings.subtitle||'')+'</p></div>'+
  (supervisor()?'<button type="button" data-honor-admin>⚙️ إدارة لوحة الشرف</button>':'')+'</header>'+
  '<div class="honor-six">'+C.map((code,i)=>{
-  const c=category(code),arr=students(code),show=arr.concat(Array(Math.max(0,4-arr.length)).fill(null));
+  const c=category(code),arr=students(code),auto=['academic','a_plus'].includes(code),show=auto?arr:arr.concat(Array(Math.max(0,4-arr.length)).fill(null));
   return '<section class="honor-category"><header><span>'+icons[i]+'</span><div><h3>'+e(c.title)+'</h3><p>'+e(c.description)+'</p></div></header>'+
-   '<div class="honor-people">'+show.map(studentCard).join('')+'</div>'+
+   '<div class="honor-people">'+show.map(studentCard).join('')+'</div>'+(auto?'<small>الترشيح آلي حسب '+(code==='academic'?'التحصيل الدراسي':'مجموع A+')+' • عدد المرشحين: '+Number(stateHonor.automaticCounts[code]||0)+(arr.length?'':' • تُنشر الأسماء بعد توثيق الموافقة')+'</small>':'')+
    (arr.length>4?'<small>المكرمون: '+arr.length+' طلاب</small>':'')+'</section>';
  }).join('')+'</div>'+
  '<p class="honor-consent-public">تُنشر بيانات الطلاب وصورهم وكلماتهم بعد اعتماد المشرف وتوثيق موافقة ولي الأمر.</p></section>';
@@ -75,6 +75,11 @@ function adminForm(){
  '<div class="honor-form-buttons"><button type="submit" class="honor-save">حفظ بطاقة الطالب</button>'+
  '<button type="button" data-honor-cancel>بطاقة طالب جديد</button></div></form></div>';
 }
+function automaticList(code){
+ if(!['academic','a_plus'].includes(code))return '';
+ const rows=stateHonor.automatic[code]||[];
+ return '<section class="honor-auto-list"><h4>المرشحون تلقائيًا — الفصل الأول</h4><p>'+(code==='academic'?'أعلى أربع مراتب بحسب نسبة الدرجات المرصودة، مع المتعادلين. النتيجة مرحلية حتى اكتمال ١٠٠ درجة.':'أعلى أربعة طلاب بحسب مجموع A+ الأول والثاني، مع المتعادلين.')+'</p>'+ (rows.length?rows.map((x,i)=>'<div><b>'+e(x.rank)+' — '+e(x.student_name)+'</b> <small>'+e(x.class_name)+' | '+(code==='academic'?Number(x.score).toFixed(1)+'٪ ('+e(x.raw)+' / '+e(x.max)+')'+(x.complete?' — مكتمل':' — مرحلي'):e(x.score)+' / 100')+'</small><button type="button" data-honor-auto="'+code+'" data-honor-index="'+i+'">تجهيز بطاقة وموافقة</button></div>').join(''):'<p>لا توجد درجات كافية للترشيح.</p>')+'</section>';
+}
 function adminPage(){
  if(!supervisor())return '<p class="notice">إدارة لوحة الشرف متاحة للمشرف الرئيسي فقط.</p>';
  return '<div class="container honor-admin" dir="rtl">'+(typeof hubStaffNav==='function'?hubStaffNav():'')+
@@ -90,7 +95,7 @@ function adminPage(){
   '<label>عنوان هذه اللوحة<input name="title" required maxlength="130" value="'+e(cat.title)+'"></label>'+
   '<label>وصفها<input name="description" maxlength="260" value="'+e(cat.description)+'"></label>'+
   '<button type="submit">حفظ عنوان اللوحة</button></form>'+
-  '<button type="button" data-honor-add="'+code+'">＋ إضافة طالب لهذه اللوحة</button>'+
+  automaticList(code)+'<button type="button" data-honor-add="'+code+'">＋ إضافة طالب لهذه اللوحة</button>'+
   '<div class="honor-admin-students">'+(arr.length?arr.map(x=>
    '<div><span>'+e(x.student_name)+' <small>'+(x.published&&x.guardian_consent?'منشور':'مسودة')+'</small></span>'+
    '<button type="button" data-honor-edit="'+Number(x.id)+'">تعديل</button>'+
@@ -104,7 +109,7 @@ async function loadPublic(){
  try{
   const d=await hubCall('honor_board_public');
   stateHonor.settings={...stateHonor.settings,...(d.settings||{})};
-  stateHonor.categories=d.categories||[];stateHonor.entries=d.entries||[];
+  stateHonor.categories=d.categories||[];stateHonor.entries=d.entries||[];stateHonor.automaticCounts=d.automatic_counts||{};
   if(state.page==='home')render();
  }catch(err){stateHonor.error='تعذر تحميل بيانات لوحة الشرف.'}
 }
@@ -114,7 +119,7 @@ async function loadAdmin(){
  try{
   const d=await hubCall('honor_board_admin',{},auth.token);
   stateHonor.settings={...stateHonor.settings,...(d.settings||{})};
-  stateHonor.categories=d.categories||[];stateHonor.admin=d.entries||[];
+  stateHonor.categories=d.categories||[];stateHonor.admin=d.entries||[];stateHonor.automatic=d.automatic||{academic:[],a_plus:[]};stateHonor.automaticCounts=d.automatic_counts||{};
   stateHonor.loaded=true;stateHonor.error='';
  }catch(err){stateHonor.error='تعذر تحميل لوحة الشرف: '+err.message}
  finally{stateHonor.loading=false;if(state.page==='dashboard'&&auth.section==='honor_board')render()}
@@ -197,6 +202,11 @@ function bind(){
   ev.preventDefault();const f=new FormData(ev.currentTarget);save(ev.currentTarget,'honor_board_category_save',
    {category_code:ev.currentTarget.dataset.honorCat,title:String(f.get('title')||''),description:String(f.get('description')||'')});
  }));
+ document.querySelectorAll('[data-honor-auto]').forEach(b=>b.addEventListener('click',()=>{
+  const code=b.dataset.honorAuto,x=(stateHonor.automatic[code]||[])[Number(b.dataset.honorIndex)];if(!x||!supervisor())return;
+  stateHonor.selected=code;const prior=stateHonor.admin.find(r=>r.category_code===code&&r.student_name===x.student_name);stateHonor.editing=prior?.id??null;render();
+  const f=document.getElementById('honorStudent');if(f){f.elements.student_name.value=x.student_name;if(!prior)f.elements.achievement.value=code==='academic'?'تميز في التحصيل الدراسي':'تميز في المشاركة الصفية A+';f.scrollIntoView({behavior:'smooth'});}
+ }));
  document.querySelectorAll('[data-honor-add]').forEach(x=>x.addEventListener('click',()=>{
   stateHonor.selected=x.dataset.honorAdd;stateHonor.editing=null;render();
   document.getElementById('honorStudent')?.scrollIntoView({behavior:'smooth'});
@@ -211,6 +221,8 @@ function bind(){
 }
 const oldAttach=attach;
 attach=function(...args){oldAttach.apply(this,args);bind()};
+let lastHomeRefresh=Date.now(),lastHonorPage=state.page;
+const honorRender=render;render=function(...args){const before=lastHonorPage;lastHonorPage=state.page;const result=honorRender.apply(this,args);if(state.page==='home'&&before!=='home'&&Date.now()-lastHomeRefresh>10000){lastHomeRefresh=Date.now();void loadPublic();}return result;};
 const oldTab=hubLoadForTab;
 hubLoadForTab=function(id,...args){
  if(id==='honor_board'){if(supervisor()&&!stateHonor.loaded)loadAdmin();return}
