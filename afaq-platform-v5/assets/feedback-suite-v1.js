@@ -209,7 +209,7 @@ function fbReportPage(){
  '</div>';
 }
 async function fbLoad(force=false){
- if(!['supervisor','supervisor_assistant'].includes(auth.user?.role)||feedbackState.loadingKey)return;
+ if(!['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role)||feedbackState.loadingKey)return;
  const key=feedbackState.scope+'|'+feedbackState.className+'|'+(feedbackState.studentNumber||'');
  if(!force&&feedbackState.loadedKey===key)return;
  feedbackState.loadingKey=key;feedbackState.error='';feedbackState.report=null;feedbackState.detail=null;
@@ -229,7 +229,7 @@ async function fbLoad(force=false){
  finally{feedbackState.loadingKey='';if(state.page==='dashboard'&&auth.section==='study_reports')render()}
 }
 async function fbLoadSelectedStudent(){
- if(!['supervisor','supervisor_assistant'].includes(auth.user?.role)||!auth.selectedProfile||!auth.selectedStudent)return;
+ if(!['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role)||!auth.selectedProfile||!auth.selectedStudent)return;
  const student=(auth.students||[]).find(x=>x.student_id===auth.selectedStudent);
  if(!student)return;
  const signature=[auth.selectedStudent,auth.selectedProfile?.assessment?.updated_at||'',
@@ -284,7 +284,7 @@ studentAdmin=function(){
 const fbPreviousStaffPanel=staffPanel;
 staffPanel=function(){
  if(auth.section==='study_reports'){
-  if(!['supervisor','supervisor_assistant'].includes(auth.user?.role))
+  if(!['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role))
    return '<div class="notice">نتائج التغذية الراجعة خاصة بالمشرف والمساعد.</div>';
   return fbReportPage();
  }
@@ -311,14 +311,14 @@ hubStaffDashboard=function(){
 const fbOldPrintCenter=hubPrintCenter;
 hubPrintCenter=function(){
  const previous=fbOldPrintCenter();
- if(!['supervisor','supervisor_assistant'].includes(auth.user?.role))return previous;
+ if(!['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role))return previous;
  return previous.replace('<div id="hubPrintPreviewArea"></div></section></div>',
  '<div id="hubPrintPreviewArea"></div><div class="fb-toolbar"><button type="button" class="hub-secondary" data-tab="study_reports">🌱 كشوف العلاج والإثراء وتغذيتها الراجعة</button></div></section></div>');
 };
 const fbOldHubLoadForTab=hubLoadForTab;
 hubLoadForTab=function(id){
  fbOldHubLoadForTab(id);
- if(id==='study_reports'&&['supervisor','supervisor_assistant'].includes(auth.user?.role)&&
+ if(id==='study_reports'&&['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role)&&
     !feedbackState.loadedKey&&!feedbackState.loadingKey)fbLoad();
 };
 const fbOldAttach=attachPortal;
