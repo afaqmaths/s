@@ -158,12 +158,12 @@ window.afaqEnterTeacherWorkspace=function(){
  if(!allowed())return false;
  teaching=true;teachToken=auth.token;auth.section='overview';route('dashboard');return true;
 };
-const teacherRoutes=[['overview','الرئيسية'],[SECTION,'ورشة التحضير'],['staff_hub','التخطيط وملف المعلم'],['students','التقويم الفردي'],['official_register','سجل الرصد الفعلي'],['class_results','كشوف الشعب والشهادات'],['study_reports','التغذية الراجعة'],['companion_register','السجل المصاحب'],['school_live_schedule','الحصص المباشرة'],['hub_print','الطباعة والشهادات'],['hub_apps','التطبيقات']];
+const teacherRoutes=[['overview','الرئيسية'],[SECTION,'ورشة التحضير'],['staff_hub','التخطيط وملف المعلم'],['students','التقويم الفردي'],['afaq_student_records','ملفات الطلاب والمرفقات'],['official_register','سجل الرصد الفعلي'],['class_results','كشوف الشعب والشهادات'],['study_reports','التغذية الراجعة'],['companion_register','السجل المصاحب'],['school_live_schedule','الحصص المباشرة'],['hub_print','الطباعة والشهادات'],['hub_apps','التطبيقات']];
 const ownerTeacher=()=>['supervisor','teacher'].includes(auth.user?.role)&&!!auth.token;
 const personalGroups=[
  ['التخطيط والتحضير','▤',[['tab',SECTION,'منظومة آفاق للدروس'],['work','annual','الخطة السنوية'],['work','term','الخطة الفصلية'],['work','motto','ميثاق المعلم'],['work','goals','أهداف إجادة'],['work','initiatives','المبادرات المهنية']]],
  ['التدريس والمصادر','▦',[['work','resources','مصادر التعلم'],['work','exams','بنك الاختبارات'],['tab','school_live_schedule','الحصص المباشرة والمواعيد'],['tab','hub_apps','التطبيقات التعليمية']]],
- ['التقويم والدرجات','✓',[['tab','official_register','سجل الرصد الفعلي'],['tab','students','متابعة الطالب والتقويم'],['tab','class_results','كشوف النتائج والشعب'],['tab','study_reports','التغذية الراجعة والعلاج والإثراء'],['tab','companion_register','السجل المصاحب']]],
+ ['التقويم والدرجات','✓',[['tab','official_register','سجل الرصد الفعلي'],['tab','students','متابعة الطالب والتقويم'],['tab','afaq_student_records','ملفات الطلاب وأوراق التقييم والسلوك'],['tab','class_results','كشوف النتائج والشعب'],['tab','study_reports','التغذية الراجعة والعلاج والإثراء'],['tab','companion_register','السجل المصاحب']]],
  ['الشهادات والطباعة','▣',[['tab','hub_print','مركز الطباعة وشهادات التقدير المخصصة'],['tab','class_results','شهادات النتائج الفردية والجماعية'],['tab','official_register','طباعة سجل الرصد']]],
 ];
 function ownerTeacherHome(){
