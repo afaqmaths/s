@@ -15,8 +15,8 @@ const CP_CLASS=[
  ['assessment_plan','توزيع الأسئلة والتقويمات والتغذية الراجعة'],['teacher_reflection','التأمل المهني ومؤشرات تحسين الأداء']
 ];
 const cpState={term:1,className:CP_CLASSES[0],tab:'overview',serial:null,report:null,reportKey:'',attemptedKey:'',loading:false,error:'',message:''};
-const cpRead=()=>['supervisor','supervisor_assistant','director','deputy'].includes(auth.user?.role);
-const cpEdit=()=>['supervisor','supervisor_assistant'].includes(auth.user?.role);
+const cpRead=()=>['supervisor','supervisor_assistant','director','deputy','teacher'].includes(auth.user?.role);
+const cpEdit=()=>['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role);
 const cpEsc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const cpNum=v=>v==null?'—':new Intl.NumberFormat('ar-OM',{maximumFractionDigits:2}).format(Number(v));
 const cpKey=()=>cpState.className+'|'+cpState.term;
