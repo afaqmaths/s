@@ -139,3 +139,27 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 .hub-home .afaq-about-2026 .afaq-final-intro-main.afaq-intro-text-only{display:block!important;grid-template-columns:minmax(0,1fr)!important;min-height:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}
 .hub-home .afaq-about-2026 .afaq-intro-text-only>.afaq-final-intro-copy{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box}
 .hub-home .afaq-about-2026 .afaq-intro-text-only>.afaq-final-intro-copy>p.afaq-intro-full-paragraph{display:block;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box;align-self:stretch!important;direction:rtl;text-align:justify!important;text-align-last:right;white-space:normal;overflow-wrap:break-word;text-wrap:wrap}
+
+/* V90: compact home services and full-width football frame. */
+.hub-home .academy-home-directory-fold{border:1px solid #c7dceb;border-radius:12px;background:#f7fbff;padding:10px;min-width:0}
+.hub-home .academy-home-directory-fold>summary{cursor:pointer;font-weight:800;color:#24577c;padding:7px}
+.hub-home .academy-home-directory-fold:not([open])>#academy-subject-directory{display:none!important}
+.hub-home .afaq-about-2026 .afaq-final-about-cards.academy-home-services-twelve{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important}
+.hub-home .afaq-about-2026 .academy-home-services-twelve>.afaq-about-rich-card{display:flex!important;flex-direction:column!important;min-height:0!important;gap:5px!important;padding:8px!important;border-radius:12px!important}
+.hub-home .afaq-about-2026 .academy-home-services-twelve .afaq-final-card-art{height:78px!important;min-height:78px!important;max-height:78px!important;font-size:38px!important;width:100%!important}
+.hub-home .afaq-about-2026 .academy-home-services-twelve .afaq-final-card-art :is(img,svg){height:70px!important;max-height:70px!important;max-width:100%!important;object-fit:contain}
+.hub-home .afaq-about-2026 .academy-home-services-twelve .afaq-about-card-top{flex-wrap:wrap;gap:3px!important}
+.hub-home .afaq-about-2026 .academy-home-services-twelve .afaq-about-card-category{font-size:10px!important;white-space:normal!important}
+.hub-home .afaq-about-2026 .academy-home-services-twelve .afaq-about-card-body h3{font-size:14px!important;line-height:1.5!important;margin:2px 0!important}
+.hub-home .afaq-about-2026 .academy-home-services-twelve .afaq-about-card-body p{font-size:11px!important;line-height:1.65!important}
+.hub-home .afaq-about-2026 .academy-home-services-twelve .afaq-about-card-link{font-size:11px!important;min-height:34px!important;padding:6px 4px!important;white-space:normal!important;margin-top:auto!important}
+@media(max-width:950px){.hub-home .afaq-about-2026 .afaq-final-about-cards.academy-home-services-twelve{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:480px){.hub-home .afaq-about-2026 .afaq-final-about-cards.academy-home-services-twelve{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.hub-home .foot-v10-promo.academy-football-wide{display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;box-sizing:border-box;overflow:hidden;border:3px solid #d8b76c!important;border-radius:20px!important;background:#102b46!important}
+.hub-home .foot-v10-promo.academy-football-wide>.academy-football-frame{display:block!important;position:relative;width:100%!important;max-width:none!important;box-sizing:border-box;padding:0!important;background:#103d36;border:5px solid #204c43;border-radius:15px;overflow:hidden}
+.hub-home .academy-football-frame>img{display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:900/470;object-fit:contain}
+.hub-home .academy-football-balls{position:absolute;inset-inline:0;display:block!important;padding:4px 0!important;background:linear-gradient(90deg,#10382de8,#1f644de8,#10382de8);color:#fff;text-align:center;white-space:nowrap;overflow:hidden;font-size:clamp(15px,2.4vw,30px);line-height:1.25;pointer-events:none}
+.hub-home .academy-football-balls--top{top:0}.hub-home .academy-football-balls--bottom{bottom:0}
+.hub-home .foot-v10-promo.academy-football-wide>div:not(.academy-football-frame){align-items:center;text-align:center;width:100%;box-sizing:border-box}
+.hub-home .academy-discovery-closed{padding:18px;border:1px dashed #b28c48;border-radius:12px;background:#fff5db;color:#6c4b13;text-align:center;font-weight:800}
+.hub-home .afaq-promo-area[data-academy-discovery-closed="true"] .afaq-promo-two-sides{display:none!important}

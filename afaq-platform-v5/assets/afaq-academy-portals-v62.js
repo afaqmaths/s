@@ -162,6 +162,10 @@ function enrichHomeServices(home){
  homeServiceCard('الأخبار والمستجدات','تنبيهات المنصة والأخبار العامة والعلمية والرياضية.','مستجدات','▣','purple','data-academy-service="news"','عرض الأخبار')+
  '</div></details>';
  grid.insertAdjacentElement('afterend',more);
+ const extraGrid=more.querySelector('.afaq-about-rich-cards');
+ [...extraGrid.children].slice(0,2).forEach(card=>grid.appendChild(card));
+ grid.classList.add('academy-home-services-twelve');
+ [...grid.children].forEach((card,i)=>{const number=card.querySelector('.afaq-about-card-index');if(number)number.textContent=String(i+1).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);});
  const audience=home.querySelector('.afaq-about-audiences [data-route="afaq_directory"]');if(audience){audience.removeAttribute('data-route');audience.setAttribute('data-academy-service','subjects');audience.textContent='تعرّف على جميع بوابات المناهج ↗';}
 }
 
@@ -185,7 +189,7 @@ hubHome=function(...args){
   const group=tiles.querySelector('.hub-gate-grid');
   if(group)group.querySelectorAll('[data-route="learning"],[data-route="library"],[data-route="fun"],[data-route="contests"],[data-route="teaching_initiatives"]').forEach(n=>{n.dataset.route=PAGE+'math';});
  }
- const honor=home.querySelector('.afaq-honor-board'),discovery=home.querySelector('.afaq-promo-area');if(honor&&discovery&&!honor.contains(discovery))discovery.before(honor);
+ const discovery=home.querySelector('.afaq-promo-area');
  const scientific=home.querySelector('#afaq-scientific');
  if(scientific&&typeof window.afaqTeacherInitiativesSummary==='function'){const summary=document.createElement('div');summary.innerHTML=window.afaqTeacherInitiativesSummary();scientific.replaceWith(summary.firstElementChild);}
  const teacher=home.querySelector('.afaq-teacher-initiatives');if(teacher&&!teacher.querySelector('[data-academy-initiatives-entry]')){const h=teacher.querySelector('.afaq-initiatives-main-heading');if(h)h.insertAdjacentHTML('beforeend','<button type="button" class="primary" data-academy-initiatives data-academy-initiatives-entry>مبادرات الأستاذ سعيد البريكي — العرض الكامل في بوابة الرياضيات</button>');}
@@ -195,8 +199,23 @@ hubHome=function(...args){
  const intro=home.querySelector('.afaq-final-intro-copy');if(intro){const main=intro.closest('.afaq-final-intro-main');if(main){main.querySelector('.afaq-final-intro-illustration')?.remove();main.classList.add('afaq-intro-text-only');}const h=intro.querySelector('h2');if(h)h.textContent='ما هي أكاديمية آفاق التعليمية وآفاق ماثس الرياضية؟';const paragraphs=intro.querySelectorAll(':scope > p');if(paragraphs[0]){paragraphs[0].textContent='أكاديمية آفاق التعليمية بوابة معرفية عُمانية تجمع المواد التعليمية في صفحات مستقلة، وتحافظ على خدمات آفاق ماثس الرياضية المتخصصة. تتدرج البوابات في بناء المهارات من المفاهيم الأساسية إلى الأنشطة العملية والاختبارات والمشروعات المرتبطة بالحياة اليومية، مع تطوير المواد واعتمادها تباعًا. تضم الأكاديمية مكتبة علمية وتاريخية، ومكتبة للاستماع والوسائط، وألعابًا ومسابقات تحفيزية، ومساحات للتواصل والشراكة بين الطالب وولي الأمر والمدرسة.';paragraphs[0].classList.add('afaq-intro-full-paragraph');}paragraphs[1]?.remove();paragraphs[2]?.remove();const academyEntry=intro.querySelector('.afaq-about-primary-actions [data-route="afaq_directory"]');if(academyEntry){academyEntry.removeAttribute('data-route');academyEntry.setAttribute('data-academy-service','subjects');academyEntry.textContent='دخول أكاديمية آفاق التعليمية';}const mathsEntry=intro.querySelector('.afaq-about-primary-actions [data-route="learning"]');if(mathsEntry){mathsEntry.dataset.route=PAGE+'math';mathsEntry.textContent='دخول آفاق ماثس الرياضية';}}
  const aboutHeading=home.querySelector('.afaq-about-block-heading h3');if(aboutHeading)aboutHeading.textContent='ماذا تجد في أكاديمية آفاق التعليمية وآفاق ماذس الرياضية؟';
  const aboutSub=home.querySelector('.afaq-about-block-heading>p');if(aboutSub)aboutSub.textContent='تعرّف على أبرز الخدمات التعليمية والمعرفية، وانتقل مباشرة إلى القسم المناسب، أو افتح المزيد من خدمات الأكاديمية.';
+ const about=home.querySelector('.afaq-final-introduction.afaq-about-2026');
+ const directorySection=home.querySelector('#academy-subject-directory');
+ if(about&&directorySection){
+  directorySection.before(about);
+  const fold=document.createElement('details');fold.className='academy-home-directory-fold';
+  const summary=document.createElement('summary');summary.textContent='استعرض بوابات المناهج التعليمية';fold.append(summary,directorySection);about.appendChild(fold);
+ }
+ const news=home.querySelector('.afaq-final-news-block');
+ if(about&&news)about.after(news);
+ const football=home.querySelector('.foot-v10-promo');
+ if(football){football.classList.add('academy-football-wide');const image=football.querySelector(':scope > img');if(image){const frame=document.createElement('div');frame.className='academy-football-frame';image.replaceWith(frame);frame.appendChild(image);for(const side of ['top','bottom']){const balls=document.createElement('div');balls.className='academy-football-balls academy-football-balls--'+side;balls.setAttribute('aria-hidden','true');balls.textContent='⚽　⚽　⚽　⚽　⚽　⚽　⚽';frame.appendChild(balls);}}if(discovery)football.after(discovery);}
+ if(discovery){const closed=academyDiscoveryClosed();discovery.dataset.academyDiscoveryClosed=String(closed);if(closed){discovery.querySelector('.afaq-promo-two-sides')?.remove();const p=discovery.querySelector('.afaq-promo-title p');if(p)p.textContent='توقف مؤقت خلال فترة الاختبارات، من 20 إلى 27 ديسمبر 2026، ويعاد فتح القسم في 28 ديسمبر.';const message=document.createElement('div');message.className='academy-discovery-closed';message.setAttribute('role','status');message.textContent='🔒 مغلق مؤقتًا — تمنياتنا لجميع الطلبة بالتوفيق والنجاح في الاختبارات.';discovery.appendChild(message);}}
  return mount.innerHTML;
 };
+function academyDiscoveryClosed(now=Date.now()){return now>=Date.parse('2026-12-20T00:00:00+04:00')&&now<Date.parse('2026-12-28T00:00:00+04:00');}
+let discoveryWasClosed=academyDiscoveryClosed();
+setInterval(()=>{const closed=academyDiscoveryClosed();if(closed!==discoveryWasClosed){discoveryWasClosed=closed;if(state.page==='home')render();}},15000);
 const mathLinks=[
  ['learning','التعليم والتعلّم','الدروس والصفوف والمشاغل','📚'],['work','أوراق عمل الرياضيات','الأوراق ونماذج الإجابة','▤'],['library','مكتبة الرياضيات','الكتب والعلماء والتاريخ الرياضي','📖'],['teaching_initiatives','المبادرات الرياضية','خلاط الرياضيات والأنشطة المبتكرة','💡'],['contests','الألعاب والمسابقات','نجوم آفاق والتحديات','🏆'],['fun','المرح والتسلية','ألغاز وألعاب الرياضيات','✦'],['audio','مكتبة الاستماع','المواد الصوتية','♫'],['afaq_directory','خريطة الرياضيات','جميع المسارات الأصلية','🧭']
 ];
@@ -338,7 +357,7 @@ document.addEventListener('click',ev=>{
   else if(changeSlide.dataset.academyCycle==='pause')homePaused=!homePaused;
   paintHomeSlide(row,true);return;
  }
- const service=ev.target.closest('[data-academy-service]');if(service&&state.page==='home'){const target={subjects:'#academy-subject-directory',honor:'.afaq-honor-board',news:'.afaq-final-news-block'}[service.dataset.academyService];if(target)document.querySelector('#app '+target)?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ const service=ev.target.closest('[data-academy-service]');if(service&&state.page==='home'){const target={subjects:'#academy-subject-directory',honor:'.afaq-honor-board',news:'.afaq-final-news-block'}[service.dataset.academyService];if(target){const node=document.querySelector('#app '+target);const fold=node?.closest('details');if(fold)fold.open=true;node?.scrollIntoView({behavior:'smooth',block:'start'});}return}
  const initiativeEntry=ev.target.closest('[data-academy-initiatives]');if(initiativeEntry){route(PAGE+'math',false);document.getElementById('academy-math-initiatives')?.scrollIntoView({behavior:'smooth',block:'start'});return}
  const a=ev.target.closest('[data-academy-manage]');if(a){manage(a.dataset.academyManage);return}
  const b=ev.target.closest('[data-academy-staff]');if(b){openStaff(b.dataset.academyStaff);return}
