@@ -1,7 +1,7 @@
 'use strict';
 const STUDY_API='https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-learning-paths';
 const studyEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const studyStaff=()=>['supervisor','supervisor_assistant','director','deputy'].includes(auth.user?.role);
+const studyStaff=()=>['supervisor','supervisor_assistant','director','deputy','teacher'].includes(auth.user?.role);
 async function studyRequest(action,data={}){
  const token=auth.token||sessionStorage.getItem('afaq_access_token_v2')||'';
  const r=await fetch(STUDY_API,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...data}),cache:'no-store'});
