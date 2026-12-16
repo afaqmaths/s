@@ -159,7 +159,7 @@ window.afaqEnterTeacherWorkspace=function(){
  teaching=true;teachToken=auth.token;auth.section='overview';route('dashboard');return true;
 };
 const teacherRoutes=[['overview','الرئيسية'],[SECTION,'ورشة التحضير'],['staff_hub','التخطيط وملف المعلم'],['students','التقويم الفردي'],['official_register','سجل الرصد الفعلي'],['class_results','كشوف الشعب والشهادات'],['study_reports','التغذية الراجعة'],['companion_register','السجل المصاحب'],['school_live_schedule','الحصص المباشرة'],['hub_print','الطباعة والشهادات'],['hub_apps','التطبيقات']];
-const ownerTeacher=()=>auth.user?.role==='supervisor'&&!!auth.token;
+const ownerTeacher=()=>['supervisor','teacher'].includes(auth.user?.role)&&!!auth.token;
 const personalGroups=[
  ['التخطيط والتحضير','▤',[['tab',SECTION,'منظومة آفاق للدروس'],['work','annual','الخطة السنوية'],['work','term','الخطة الفصلية'],['work','motto','ميثاق المعلم'],['work','goals','أهداف إجادة'],['work','initiatives','المبادرات المهنية']]],
  ['التدريس والمصادر','▦',[['work','resources','مصادر التعلم'],['work','exams','بنك الاختبارات'],['tab','school_live_schedule','الحصص المباشرة والمواعيد'],['tab','hub_apps','التطبيقات التعليمية']]],
@@ -168,8 +168,8 @@ const personalGroups=[
 ];
 function ownerTeacherHome(){
  const button=([kind,id,label])=>'<button class="outline" type="button" '+(kind==='work'?'data-hub-staff':'data-tab')+'="'+safe(id)+'">'+safe(label)+'</button>';
- const profile='<section class="lp56-home"><h2>الأستاذ سعيد بن جمعة البريكي <span dir="ltr" style="font-size:.8em">1MA4</span></h2><p>معلم الرياضيات — مدرسة الحسين بن علي للتعليم الأساسي</p><p>الشعب: السادس / ٤، السادس / ٥، السادس / ٦ • العام الدراسي ٢٠٢٦ / ٢٠٢٧</p><small>ملف المعلم مرتبط بحساب المشرف الحالي؛ رمز الدخول المستقل غير مفعّل بعد.</small></section>';
- return '<div class="container" dir="rtl">'+ssBanner('الملف المهني للمعلم','الأعمال التعليمية والتقويمية القائمة — مصدر بيانات واحد')+profile+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0">'+personalGroups.map(([title,icon,items])=>'<section class="panel" style="border:1px solid #c5d9e7;border-radius:14px;padding:14px"><h3>'+icon+' '+safe(title)+'</h3><div style="display:grid;gap:7px">'+items.map(button).join('')+'</div></section>').join('')+'</div><details class="panel"><summary>الدروس المحفوظة — فتح وتحرير</summary>'+(ssState.loadedYear===ssState.year?ssState.records.filter(r=>r.record_type==='lesson_plan'&&!ssIsLessonSample(r)).sort(ssCurriculumSort).map(r=>'<article class="lp56-section"><h3>'+safe(r.title)+'</h3><button type="button" data-afaq-teach-edit="'+safe(r.id)+'">تحرير التحضير</button> <button type="button" data-lp56-open="'+safe(r.id)+'">عرض وإدارة الحصة</button></article>').join(''):'<p>جارٍ جلب الدروس…</p>')+'</details><button class="outline" data-afaq-teaching="exit" type="button">العودة إلى حساب المشرف</button></div>';
+ const profile='<section class="lp56-home"><h2>الأستاذ سعيد بن جمعة البريكي <span dir="ltr" style="font-size:.8em">1MA4</span></h2><p>معلم الرياضيات — مدرسة الحسين بن علي للتعليم الأساسي</p><p>الشعب: السادس / ٤، السادس / ٥، السادس / ٦ • العام الدراسي ٢٠٢٦ / ٢٠٢٧</p><small>الأعمال مرتبطة بالسجلات الأصلية والصلاحيات المخصصة للمعلم.</small></section>';
+ return '<div class="container" dir="rtl">'+ssBanner('الملف المهني للمعلم','الأعمال التعليمية والتقويمية القائمة — مصدر بيانات واحد')+profile+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0">'+personalGroups.map(([title,icon,items])=>'<section class="panel" style="border:1px solid #c5d9e7;border-radius:14px;padding:14px"><h3>'+icon+' '+safe(title)+'</h3><div style="display:grid;gap:7px">'+items.map(button).join('')+'</div></section>').join('')+'</div><details class="panel"><summary>الدروس المحفوظة — فتح وتحرير</summary>'+(ssState.loadedYear===ssState.year?ssState.records.filter(r=>r.record_type==='lesson_plan'&&!ssIsLessonSample(r)).sort(ssCurriculumSort).map(r=>'<article class="lp56-section"><h3>'+safe(r.title)+'</h3><button type="button" data-afaq-teach-edit="'+safe(r.id)+'">تحرير التحضير</button> <button type="button" data-lp56-open="'+safe(r.id)+'">عرض وإدارة الحصة</button></article>').join(''):'<p>جارٍ جلب الدروس…</p>')+'</details><button class="outline" data-afaq-teaching="exit" type="button">العودة إلى الحساب</button></div>';
 }
 const teacherNav=()=>'<div class="hub-staff-nav">'+teacherRoutes.map(([id,label])=>'<button type="button" data-tab="'+id+'" class="'+(auth.section===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
 hubStaffNav=function(){return teaching&&allowed()?teacherNav():prevNav()};
@@ -177,14 +177,14 @@ hubStaffDashboard=function(){
  if(!allowed())return prevDash();
  if(!teaching)return prevDash()+'<section class="lp56-home"><h2>حساب المعلم</h2><p>واجهة أعمال التدريس ضمن الجلسة الحالية للمشرف.</p><button type="button" class="primary" data-afaq-teaching="enter">الدخول إلى صفحة المعلم</button></section>';
  if(ownerTeacher())return ownerTeacherHome();
- return '<div class="container">'+ssBanner('صفحة المعلم','تحضير الدروس • التدريس • الدرجات • الطباعة')+teacherNav()+'<section class="lp56-home"><h2>منظومة آفاق للدروس</h2><p>دروسك المحفوظة في ورشة التحضير، وحساب Lovable.</p><button class="primary" type="button" data-tab="'+SECTION+'">ورشة التحضير ومكتبة الدروس</button> <a target="_blank" rel="noopener noreferrer" href="https://lovable.dev/">حساب Lovable</a></section><h3>آخر الدروس المحفوظة</h3>'+ (ssState.loadedYear===ssState.year?ssState.records.filter(r=>r.record_type==='lesson_plan'&&!ssIsLessonSample(r)).sort(ssCurriculumSort).map(r=>'<article class="lp56-section"><h3>'+safe(r.title)+'</h3><button type="button" data-afaq-teach-edit="'+safe(r.id)+'">تحرير التحضير</button> <button type="button" data-lp56-open="'+safe(r.id)+'">عرض وإدارة الحصة</button></article>').join(''):'<p>جارٍ جلب الدروس…</p>')+'<button class="outline" data-afaq-teaching="exit" type="button">العودة إلى حساب المشرف</button></div>';
+ return '<div class="container">'+ssBanner('صفحة المعلم','تحضير الدروس • التدريس • الدرجات • الطباعة')+teacherNav()+'<section class="lp56-home"><h2>منظومة آفاق للدروس</h2><p>دروسك المحفوظة في ورشة التحضير، وحساب Lovable.</p><button class="primary" type="button" data-tab="'+SECTION+'">ورشة التحضير ومكتبة الدروس</button> <a target="_blank" rel="noopener noreferrer" href="https://lovable.dev/">حساب Lovable</a></section><h3>آخر الدروس المحفوظة</h3>'+ (ssState.loadedYear===ssState.year?ssState.records.filter(r=>r.record_type==='lesson_plan'&&!ssIsLessonSample(r)).sort(ssCurriculumSort).map(r=>'<article class="lp56-section"><h3>'+safe(r.title)+'</h3><button type="button" data-afaq-teach-edit="'+safe(r.id)+'">تحرير التحضير</button> <button type="button" data-lp56-open="'+safe(r.id)+'">عرض وإدارة الحصة</button></article>').join(''):'<p>جارٍ جلب الدروس…</p>')+'<button class="outline" data-afaq-teaching="exit" type="button">'+(auth.user?.role==='teacher'?'العودة إلى إعدادات حساب المعلم':'العودة إلى حساب المشرف')+'</button></div>';
 };
 staffPanel=function(){
  if(teaching&&allowed()&&!teacherRoutes.some(([id])=>id===auth.section))auth.section='overview';
  return prevPanel.apply(this,arguments);
 };
 render=function(){
- if(teachToken!==auth.token){teachToken=auth.token;teaching=false}
+ if(teachToken!==auth.token){teachToken=auth.token;teaching=auth.user?.role==='teacher'}
  if(publishedToken!==auth.token){publishedToken=auth.token;published=[];publishedLoaded=false;publishedBusy=false;publishedError=''}
  const result=prevRender.apply(this,arguments);
  if(teaching&&allowed()&&state.page==='dashboard'&&auth.section==='overview'&&ssState.loadedYear!==ssState.year&&!ssState.loading&&!ssState.error)Promise.resolve().then(()=>{if(teaching&&!ssState.loading&&ssState.loadedYear!==ssState.year)void ssLoadRecords()});
@@ -196,7 +196,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('#afaqImportLesson')){ev.preventDefault();importLesson()}
  if(ev.target.closest('[data-afaq-feed-refresh]'))void loadFeed(true);
  const b=ev.target.closest('[data-afaq-teaching]');
- if(b&&allowed()){teaching=b.dataset.afaqTeaching==='enter';teachToken=auth.token;auth.section='overview';render();}
+ if(b&&allowed()){if(auth.user?.role==='teacher'&&b.dataset.afaqTeaching==='exit'){location.href='teacher.html';return}teaching=b.dataset.afaqTeaching==='enter';teachToken=auth.token;auth.section='overview';render();}
 });
 
 let projectDraft=[],projectImportBusy=false,projectPreviewSource='',projectPreviewToken='',projectPreviewYear='';
