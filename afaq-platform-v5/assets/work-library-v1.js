@@ -4,9 +4,9 @@ const WORK_API_URL='https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-w
 const WORK_STORAGE_ORIGIN='https://xcwuwflggiwkehzquugz.supabase.co';
 const workState={token:'',data:null,loaded:false,loading:false,attempted:false,tab:'worksheets',status:'',statusError:false,previewStudent:false,generation:0};
 const workEsc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const workSuperUser=()=>auth.user?.role==='supervisor';
+const workSuperUser=()=>['supervisor','teacher'].includes(auth.user?.role);
 const workSuper=()=>workSuperUser()&&!workState.previewStudent;
-const workStaff=()=>!workState.previewStudent&&['supervisor','supervisor_assistant','director','deputy','it_viewer'].includes(auth.user?.role);
+const workStaff=()=>!workState.previewStudent&&['supervisor','supervisor_assistant','director','deputy','it_viewer','teacher'].includes(auth.user?.role);
 const workDocCount=(item,role)=>(workState.data?.documents||[]).filter(x=>x.item_id===item.id&&x.doc_role===role).length;
 const workLessons=()=>workState.data?.lessons||[];
 const workItems=()=>workState.data?.items||[];
@@ -90,18 +90,18 @@ dashboard=function(){
  return html+'<section class="container work-dashboard-shortcut"><div><h3>📚 '+title+'</h3><p>'+text+
   '</p></div><div class="work-dashboard-buttons"><button type="button" class="primary" data-route="work">'+
   (workSuper()?'فتح إدارة مهام العمل':'فتح مهام العمل')+'</button>'+
-  (workSuperUser()?'<button type="button" class="work-preview-button" data-work-preview-launch="student">🧑‍🎓 معاينة أوراق العمل كطالب</button>':'')+
+  (workSuperUser()&&auth.user?.role!=='teacher'?'<button type="button" class="work-preview-button" data-work-preview-launch="student">🧑‍🎓 معاينة أوراق العمل كطالب</button>':'')+
   '</div></section>';
 };
 function workTabs(){
  const entries=[['worksheets','📗 أوراق عمل الصف السادس'],['student_tasks','📝 مهام الطلاب'],
- ...(workStaff()?[['management_tasks','🏫 مهام الإدارة المدرسية']]:[])];
+ ...(workStaff()&&auth.user?.role!=='teacher'?[['management_tasks','🏫 مهام الإدارة المدرسية']]:[])];
  return '<nav class="work-tabs" aria-label="أقسام مهام العمل">'+entries.map(([key,label])=>
   '<button type="button" data-work-tab="'+key+'" class="'+(workState.tab===key?'work-tab-active':'')+'">'+label+'</button>').join('')+'</nav>';
 }
 function workDocLink(doc){
  return '<span class="work-file-chip"><button type="button" class="work-open-file" data-work-open="'+workEsc(doc.id)+'" title="فتح أو تنزيل الملف">📎 '+workEsc(doc.file_name)+'</button>'+
- (workSuper()?'<button type="button" class="work-delete-mini" data-work-delete-file="'+workEsc(doc.id)+'" aria-label="حذف الملف">×</button>':'')+'</span>';
+ (workSuper()&&auth.user?.role!=='teacher'?'<button type="button" class="work-delete-mini" data-work-delete-file="'+workEsc(doc.id)+'" aria-label="حذف الملف">×</button>':'')+'</span>';
 }
 function workUploadButton(item,role){
  if(!workSuper())return '';
@@ -128,7 +128,7 @@ function workVideoCell(item){
  const docs=workDocuments().filter(d=>d.item_id===item.id&&d.doc_role==='video');
  const links=workVideos().filter(d=>d.item_id===item.id);
  const linksHtml=links.map(v=>'<span class="work-file-chip"><a href="'+workEsc(v.url)+'" target="_blank" rel="noopener noreferrer">▶️ '+workEsc(v.title)+'</a>'+
-  (workSuper()?'<button type="button" class="work-delete-mini" data-work-delete-video="'+workEsc(v.id)+'" aria-label="حذف رابط الفيديو">×</button>':'')+'</span>').join('');
+  (workSuper()&&auth.user?.role!=='teacher'?'<button type="button" class="work-delete-mini" data-work-delete-video="'+workEsc(v.id)+'" aria-label="حذف رابط الفيديو">×</button>':'')+'</span>').join('');
  return '<div class="work-cell-files">'+docs.map(workDocLink).join('')+linksHtml+
   (!docs.length&&!links.length?'<span class="work-empty">لا يوجد فيديو بعد</span>':'')+
   (workSuper()?workUploadButton(item,'video')+
@@ -145,7 +145,7 @@ function workSettings(item){
   '<label class="work-check"><input type="checkbox" name="published" '+(item.published?'checked':'')+'> نشر المهمة والملفات للفئة المخصصة</label>'+
   ssAnswerSchedule(item)+
   '<button type="submit" class="primary">💾 حفظ إعدادات '+name+'</button> '+
-  '<button type="button" class="work-danger" data-work-delete-item="'+workEsc(item.id)+'">حذف '+name+' ومرفقاتها</button>'+
+  (auth.user?.role==='teacher'?'':'<button type="button" class="work-danger" data-work-delete-item="'+workEsc(item.id)+'">حذف '+name+' ومرفقاتها</button>')+
   '</form></details>';
 }
 function workItemName(item){
@@ -253,7 +253,7 @@ function workPage(){
   workState.loading=false;workState.attempted=false;workState.status='';
   workState.previewStudent=false;workState.generation++;
  }
- if(!workStaff()&&workState.tab==='management_tasks')workState.tab='worksheets';
+ if((!workStaff()||auth.user?.role==='teacher')&&workState.tab==='management_tasks')workState.tab='worksheets';
  if(auth.user&&!workState.attempted){
   workState.attempted=true;
   Promise.resolve().then(()=>workRefresh());
