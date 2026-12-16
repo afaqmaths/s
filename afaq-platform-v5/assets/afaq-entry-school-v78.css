@@ -1,0 +1,39 @@
+/* Responsive school-entry directory, scoped to homepage only. */
+.hub-home .v78-entry{width:100%;direction:rtl;box-sizing:border-box;color:var(--ink,#19344e)}
+.hub-home .v78-intro{margin:0 0 14px;text-align:center;color:#46617c;font-weight:700}
+.hub-home .v78-grid.hub-gate-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:start!important}
+.hub-home .v78-card,.hub-home .v78-action.hub-gate{position:relative;border:1px solid #c6d7e7!important;border-radius:15px!important;background:linear-gradient(145deg,#fff,#f1f7fc)!important;color:#19344e!important;min-width:0!important;box-shadow:0 3px 12px #23456b12}
+.hub-home .v78-card{margin:0!important;padding:0!important;overflow:hidden}
+.hub-home .v78-card[open]{grid-column:1/-1;border-color:#3f749e!important}
+.hub-home .v78-card>summary,.hub-home .v78-action.hub-gate{display:flex!important;position:relative;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px 12px!important;min-height:130px!important;box-sizing:border-box;width:100%;cursor:pointer;list-style:none}
+.hub-home .v78-card>summary::-webkit-details-marker{display:none}
+.hub-home .v78-card>summary strong,.hub-home .v78-action>strong{font-size:1.12rem!important;color:#153a61!important;font-weight:850}
+.hub-home .v78-card>summary small,.hub-home .v78-description{color:#4c657d!important;font-size:.84rem!important;line-height:1.5}
+.hub-home .v78-icon{font-size:26px!important;line-height:1.1}
+.hub-home .v78-num{position:absolute;inset-block-start:10px;inset-inline-start:12px;font-size:11px!important;color:#67819a;font-weight:800}
+.hub-home .v78-chevron{position:absolute;inset-inline-end:13px;inset-block-start:12px;color:#507b9d}
+.hub-home .v78-card[open]>summary{min-height:94px!important;border-bottom:1px solid #d4e1eb}
+.hub-home .v78-body{padding:16px!important;background:#fff}
+.hub-home .v78-body p{color:#38536d;margin:0 0 10px;font-size:.88rem}
+.hub-home .v78-school-list{display:grid;gap:8px}
+.hub-home .v78-school{border:1px solid #d9e5ed;border-radius:10px;padding:8px 12px;margin:0;background:#f7fafc}
+.hub-home .v78-school summary{font-weight:800;cursor:pointer;color:#234e75;padding:7px 0}
+.hub-home .v78-school .v78-school{margin:8px 0;background:white}
+.hub-home .v78-mini-grid.hub-gate-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;gap:8px!important;margin:10px 0}
+.hub-home .v78-mini.hub-gate{display:flex!important;flex-direction:column;justify-content:center;align-items:center;min-height:65px!important;padding:10px!important;border:1px solid #b7cee2!important;background:#eef6fd!important;border-radius:9px!important;color:#153d66!important}
+.hub-home .v78-mini span{font-size:.76rem;color:#4c657d!important}
+.hub-home .v78-selects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hub-home .v78-selects label{display:grid;gap:6px;font-weight:750;color:#294a69;font-size:.88rem}
+.hub-home .v78-selects select{width:100%;min-width:0;padding:10px;border:1px solid #b7cce0;border-radius:8px;background:#fff;color:#1a3856;font:inherit}
+.hub-home .v78-code{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#ecf4fd;padding:12px;border-radius:10px;margin:12px 0}
+.hub-home .v78-code strong{font-size:1.5rem;font-family:system-ui,sans-serif;color:#164578;letter-spacing:.04em}
+.hub-home .v78-pending{display:inline-block;background:#f5eee0;color:#765a27;font-size:.78rem;border-radius:7px;padding:5px 9px;margin:4px 0}
+.hub-home .v78-teacher-ids,.hub-home .v78-grades{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}
+.hub-home .v78-teacher-ids button,.hub-home .v78-grades>span{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid #cbdae7;border-radius:8px;background:#fff;color:#244866;padding:8px;min-width:0;font:inherit}
+.hub-home .v78-teacher-ids button[aria-pressed=true]{background:#dbeefb;border-color:#2e75a4}
+.hub-home .v78-teacher-ids small,.hub-home .v78-grades small{font-size:.7rem;color:#60748a}
+.hub-home .v78-note{margin-top:12px!important}
+.hub-home .v78-parent.hub-gate-grid{display:flex!important;justify-content:center;margin-top:12px}
+.hub-home .v78-parent .v78-mini{max-width:380px;width:100%}
+@media(max-width:720px){.hub-home .v78-grid.hub-gate-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hub-home .v78-selects{grid-template-columns:1fr}.hub-home .v78-teacher-ids,.hub-home .v78-grades{grid-template-columns:repeat(3,minmax(0,1fr))}.hub-home .v78-card>summary,.hub-home .v78-action.hub-gate{min-height:115px!important}}
+@media(max-width:380px){.hub-home .v78-grid.hub-gate-grid{grid-template-columns:1fr!important}}
