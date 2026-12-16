@@ -135,6 +135,7 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 @media(max-width:1100px){#academy-subject-directory .academy-curriculum-strip{grid-template-columns:repeat(11,minmax(90px,1fr))!important;overflow-x:auto;padding-bottom:7px}.hub-home .afaq-national-top-row.academy-home-carousel{grid-template-columns:minmax(130px,22%) minmax(0,1fr) minmax(130px,22%)!important}.academy-home-slide>.academy-theme-pair{grid-template-columns:minmax(130px,28.2%) minmax(0,1fr)!important}}
 @media(max-width:540px){.hub-home .afaq-national-top-row.academy-home-carousel{grid-template-columns:minmax(85px,23%) minmax(0,1fr) minmax(85px,23%)!important;column-gap:6px!important}.academy-home-slide>.academy-theme-pair{grid-template-columns:minmax(85px,30%) minmax(0,1fr)!important;gap:6px!important}.academy-urgent-copy{padding:4px}.academy-urgent-copy strong{font-size:13px}.academy-urgent-copy small,.academy-urgent-copy a,.academy-urgent-copy button{font-size:10px}}
 
-/* V88: full-width introduction, without illustration or vacant column. */
-.hub-home .afaq-final-intro-main.afaq-intro-text-only{display:block!important;grid-template-columns:1fr!important;min-height:0!important}
-.hub-home .afaq-intro-text-only>.afaq-final-intro-copy{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box}
+/* V89: one continuous full-width introduction on the academy home page. */
+.hub-home .afaq-about-2026 .afaq-final-intro-main.afaq-intro-text-only{display:block!important;grid-template-columns:minmax(0,1fr)!important;min-height:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}
+.hub-home .afaq-about-2026 .afaq-intro-text-only>.afaq-final-intro-copy{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box}
+.hub-home .afaq-about-2026 .afaq-intro-text-only>.afaq-final-intro-copy>p.afaq-intro-full-paragraph{display:block;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box;align-self:stretch!important;direction:rtl;text-align:justify!important;text-align-last:right;white-space:normal;overflow-wrap:break-word;text-wrap:wrap}
