@@ -217,10 +217,8 @@ async function remove(id){
 }
 function printHonor(s){
  if(!s||!openNow())return alert('انتهت فترة إتاحة لوحة الشرف.');
- const p=window.open('','_blank');if(!p)return alert('اسمح بفتح نافذة الطباعة.');
  const rank=Number.isInteger(s.rank)&&s.rank>0?'المركز '+s.rank:'';
- const title=category(s.category_code).title;
- p.document.open();p.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة تقدير — '+e(s.student_name)+'</title><style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#183b60;text-align:center;margin:0;background:white}.cert{border:8px double #b28c45;padding:22mm 12mm;min-height:160mm;border-radius:10px}h1{font-size:38px;color:#99712e;margin:12px}h2{font-size:30px;margin:18px}p{font-size:18px;line-height:1.7}.rank{display:inline-block;background:#f8e9bb;padding:8px 22px;border-radius:20px;font-weight:bold}.foot{font-size:14px;color:#586b7f;margin-top:25px}button{padding:10px 20px;margin:10px}@media print{button{display:none}}</style></head><body><button id="print">طباعة / حفظ PDF</button><article class="cert"><p>أكاديمية آفاق التعليمية — آفاق ماثس الرياضية</p><h1>شهادة تقدير</h1><p>تقديرًا للتميز والجهد والمثابرة، تُمنح هذه الشهادة للطالب</p><h2>'+e(s.student_name)+'</h2><p>'+e(title)+'</p>'+(rank?'<p class="rank">'+e(rank)+'</p>':'')+'<p>'+e(s.achievement||'تقديرًا لتميزه وإنجازه')+'</p><div class="foot">معلم الرياضيات : سعيد بن جمعة بن عبدالله البريكي<br>العام الدراسي 2026 / 2027 — الفصل الأول<br>شهادة تقدير صفية من لوحة الشرف، وليست شهادة نتائج رسمية</div></article></body></html>');p.document.close();p.document.getElementById('print').onclick=()=>p.print();
+ window.AfaqCertificate.print({...window.AfaqCertificate.defaults(),name:s.student_name,section:s.class_name||'',activity:category(s.category_code).title,reason:[rank,s.achievement||'تقديرًا لتميزه وإنجازه','شهادة تقدير صفية من لوحة الشرف، وليست شهادة نتائج رسمية.'].filter(Boolean).join('\n')});
 }
 async function showHonorBasis(id){
  if(!gradeAccess())return alert('تفاصيل الدرجات متاحة للمعلم والمشرف فقط.');

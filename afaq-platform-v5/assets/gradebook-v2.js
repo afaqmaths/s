@@ -112,7 +112,7 @@ function gbCertificate(p,mode='prediction'){
  const questionRows=[1,2].map(n=>'<tr><td>السؤال القصير '+(n===1?'الأول':'الثاني')+'</td><td>'+gbNum(a['short'+n+'_score'])+' / ٥</td></tr>').join('');
  const comparison=final?'<p class="gb-cert-compare">المتوقع قبل النهائي: '+gbNum(a.estimated_total)+
   ' / ١٠٠ • الفعلي بعد النهائي: '+gbNum(total)+' / ١٠٠ • الفرق: '+gbSigned(a.difference)+'</p>':'';
- return '<section class="gb-certificate '+(final?'gb-cert-actual':'gb-cert-prediction')+
+ const oldMarkup='<section class="gb-certificate '+(final?'gb-cert-actual':'gb-cert-prediction')+
   '" id="afaqSchoolGradeCertificate-'+mode+'" dir="rtl">'+
  '<div class="gb-flag"><span></span><span></span><span></span></div>'+
  '<div class="gb-cert-head"><div class="gb-icon" aria-hidden="true">🏆</div>'+
@@ -156,6 +156,10 @@ function gbCertificate(p,mode='prediction'){
  '<div class="gb-cert-signatures"><div><b>الإعداد والإشراف</b>'+
  '<strong>الأستاذ سعيد بن جمعة بن عبدالله البريكي</strong></div>'+
  '<div><b>مدير المدرسة</b><strong>الأستاذ عبد الله بن علي العيسائي</strong></div></div></section>';
+ const temp=document.createElement('div');temp.innerHTML=oldMarkup;
+ const pick=sel=>temp.querySelector(sel)?.outerHTML||'';
+ const detail=pick('.gb-cert-content')+pick('.gb-cert-compare')+pick('.gb-cert-legal');
+ return window.AfaqCertificate.preview({...window.AfaqCertificate.defaults(),orientation:'portrait',title:final?'شهادة النتيجة الفعلية بعد الاختبار النهائي':'شهادة النتيجة المتوقعة قبل الاختبار النهائي',name:st.full_name||st.display_name||'الطالب',section:(st.class_name||'الصف السادس')+' • الرقم في الشعبة: '+(st.serial_no??'—')+' • تاريخ الاعتماد: '+date,activity:'نتائج الرياضيات',reason:gbPraise(total),detailHtml:detail},'afaqSchoolGradeCertificate-'+mode);
 }
 function gbShareText(p,mode){
  const a=p?.assessment,student=p?.student||{},isFinal=mode==='final';
@@ -442,6 +446,7 @@ function gbPrint(mode='prediction'){
  const certificate=document.getElementById('afaqSchoolGradeCertificate-'+mode);
  if(!certificate)return;
  const orientation=document.getElementById('gbOrientation-'+mode)?.value||'portrait';
+ if(certificate.querySelector('.ac53-paper'))return window.AfaqCertificate.printNode(certificate,orientation);
  if(typeof staffSuitePrint==='function'){
   staffSuitePrint(certificate,'certificate',orientation);return
  }

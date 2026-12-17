@@ -949,6 +949,7 @@ function hubPaper(){
  '<footer>الإعداد والإشراف: الأستاذ سعيد بن جمعة بن عبدالله البريكي<br>مدير المدرسة: الأستاذ عبد الله بن علي العيسائي</footer></article>';
 }
 function hubPdfPrint(){
+ if(['student_pred','student_final'].includes(hub.printChosen)){const temp=document.createElement('div');temp.innerHTML=hubPrintHtml();if(temp.querySelector('.ac53-paper'))return window.AfaqCertificate.printNode(temp,hub.printOrientation);}
  const data=hubPaper(),orient=hub.printOrientation==='landscape'?'landscape':'portrait',pop=window.open('','_blank');
  if(!pop){window.alert('اسمح بفتح نافذة الطباعة الجديدة في المتصفح.');return}
  const page='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+
@@ -967,6 +968,7 @@ function hubPdfPrint(){
  pop.document.open();pop.document.write(page);pop.onload=()=>{pop.focus();pop.print()};pop.document.close();
 }
 function hubExportWord(){
+ if(['student_pred','student_final'].includes(hub.printChosen)){const temp=document.createElement('div');temp.innerHTML=hubPrintHtml();const paper=temp.querySelector('.ac53-paper');if(paper){const blob=new Blob(['\ufeff','<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>'+window.AfaqCertificate.css+'</style></head><body>'+paper.outerHTML+'</body></html>'],{type:'application/msword;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='شهادة-آفاق.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);return;}}
  const html=hubPaper().replace(/<svg[\s\S]*?<\/svg>/g,'');
  const content='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+
  '<style>body{font-family:Tahoma,Arial;direction:rtl;line-height:1.65}'+

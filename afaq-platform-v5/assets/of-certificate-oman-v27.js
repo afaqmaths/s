@@ -105,6 +105,6 @@ const style="<style>\n@page{size:A4 portrait;margin:0}\n*{box-sizing:border-box}
     '</div></div><div class="oc-photo-credit">خلفية فوتوغرافية: Travelforever13 / Wikimedia Commons (CC BY 4.0)</div></main>'+
     '<div class="oc-tools"><button type="button" onclick="window.print()">🖨️ طباعة / حفظ PDF</button></div>'+
     '</body></html>';
-  return documentHTML;
+  return window.AfaqCertificate.doc({...window.AfaqCertificate.defaults(),orientation:'portrait',title:'شهادة رصد درجات الرياضيات',name:student.full_name||'—',section:(student.class_name||ofState.className)+' — الفصل '+ofTerm(ofState.term),activity:'الدرجات والتقويم',reason:evaluation,detailHtml:info+table+'<p class="ac103-small">الاختبار التشخيصي خارج المجموع. البنود غير المرصودة (—)، ولا يُحسب الإجمالي النهائي إلا عند اكتمال جميع عناصره.</p>'+noteSection});
  };
 })();

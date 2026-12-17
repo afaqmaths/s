@@ -944,27 +944,10 @@ function certificateMarkup(cert){
  const pctText=(report||!isSix)?stext(percent)+'٪':'—';
  const id=cert.id&&!training?'<span class="afaq-cert-ref"><b>رقم مرجعي:</b> <span dir="ltr">'+friendly(cert.id)+'</span></span>':'';
  const thanks=certificatePraise(cert,report);
- return '<section class="afaq-certificate afaq-cert-v4 '+statusClass+'" id="afaqPrintableCertificate" dir="rtl">'+
-  '<div class="afaq-cert-flag-ribbon" aria-hidden="true"><span></span><span></span><span></span></div>'+
-  '<div class="afaq-cert-top"><div class="afaq-cert-art">'+certificateTrophyArt()+'</div>'+
-   '<div class="afaq-cert-brand"><span class="afaq-cert-eyebrow">'+friendly(note)+'</span>'+
-    '<strong>منصة آفاق ماث</strong><span>مسابقة نجوم آفاق الرياضيات</span></div>'+
-   '<div class="afaq-cert-art">'+certificateMedalArt()+'</div></div>'+
-  '<div class="afaq-cert-heading"><h2>'+friendly(title)+'</h2>'+
-   '<p>بكل فخر واعتزاز، نتقدم بالشكر والتقدير إلى المتسابق</p>'+
-   '<h3 class="afaq-cert-contestant">'+friendly(cert.display_name||'المتسابق')+'</h3></div>'+
-  '<div class="afaq-cert-details"><span><b>الصف:</b> '+friendly(grade)+'</span>'+
-   classLine+serialLine+'<span><b>التاريخ:</b> '+friendly(certificateDate(cert.ended_at))+'</span>'+id+'</div>'+
-  unitTable+
-  '<div class="afaq-cert-summary"><div class="afaq-cert-score-main"><span>المجموع الكلي '+(isSix?'للوحدات الأربع':'للقسم')+'</span>'+
-   '<strong>'+scoreText+' / '+stext(maximum)+'</strong><small>'+pctText+'</small></div>'+
-   '<div class="afaq-cert-status '+statusClass+'"><strong>'+friendly(mark)+'</strong>'+
-   '<span>'+friendly(status)+'</span></div></div>'+
-  '<p class="afaq-cert-praise">'+friendly(thanks)+'</p>'+
-  '<p class="afaq-cert-thanks">وفقك الله وسدد خطاك، ونتمنى لك مزيدًا من النجاح والتقدم.</p>'+
-  '<p class="afaq-cert-fineprint">هذه وثيقة نتائج من منصة آفاق ماث حسب البيانات المتاحة، وليست تصديقًا رسميًا من المدرسة أو إعلانًا نهائيًا للفائزين.</p>'+
-  '<div class="afaq-cert-footer"><div><b>الإعداد والإشراف</b><span>الأستاذ سعيد بن جمعة بن عبدالله البريكي</span></div>'+
-  '<div><b>مدير المدرسة</b><span>الأستاذ عبد الله بن علي العيسائي</span></div></div></section>';
+ const details='<div class="ac103-small">'+classLine+serialLine+' <span>التاريخ: '+friendly(certificateDate(cert.ended_at))+'</span> '+id+'</div>'+unitTable+
+ '<p><strong>المجموع: '+scoreText+' / '+stext(maximum)+' — '+pctText+'</strong></p><p><strong>'+friendly(mark)+'</strong> — '+friendly(status)+'</p>'+
+ '<p class="ac103-small">هذه وثيقة نتائج من منصة آفاق ماث حسب البيانات المتاحة، وليست تصديقًا رسميًا من المدرسة أو إعلانًا نهائيًا للفائزين.</p>';
+ return window.AfaqCertificate.preview({...window.AfaqCertificate.defaults(),orientation:'portrait',title,name:cert.display_name||'المتسابق',section:'الصف '+grade,activity:note,reason:thanks,detailHtml:details},'afaqPrintableCertificate');
 }
 
 function certificateActions(cert){
@@ -1279,7 +1262,7 @@ function bind(){
  });
  document.getElementById('sendComplex')?.addEventListener('click',()=>submitResponse(getParts()));
  document.getElementById('finishEarly')?.addEventListener('click',finishEarly);
- document.getElementById('printCertificate')?.addEventListener('click',()=>window.print());
+ document.getElementById('printCertificate')?.addEventListener('click',()=>window.AfaqCertificate.printNode(document.getElementById('afaqPrintableCertificate'),'portrait'));
  document.getElementById('closeCertificate')?.addEventListener('click',()=>{STATE.certificateView=null;render()});
  document.querySelectorAll('[data-open-cert]').forEach(btn=>btn.addEventListener('click',()=>{
   const key=btn.dataset.openCert;

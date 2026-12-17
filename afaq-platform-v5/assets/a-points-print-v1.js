@@ -107,26 +107,8 @@ function apCertificateData(row){
  return {title,description,net};
 }
 function apCertificateMarkup(row){
- const data=apCertificateData(row),date=apDate(),name=apEsc(row.full_name||row.display_name||'—');
- return '<article class="ap-cert-sheet" dir="rtl"><div class="ap-cert-decoration ap-deco-one"></div>'+
-  '<div class="ap-cert-decoration ap-deco-two"></div>'+
-  '<div class="ap-cert-heading"><div class="ap-cert-emblem">✦</div><div>'+
-  '<span>سلطنة عُمان — مدرسة الحسين بن علي للتعليم الأساسي</span>'+
-  '<h1>آفاق ماث <small lang="en">Afaq Math</small></h1><p>التميز في التعلم • التحفيز والمشاركة</p>'+
-  '</div><div class="ap-cert-emblem">🏅</div></div>'+
-  '<div class="ap-cert-ribbon">✦ '+data.title+' ✦</div>'+
-  '<p class="ap-cert-dear">يُقدم هذا المستند للطالب</p>'+
-  '<h2 class="ap-cert-name">'+name+'</h2>'+
-  '<p class="ap-cert-klass">الصف '+apEsc(row.class_name)+' — الرقم التسلسلي '+apNum(row.serial_no)+'</p>'+
-  '<p class="ap-cert-description">'+data.description+'</p>'+
-  '<div class="ap-cert-points"><div><small>النقاط الإيجابية A+</small><strong>'+ (row.plus===null?'—':apNum(row.plus))+'</strong></div>'+
-  '<div><small>النقاط السالبة A−</small><strong>'+(row.minus===null?'—':apNum(row.minus))+'</strong></div>'+
-  '<div><small>صافي مؤشر التفاعل</small><strong>'+(data.net===null?'—':(data.net>0?'+':'')+apNum(data.net))+'</strong></div></div>'+
-  '<p class="ap-cert-caution">وثيقة متابعة وتحفيز من المنصة؛ ليست شهادة تحصيل رسمية، ولا تمثل نتيجة الاختبار أو المجموع من ١٠٠.</p>'+
-  '<div class="ap-cert-footer"><div><b>الإعداد والإشراف</b><strong>الأستاذ سعيد جمعة عبد الله البريكي</strong></div>'+
-  '<div><b>تاريخ الإصدار</b><strong>'+date+'</strong></div>'+
-  '<div><b>اعتماد المدرسة</b><strong>المدير: عبد الله علي العيسائي</strong><small>خانة توقيع عند الاعتماد</small></div></div>'+
-  '</article>';
+ const data=apCertificateData(row);
+ return window.AfaqCertificate.paper({...window.AfaqCertificate.defaults(),title:data.title,name:row.full_name||row.display_name||'—',section:(row.class_name||'')+' — الرقم التسلسلي '+apNum(row.serial_no),activity:'المشاركة والتفاعل في الرياضيات',reason:data.description+'\nوثيقة متابعة وتحفيز وليست شهادة تحصيل رسمية.',detailHtml:'<table><tr><th>النقاط الإيجابية A+</th><th>النقاط السالبة A−</th><th>صافي مؤشر التفاعل</th></tr><tr><td>'+(row.plus===null?'—':apNum(row.plus))+'</td><td>'+(row.minus===null?'—':apNum(row.minus))+'</td><td>'+(data.net===null?'—':apNum(data.net))+'</td></tr></table>'});
 }
 function apRosterMarkup(rows,title){
  const totalPlus=rows.reduce((x,r)=>x+Number(r.plus||0),0),totalMinus=rows.reduce((x,r)=>x+Number(r.minus||0),0);
@@ -141,6 +123,7 @@ function apRosterMarkup(rows,title){
   '<span>مدير المدرسة: عبد الله علي العيسائي</span></div></section>';
 }
 function apPrintDocument(content,orientation='landscape'){
+ if(content.includes('class="ac53-paper '))return window.AfaqCertificate.openDocument(window.AfaqCertificate.makeDoc(content,orientation));
  const win=window.open('','_blank');
  if(!win){window.alert('اسمح بفتح النوافذ المنبثقة لطباعة الشهادة أو الكشف.');return}
  const sheet=orientation==='portrait'?'portrait':'landscape';
