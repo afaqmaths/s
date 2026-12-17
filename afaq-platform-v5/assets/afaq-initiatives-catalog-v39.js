@@ -14,7 +14,7 @@ const scientificRoutes=[
 ];
 const supportedRoutes=[...scientificRoutes.map(x=>x[3]),'teaching_initiatives'];
 const categories=[['scientific','المبادرات العلمية'],['community','المبادرات المجتمعية'],['youtube_video','مقاطع قناة يوتيوب'],['health','مبادرات صحية'],['environment','مبادرات بيئية'],['other','مبادرات أخرى']];
-const initState={settings:{title:'مبادرات الأستاذ سعيد البريكي',
+const initState={settings:{title:'مبادرات مشرف الأكاديمية',
  scientific_intro:'بصمة تعليمية مبتكرة • أفكار وتجارب رياضية تفاعلية تساعد الطالب على الفهم والتطبيق والاستدلال.',
  community_intro:'مبادرات ومشاركات مجتمعية تُوثّق بالصور والتعليقات.',
  youtube_channel_url:'',youtube_channel_title:'قناة الأستاذ سعيد البريكي على يوتيوب',
@@ -239,7 +239,7 @@ function otherBlock(){
 }
 function fullMarkup(){
  return '<div id="afaq-all-initiatives" class="afaq-teacher-initiatives" dir="rtl">'+
- '<header class="afaq-initiatives-main-heading"><h2>مبادرات الأستاذ سعيد البريكي</h2>'+
+ '<header class="afaq-initiatives-main-heading"><h2>مبادرات مشرف الأكاديمية</h2>'+
  '<p>مبادرات تعليمية ومجتمعية وصحية وبيئية ومتنوعة. اختر المجال للاطلاع على محتواه المنشور.</p></header>'+
  scientificBlock()+communityBlock()+otherBlock()+youtubeBlock()+'</div>';
 }
