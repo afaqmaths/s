@@ -154,9 +154,13 @@ const prevNav=hubStaffNav,prevDash=hubStaffDashboard,prevPanel=staffPanel,prevRe
 /* Use the original authenticated teaching workspace; no new credentials or role grants. */
 window.afaqTeacherNavigationView=()=>allowed()&&teaching&&teachToken===auth.token;
 window.afaqRestoreTeacherNavigation=value=>{teaching=value===true&&allowed();teachToken=auth.token;};
-window.afaqEnterTeacherWorkspace=function(){
+window.afaqEnterTeacherWorkspace=function(target='overview'){
  if(!allowed())return false;
- teaching=true;teachToken=auth.token;auth.section='overview';route('dashboard');return true;
+ teaching=true;teachToken=auth.token;
+ auth.section=teacherRoutes.some(([id])=>id===target)?target:'overview';
+ route('dashboard');
+ if(auth.section!=='overview'&&typeof hubLoadForTab==='function')hubLoadForTab(auth.section);
+ return true;
 };
 const teacherRoutes=[['overview','الرئيسية'],[SECTION,'ورشة التحضير'],['staff_hub','التخطيط وملف المعلم'],['students','التقويم الفردي'],['afaq_student_records','ملفات الطلاب والمرفقات'],['official_register','سجل الرصد الفعلي'],['class_results','كشوف الشعب والشهادات'],['study_reports','التغذية الراجعة'],['companion_register','السجل المصاحب'],['school_live_schedule','الحصص المباشرة'],['hub_print','الطباعة والشهادات'],['hub_apps','التطبيقات'],['staff_contacts','التواصل والدليل'],['content','سجل الموارد التعليمية']];
 const ownerTeacher=()=>['supervisor','teacher'].includes(auth.user?.role)&&!!auth.token;
