@@ -252,3 +252,27 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 #app .math98-portal .academy-math-initiatives{margin:10px 0!important}
 @media(max-width:1000px){#app .math98-portal .academy-subject-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}#app .math98-portal .afaq-about-rich-cards,#app .math98-knowledge-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:550px){#app .math98-portal .math98-block,#app .math98-portal>.academy-subject-resources{padding:9px!important}#app .math98-portal .academy-subject-grid,#app .math98-portal .academy-math-tools .academy-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app .math98-knowledge{grid-template-columns:1fr}}
+
+/* V100: lightweight animated news artwork; fixed card size and readable, stationary title. */
+.hub-home .academy-home-carousel>.academy-urgent-card.academy-news-animated{background:radial-gradient(ellipse at 50% 50%,#257b98 0%,#1c4c73 45%,#142f55 100%);border-color:#b2d6df}
+.academy-news-animated .academy-urgent-copy{position:relative;z-index:2;background:#102b4566;border-radius:10px;padding:8px 10px;text-shadow:0 1px 4px #10233d}
+.academy-news-animated .academy-urgent-copy strong{color:#fff!important}
+.academy-news-animated>.academy-urgent-symbol{display:none}
+.academy-news-animated>img{transform:scale(1.12);animation:afaqNewsImage100 12s ease-in-out infinite;filter:brightness(.58)}
+.academy-news-motion{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.academy-news-halo{position:absolute;top:50%;left:50%;width:130%;aspect-ratio:1;border:1.5px solid #a9e7ed99;border-radius:50%;animation:afaqNewsHalo100 6s ease-in-out infinite}
+.academy-news-halo--second{animation-delay:-1.8s;border-color:#f8db8e88}
+.academy-news-ray{position:absolute;top:50%;left:50%;width:10px;height:10px;display:grid;place-items:center;animation:afaqNewsRay100 6s ease-in-out infinite;color:#ffe1a0}
+.academy-news-ray i{font-style:normal;font-size:18px;line-height:1;text-shadow:0 0 10px #fff3c8}
+.academy-news-ray--0{--ray-angle:35deg;--ray-distance:clamp(44px,7vw,110px)}
+.academy-news-ray--1{--ray-angle:145deg;--ray-distance:clamp(44px,7vw,110px)}
+.academy-news-ray--2{--ray-angle:215deg;--ray-distance:clamp(44px,7vw,110px)}
+.academy-news-ray--3{--ray-angle:325deg;--ray-distance:clamp(44px,7vw,110px)}
+.academy-news-sweep{position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0%,transparent 78%,#d6ffff14 88%,transparent 98%);animation:afaqNewsSweep100 14s linear infinite}
+@keyframes afaqNewsRay100{0%,100%{transform:translate(-50%,-50%) rotate(var(--ray-angle)) translateX(7px) rotate(calc(-1 * var(--ray-angle))) scale(.45);opacity:.2}45%,55%{transform:translate(-50%,-50%) rotate(var(--ray-angle)) translateX(var(--ray-distance)) rotate(calc(-1 * var(--ray-angle))) scale(1);opacity:.95}}
+@keyframes afaqNewsHalo100{0%,100%{transform:translate(-50%,-50%) scale(.16);opacity:.1}50%{transform:translate(-50%,-50%) scale(.9);opacity:.7}}
+@keyframes afaqNewsSweep100{to{transform:rotate(360deg)}}
+@keyframes afaqNewsImage100{0%,100%{transform:scale(1.12) translate(0,0)}25%{transform:scale(1.24) translate(-4%,-4%)}50%{transform:scale(1.12) translate(0,0)}75%{transform:scale(1.24) translate(4%,4%)}}
+.academy-motion-paused .academy-news-motion *, .academy-motion-paused .academy-news-animated>img{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.academy-news-motion *,.academy-news-animated>img{animation:none!important}.academy-news-halo{transform:translate(-50%,-50%) scale(.7);opacity:.35}.academy-news-ray{transform:translate(-50%,-50%) rotate(var(--ray-angle)) translateX(var(--ray-distance)) rotate(calc(-1 * var(--ray-angle)));opacity:.7}}
+@media(max-width:540px){.academy-news-animated .academy-urgent-copy{padding:5px 7px}.academy-news-ray i{font-size:13px}}

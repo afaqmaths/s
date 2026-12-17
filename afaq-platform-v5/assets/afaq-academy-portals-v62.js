@@ -93,6 +93,10 @@ function makeHomeCarousel(home,row){
  const rawLabel=String(cfg.urgent_title||'').trim();const label=(!rawLabel||rawLabel==='المستجد')?'جديدنا':rawLabel;
  const image=https(cfg.urgent_image_url),link=https(cfg.urgent_link);
  urgent.innerHTML=(image?'<img src="'+esc(image)+'" alt="" referrerpolicy="no-referrer">':'<span class="academy-urgent-symbol" aria-hidden="true">✦</span>')+'<div class="academy-urgent-copy"><strong>'+esc(label)+'</strong>'+(cfg.urgent_text?'<small>'+esc(cfg.urgent_text)+'</small>':'')+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+esc(cfg.urgent_link_label||'فتح الرابط')+'</a>':'')+(canManage()?'<button type="button" data-academy-manage="home">تعديل جديدنا</button>':'')+'</div>';
+ // V100: animate the news illustration independently of its text and links.
+ const motion=document.createElement('div');motion.className='academy-news-motion';motion.setAttribute('aria-hidden','true');
+ motion.innerHTML='<span class="academy-news-halo"></span><span class="academy-news-halo academy-news-halo--second"></span>'+Array.from({length:4},(_,i)=>'<span class="academy-news-ray academy-news-ray--'+i+'"><i>✦</i></span>').join('')+'<span class="academy-news-sweep"></span>';
+ urgent.prepend(motion);urgent.classList.add('academy-news-animated');if(image)urgent.classList.add('academy-news-has-image');
  row.appendChild(urgent);
  const bader=document.createElement('a');
  bader.className='academy-bader-card';bader.href='bader.html';bader.setAttribute('aria-label','بادر — صفحة مستقلة لانتخابات المجلس البلدي');
@@ -118,6 +122,7 @@ function paintHomeSlide(row,reset=false){
  row.querySelector('[data-academy-cycle-title]').textContent=themes[current.theme][0]+' · '+(homeIndex+1)+' / '+slides.length;
  row.querySelectorAll('[data-academy-slide-index]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.academySlideIndex)===homeIndex)));
  const branches=row.querySelector('.academy-home-branches');if(branches){branches.hidden=!homeExpanded;branches.innerHTML='<strong>فروع '+esc(themes[current.theme][0])+'</strong><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+(HOME_BRANCHES[current.theme]||[]).map(v=>'<span style="padding:8px 12px;border:1px solid #7893ab;border-radius:8px">'+esc(v)+'</span>').join('')+'</div>'+(HOME_SUBJECT[current.theme]?'<button type="button" class="outline" style="margin-top:10px" data-route="academy_'+HOME_SUBJECT[current.theme]+'">فتح بوابة المادة</button>':'');}
+ row.classList.toggle('academy-motion-paused',homePaused);
  const pause=row.querySelector('[data-academy-cycle="pause"]');pause.textContent=homePaused?'تشغيل التتابع':'إيقاف مؤقت';pause.setAttribute('aria-pressed',String(homePaused));
  if(reset||!homeDue)homeDue=Date.now()+homeDuration(cfg);
 }
