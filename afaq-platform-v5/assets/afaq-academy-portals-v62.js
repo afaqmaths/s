@@ -201,7 +201,8 @@ hubHome=function(...args){
  const scientific=home.querySelector('#afaq-scientific');
  // V97: retain original full scientific content; the V96 disclosure rail controls its visibility.
  if(scientific)scientific.classList.add('init97-full-details');
- const teacher=home.querySelector('.afaq-teacher-initiatives');if(teacher&&!teacher.querySelector('[data-academy-initiatives-entry]')){const h=teacher.querySelector('.afaq-initiatives-main-heading');if(h)h.insertAdjacentHTML('beforeend','<button type="button" class="primary" data-academy-initiatives data-academy-initiatives-entry>مبادرات الأستاذ سعيد البريكي — العرض الكامل في بوابة الرياضيات</button>');}
+ const teacher=home.querySelector('.afaq-teacher-initiatives');if(teacher&&!teacher.querySelector('[data-academy-initiatives-entry]')){const h=teacher.querySelector('.afaq-initiatives-main-heading');if(h)h.insertAdjacentHTML('beforeend','<button type="button" class="primary" data-academy-initiatives data-academy-initiatives-entry>المبادرات التعليمية في بوابة الرياضيات</button>');}
+ if(teacher){const heading=teacher.querySelector('.afaq-initiatives-main-heading');if(heading&&!heading.querySelector('.init99-directory-link'))heading.insertAdjacentHTML('beforeend','<div class="init99-directory-link"><a class="outline" href="bader.html#bader-initiatives">دليل المبادرات في بادر ↗</a></div>');}
  const gallery=home.querySelector('.afaq-about-math-gallery');if(gallery){gallery.innerHTML=button(PAGE+'math','آفاق ماثس الرياضية','الرياضيات التفاعلية والمجسمات وخلاط الرياضيات','π')}
  const learningPath=home.querySelector('.afaq-about-learning-path');if(learningPath){learningPath.setAttribute('aria-label','مسارات المعلمين والطلاب');learningPath.innerHTML=journeyCards();}
  enrichHomeServices(home);
@@ -229,7 +230,7 @@ const mathLinks=[
  ['learning','التعليم والتعلّم','الدروس والصفوف والمشاغل','📚'],['work','أوراق عمل الرياضيات','الأوراق ونماذج الإجابة','▤'],['library','مكتبة الرياضيات','الكتب والعلماء والتاريخ الرياضي','📖'],['teaching_initiatives','المبادرات الرياضية','خلاط الرياضيات والأنشطة المبتكرة','💡'],['contests','الألعاب والمسابقات','نجوم آفاق والتحديات','🏆'],['fun','المرح والتسلية','ألغاز وألعاب الرياضيات','✦'],['audio','مكتبة الاستماع','المواد الصوتية','♫'],['afaq_directory','خريطة الرياضيات','جميع المسارات الأصلية','🧭']
 ];
 function mathInitiatives(){
- return typeof window.afaqTeacherInitiativesFull==='function'?'<section id="academy-math-initiatives" class="academy-math-initiatives" aria-label="مبادرات الأستاذ سعيد البريكي">'+window.afaqTeacherInitiativesFull()+'</section>':'';
+ return typeof window.afaqTeacherInitiativesEducational==='function'?'<section id="academy-math-initiatives" class="academy-math-initiatives" aria-label="المبادرات التعليمية">'+window.afaqTeacherInitiativesEducational()+'</section>':'';
 }
 /* V98: organized mathematics portal, with full original educational descriptions. */
 const mathBranches=[

@@ -162,7 +162,7 @@ function scientificBlock(){
  const items=data.map(scientificCard).join('');
  return '<section id="afaq-scientific" class="afaq-initiatives-science" aria-label="المبادرات العلمية">'+
  '<header class="afaq-initiative-heading">'+
- '<h3>المبادرات العلمية</h3>'+
+ '<h3>المبادرات التعليمية والرياضية</h3>'+
  '<p>'+esc(String(initState.settings.scientific_intro||'').replace(/^بصمة تعليمية مبتكرة\s*[•—:–-]?\s*/,'') )+'</p></header>'+
  '<div class="afaq-scientific-grid">'+(items||'<p>يمكن للمشرف إضافة المبادرات العلمية هنا.</p>')+'</div>'+
  '<div class="afaq-initiative-bottom"><button type="button" class="afaq-initiative-more" data-route="teaching_initiatives">✨ استكشف المزيد من المبادرات العلمية</button>'+
@@ -224,32 +224,32 @@ function youtubeBlock(){
  (supervisor()?'<div class="afaq-initiative-bottom"><button type="button" class="afaq-initiative-manage" data-init-admin="youtube_video">إدارة القناة والفيديوهات</button></div>':'')+
  '</section>';
 }
+/* V99: a single catalogue, organized by independent initiative domains. */
+function domainBlock(code,icon,title,id){
+ const items=currentItems(code);
+ return '<section id="'+id+'" class="afaq-other-initiatives" aria-label="'+esc(title)+'">'+
+ '<header class="afaq-initiative-subtitle"><h3>'+esc(icon+' '+title)+'</h3></header>'+
+ (items.length?'<div class="afaq-community-gallery">'+items.map(galleryCard).join('')+'</div>':'<p>لا توجد مبادرات منشورة في هذا المجال بعد.</p>')+
+ (supervisor()?'<div class="afaq-initiative-bottom"><button type="button" class="afaq-initiative-manage" data-init-admin="'+code+'">＋ إضافة مبادرة</button></div>':'')+'</section>';
+}
 function otherBlock(){
- const groups=[['health','🩺','المبادرات الصحية'],['environment','🌿','المبادرات البيئية'],['other','✨','مبادرات في مجالات أخرى']];
- return '<section id="afaq-other-initiatives" class="afaq-other-initiatives" aria-label="مبادرات أخرى">'+
- '<header class="afaq-initiative-subtitle"><span>✦ آفاق متجددة ✦</span><h3>مبادرات أخرى</h3>'+
- '<p>'+esc(initState.settings.other_intro)+'</p></header>'+
- '<div class="afaq-other-grid">'+groups.map(([code,icon,title])=>{
-  const items=currentItems(code);
-  return '<section class="afaq-other-category"><h3>'+icon+' '+title+'</h3>'+
-  (items.length?items.map(galleryCard).join(''):'<p>مساحة مفتوحة لإضافة مبادرات '+title+' لاحقًا.</p>')+
-  (supervisor()?'<button type="button" data-init-admin="'+code+'">＋ إضافة مبادرة</button>':'')+
-  '</section>';
- }).join('')+'</div></section>';
+ return domainBlock('health','🩺','المبادرات الصحية','afaq-health-initiatives')+
+ domainBlock('environment','🌿','المبادرات البيئية','afaq-environment-initiatives')+
+ domainBlock('other','✦','المبادرات المتنوعة','afaq-other-initiatives');
 }
 function fullMarkup(){
- return '<div class="afaq-teacher-initiatives" dir="rtl">'+
- '<header class="afaq-initiatives-main-heading">'+
- '<span>✦ بصمة تعليمية مبتكرة ✦</span>'+
- '<h2>'+esc(initState.settings.title)+'</h2>'+
- '<p>أفكار وتجارب ومشاركات في الرياضيات والمجتمع والتعلم، تمتد إلى مجالات جديدة.</p>'+
- '</header>'+
- scientificBlock()+communityBlock()+youtubeBlock()+otherBlock()+'</div>';
+ return '<div id="afaq-all-initiatives" class="afaq-teacher-initiatives" dir="rtl">'+
+ '<header class="afaq-initiatives-main-heading"><h2>مبادرات الأستاذ سعيد البريكي</h2>'+
+ '<p>مبادرات تعليمية ومجتمعية وصحية وبيئية ومتنوعة. اختر المجال للاطلاع على محتواه المنشور.</p></header>'+
+ scientificBlock()+communityBlock()+otherBlock()+youtubeBlock()+'</div>';
 }
-
-/* Share the original live initiative catalogue with the mathematics portal.
-   Both views read the same published records and use the same access controls. */
+/* Both entry points share the original records and existing authorization rules. */
 window.afaqTeacherInitiativesFull=function(){return fullMarkup()};
+window.afaqTeacherInitiativesEducational=function(){
+ return '<div class="afaq-teacher-initiatives" data-init99-educational="1" dir="rtl">'+
+ '<header class="afaq-initiatives-main-heading"><h2>المبادرات التعليمية للأستاذ سعيد البريكي</h2><p>مبادرات الرياضيات العلمية والتفاعلية.</p></header>'+scientificBlock()+
+ '<div class="init99-directory-link"><a class="outline" href="bader.html#bader-initiatives">دليل جميع مجالات المبادرات في بادر ↗</a></div></div>';
+};
 window.afaqTeacherInitiativesSummary=function(){
  const data=initState.publicLoaded?currentItems('scientific'):placeholders;
  return '<section id="afaq-scientific" class="afaq-initiatives-science academy-initiative-summary" aria-label="مختصر المبادرات الرياضية">'+
@@ -465,10 +465,12 @@ async function removeItem(id){
 const initiativeOpen=new Map();
 let initiativeContext='';
 const mainCategories=[
- ['afaq-scientific','∑','العلمية والرياضية'],
- ['afaq-community','🤝','المجتمعية'],
- ['afaq-youtube','▶','قناة يوتيوب'],
- ['afaq-other-initiatives','✦','المجالات الأخرى']
+ ['afaq-scientific','∑','تعليمية ورياضية'],
+ ['afaq-community','🤝','اجتماعية ومجتمعية'],
+ ['afaq-health-initiatives','🩺','صحية'],
+ ['afaq-environment-initiatives','🌿','بيئية'],
+ ['afaq-other-initiatives','✦','متنوعة'],
+ ['afaq-youtube','▶','قناة يوتيوب']
 ];
 function compactInitiativeRail(host,panels,labels,key,grid){
  if(!panels.length||host.dataset.init96Rail)return;
@@ -507,7 +509,7 @@ function setupCompactInitiatives(){
  document.querySelectorAll('#app .afaq-teacher-initiatives').forEach((root,n)=>{
   root.classList.add('init96-compact');
   const groups=mainCategories.map(([id,icon,title])=>({panel:root.querySelector(':scope > #'+id),label:[icon,title]})).filter(x=>x.panel);
-  compactInitiativeRail(root,groups.map(x=>x.panel),groups.map(x=>x.label),'category-'+n,null);
+  if(!root.hasAttribute('data-init99-educational'))compactInitiativeRail(root,groups.map(x=>x.panel),groups.map(x=>x.label),'category-'+n,null);
  });
  document.querySelectorAll('#app #afaq-scientific').forEach((root,n)=>{
   const grid=root.querySelector('.afaq-scientific-grid,.academy-initiative-summary-grid');if(!grid)return;
@@ -530,8 +532,20 @@ window.afaqRevealInitiative=function(node){
  const chain=[];for(let p=node;p;p=p.parentElement)if(typeof p._init96Reveal==='function')chain.unshift(p);
  chain.forEach(p=>p._init96Reveal());
 };
+let init99LinkHandled=false;
+function init99FollowDirectory(){
+ if(init99LinkHandled||!['home','academy_math'].includes(state.page))return;
+ const key=new URLSearchParams(location.search).get('initiative');
+ const ids={education:'afaq-scientific',community:'afaq-community',health:'afaq-health-initiatives',environment:'afaq-environment-initiatives',other:'afaq-other-initiatives',youtube:'afaq-youtube'};
+ if(!Object.hasOwn(ids,key))return;
+ const node=document.getElementById(ids[key]);if(!node)return;
+ init99LinkHandled=true;
+ window.afaqRevealInitiative(node);
+ requestAnimationFrame(()=>{const target=node.getClientRects().length?node:node.closest('.afaq-teacher-initiatives');target?.scrollIntoView({block:'start',behavior:'smooth'});});
+}
 function bind(){
  setupCompactInitiatives();
+ init99FollowDirectory();
  document.querySelectorAll('[data-init-admin]').forEach(btn=>btn.addEventListener('click',()=>openAdmin(btn.dataset.initAdmin)));
  document.querySelectorAll('[data-init-reload]').forEach(btn=>btn.addEventListener('click',()=>loadAdmin()));
  document.getElementById('afaqInitSettings')?.addEventListener('submit',event=>{event.preventDefault();submitSettings(event.currentTarget)});

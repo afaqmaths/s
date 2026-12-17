@@ -631,3 +631,12 @@
 #app .init96-science .afaq-scientific-artboard{width:100%;box-sizing:border-box}
 #app .init96-science .afaq-scientific-card-brief{width:100%;box-sizing:border-box}
 #app .ia-home-initiatives-restricted .init96-compact>.init96-rail,#app .ia-home-initiatives-restricted .init96-compact>.init96-hint{display:none!important}
+
+/* V99: the six fields are peers, not nested or duplicated. */
+#app #afaq-all-initiatives>.init96-rail>.init96-choice{flex:1 0 100px;min-width:100px;min-height:68px!important}
+#app #afaq-all-initiatives>.init96-rail>.init96-choice strong{font-size:12px!important}
+#app .init99-directory-link{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:4px 0}
+#app .init99-directory-link a{display:inline-block;text-decoration:none;padding:5px 9px;border:1px solid #bed6e4;border-radius:8px;color:#245477;font-size:12px;background:#fff}
+#app .init96-compact[data-init99-educational]>.afaq-initiatives-science{padding:10px!important;border-radius:10px!important;box-shadow:none!important}
+#app .init96-compact>.afaq-other-initiatives>p{font-size:13px;margin:5px 0}
+#app .init96-compact>section{scroll-margin-top:18px}
