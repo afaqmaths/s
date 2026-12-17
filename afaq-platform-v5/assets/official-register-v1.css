@@ -276,3 +276,14 @@
 .of-certificate-actions button:disabled{opacity:.52;cursor:not-allowed}
 .of-certificate-tools>small{flex:1 1 100%;font-size:11px;color:#557184;line-height:1.8}
 @media(max-width:650px){.of-certificate-actions{width:100%}.of-certificate-actions button{flex:1 1 185px}}
+
+/* V107: compact single-line student names and prominent 60/40/100 marks. */
+#app .of-table .of-person{min-width:0;max-width:100%}
+#app .of-table .of-person .of107-student-name{display:block!important;max-width:100%!important;width:auto!important;box-sizing:border-box;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:13px!important;font-weight:800!important;line-height:1.55!important;padding:3px 4px!important;min-height:0!important;text-align:right}
+#app .of-table .of-name .of-band-label{font-size:10px!important;line-height:1.5}
+#app .of-table col.of-col-subtotal,#app .of-table col.of-col-total{width:84px}
+#app .of-table col.of-col-final{width:74px}
+#app .of-table tbody td.of-subtotal,#app .of-table tbody td.of-total{font-size:24px!important;font-weight:950!important;line-height:1.25;white-space:nowrap;color:#125a3a!important;font-variant-numeric:tabular-nums}
+#app .of-table tbody td.of107-final .of-number-input{font-size:23px!important;font-weight:900!important;color:#125a3a!important;width:64px!important;height:38px!important;max-width:100%;padding:1px!important}
+#app .of-table thead .of-summary-head{font-size:16px!important;line-height:1.35}
+@media print{#app .of-table .of-person .of107-student-name{font-size:7pt!important}#app .of-table tbody td.of-subtotal,#app .of-table tbody td.of-total,#app .of-table tbody td.of107-final .of-number-input{font-size:12pt!important}}

@@ -66,7 +66,7 @@ function ofCourse(values){
  return {sum,seen,complete,total,level:total===null?null:ofLevel(total)};
 }
 function ofNameCell(s){
- return '<div class="of-person"><button type="button" class="of-progress-button" data-of-progress="profile" data-of-progress-serial="'+s.serial_no+'" title="فتح تقدم الطالب والتغذية الراجعة">'+ofSafe(s.full_name||'—')+'</button></div>';
+ return '<div class="of-person"><button type="button" class="of-progress-button of107-student-name" data-of-progress="profile" data-of-progress-serial="'+s.serial_no+'" title="'+ofSafe(s.full_name||'—')+' — فتح تقدم الطالب والتغذية الراجعة">'+ofSafe(s.full_name||'—')+'</button></div>';
 }
 function ofAssessmentInput(field,max,row,serial){
  const current=row[field]??'';
@@ -221,7 +221,7 @@ function ofAOverflow(row){
 function ofRow(s){
  const marks={...s.marks,...(ofState.drafts[ofRowKey(s.serial_no)]||{})};
  const result=ofCourse(marks),locked=marks.status==='approved',category=ofCategory({...s,marks});
- const mark=(key,max)=>'<td>'+ofAssessmentInput(key,max,marks,s.serial_no)+'<button type="button" class="of-progress-button of-attachment" data-of-progress="paper" data-of-progress-serial="'+s.serial_no+'" data-of-progress-field="'+key+'" title="مستند التقييم">مرفق</button></td>';
+ const mark=(key,max)=>'<td'+(key==='final_exam'?' class="of107-final"':'')+'>'+ofAssessmentInput(key,max,marks,s.serial_no)+'<button type="button" class="of-progress-button of-attachment" data-of-progress="paper" data-of-progress-serial="'+s.serial_no+'" data-of-progress-field="'+key+'" title="مستند التقييم">مرفق</button></td>';
  const base=OF_FIELDS.slice(0,9).map(([key,,max])=>mark(key,max));
  const diag='<td><div class="of-diag-cell">'+
  '<input class="of-number-input" type="number" data-of-field="diagnostic_score" min="0" max="10" step="0.5" '+
@@ -283,7 +283,7 @@ function ofTable(report){
  '<th colspan="2">الأعمال الشفوية</th><th colspan="2">الواجبات المنزلية</th>'+
  '<th colspan="2">الأسئلة القصيرة</th><th colspan="2">الاختبارات القصيرة</th>'+
  '<th rowspan="2">المشروع<br>١٠</th><th rowspan="2" class="of-summary-head">مجموع<br>٦٠</th>'+
- '<th rowspan="2">النهائي<br>٤٠</th><th rowspan="2" class="of-summary-head">المجموع<br>١٠٠</th>'+
+ '<th rowspan="2" class="of-summary-head of107-final-head">النهائي<br>٤٠</th><th rowspan="2" class="of-summary-head">المجموع<br>١٠٠</th>'+
  '<th rowspan="2">المستوى المرحلي</th><th colspan="4" class="of-indicator-head">نقاط A — مستقلة عن الدرجات</th>'+
  '<th rowspan="2" class="of-behavior-head">ملاحظات سلوكية ويومية<br><small>العدد والسجل السابق</small></th><th rowspan="2">الملاحظات</th><th rowspan="2">إجراء</th></tr>'+
  '<tr class="of-subhead">'+
@@ -538,8 +538,8 @@ function ofPrintedTable(report){
   const v=row.marks||{},c=ofCourse(v),diag=v.diagnostic_score==null?'—':ofNumber(v.diagnostic_score)+'/١٠';
   const fields=OF_FIELDS.slice(0,9).map(([k])=>'<td>'+ofPrintMark(v[k])+'</td>').join('');
   return '<tr class="'+ofCategory(row).css+'"><td>'+ofNumber(row.serial_no)+'</td><td class="of-print-name">'+ofSafe(row.full_name)+'</td>'+
-   '<td>'+diag+'</td>'+fields+'<td>'+(c.seen===0?'—':ofNumber(c.sum)+(c.complete?'':'*'))+'</td>'+
-   '<td>'+ofPrintMark(v.final_exam)+'</td><td>'+(c.total===null?'—':ofNumber(c.total))+'</td>'+
+   '<td>'+diag+'</td>'+fields+'<td class="of107-print-total">'+(c.seen===0?'—':ofNumber(c.sum)+(c.complete?'':'*'))+'</td>'+
+   '<td class="of107-print-total">'+ofPrintMark(v.final_exam)+'</td><td class="of107-print-total">'+(c.total===null?'—':ofNumber(c.total))+'</td>'+
    '<td>'+ofSafe(ofCategory(row).label)+(ofStage(v).percent==null?'':' • '+ofNumber(ofStage(v).percent)+'٪')+'</td><td>'+ofPrintMark(v.a_plus_points)+'</td><td>'+ofPrintMark(v.a_plus_second)+'</td><td>'+ofPrintMark(v.a_minus_points)+'</td><td>'+ofPrintMark(ofA100(v))+'</td>'+
    '<td>'+ofSafe(v.remarks||'')+'</td></tr>';
  }).join('')+'</tbody></table>';
@@ -576,7 +576,8 @@ function ofPrintableDocument(reports,paper){
  '.of-print-table tbody tr.of-band-blue td,.of-print-card.of-band-blue{background:#e5f2ff}'+
  Object.entries(OF_STAGE_COLORS).map(([k,v])=>'.of-print-table tbody tr.of-stage-'+k+' td,.of-print-card.of-stage-'+k+'{background:'+v[2]+'}').join('')+
  '.of-print-table tbody tr td,.of-print-card{print-color-adjust:exact;-webkit-print-color-adjust:exact}'+
- '.of-print-table .of-print-name{width:21%;font-weight:bold;text-align:right;white-space:nowrap}'+
+ '.of-print-table .of-print-name{width:21%;font-weight:bold;text-align:right;white-space:nowrap;font-size:'+(paper==='a3-landscape'?'7':'5.5')+'pt;overflow-wrap:normal}'+
+ '.of-print-table .of107-print-total{font-size:'+(paper==='a3-landscape'?'11':'9')+'pt;font-weight:900;color:#174f37;white-space:nowrap}'+
  '.of-print-cards{display:grid;grid-template-columns:1fr;gap:4mm}.of-print-card{border:1px solid #aaa;break-inside:avoid;padding:3mm}'+
  '.of-print-card h3{margin:0;font-size:12pt}.of-print-card p{margin:2mm 0}.of-print-card-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1mm}'+
  '.of-print-card-grid span{border:1px solid #ccc;padding:2mm;font-size:8pt}'+
