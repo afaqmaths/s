@@ -1028,10 +1028,10 @@ function guest(){
  '" aria-pressed="'+(role===k)+'">'+label+'</button>').join('')+'</div>'+
  '<form id="contestRoleLoginForm" class="contest-role-login-form">'+
  '<h3>تسجيل دخول '+friendly(contestLoginRoles.find(x=>x[0]===role)?.[1]||'المنصة')+'</h3>'+
- (needsUsername?'<label>'+userTitle+'<input name="username" type="text" autocomplete="username" required maxlength="80" placeholder="'+
- (role==='it_viewer'?'IT01':role==='teacher'?'1MA4':'اسم المستخدم')+'"></label>':'')+
+ (needsUsername?'<label>'+userTitle+'<input name="'+(role==='teacher'?'teacher_username':'username')+'" type="text" autocomplete="'+(role==='teacher'?'section-afaq-teacher username':'section-afaq-'+role+' username')+'" required maxlength="80" placeholder="'+
+ (role==='it_viewer'?'IT01':'أدخل اسم المستخدم')+'" autocapitalize="none" spellcheck="false"></label>':'')+
  (role==='demo'?'<label>الصف الدراسي<select name="grade"><option value="5">الخامس</option><option value="7">السابع</option><option value="8">الثامن</option></select></label>':'')+
- '<label>الرقم السري<input name="pin" type="password" autocomplete="current-password" required minlength="4" maxlength="80" placeholder="الرقم السري للحساب"></label>'+
+ '<label>الرقم السري<input name="'+(role==='teacher'?'teacher_pin':'pin')+'" type="password" autocomplete="'+(role==='teacher'?'section-afaq-teacher current-password':'section-afaq-'+role+' current-password')+'" required minlength="4" maxlength="80" placeholder="الرقم السري للحساب"></label>'+
  '<button class="primary" type="submit" '+(STATE.loginBusy?'disabled':'')+'>🔐 دخول الحساب</button>'+
  (STATE.loginMessage?'<p class="contest-login-feedback" role="alert">'+friendly(STATE.loginMessage)+'</p>':'')+'</form>'+
  '<div class="contest-guest-links"><a class="outline" href="index.html#home">🏠 الصفحة الرئيسية</a>'+
@@ -1040,8 +1040,8 @@ function guest(){
 async function contestDirectLogin(form){
  if(STATE.loginBusy)return;
  const role=STATE.loginRole,values=new FormData(form);
- const username=role==='supervisor'?'':['supervisor_assistant','director','deputy'].includes(role)?role:String(values.get('username')||'').trim();
- const pin=String(values.get('pin')||'');
+ const username=role==='supervisor'?'':['supervisor_assistant','director','deputy'].includes(role)?role:String(values.get(role==='teacher'?'teacher_username':'username')||'').trim();
+ const pin=String(values.get(role==='teacher'?'teacher_pin':'pin')||'');
  const grade=role==='demo'?Number(values.get('grade')||5):6;
  STATE.loginBusy=true;STATE.loginMessage='جارٍ التحقق من الحساب...';
  try{
