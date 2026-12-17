@@ -36,15 +36,16 @@ function loginUi(){
  password.autocomplete='section-afaq-'+r.replaceAll('_','-')+' current-password';
  if(fixed){input.value=r==='supervisor'?'':r;}
  else{
-  lbl.textContent=r==='it_viewer'?'اسم مستخدم تقنية المعلومات':'اسم المستخدم';
+  lbl.textContent=r==='it_viewer'?'اسم مستخدم تقنية المعلومات':r==='teacher'?'اسم المستخدم للمعلم':'اسم المستخدم';
   input.placeholder=r==='it_viewer'?'IT01 أو IT02 أو IT03':'أدخل اسم المستخدم';
  }
 }
 function selectEntryGate(gate){
  if(AFAQ_TEACHER_MODE){location.href='teacher.html';return;}
  const groups={
-  all:{roles:['student','demo','supervisor','supervisor_assistant','it_viewer','director','deputy'],start:'student',title:'تسجيل الدخول'},
+  all:{roles:['student','teacher','demo','supervisor','supervisor_assistant','it_viewer','director','deputy'],start:'student',title:'تسجيل الدخول'},
   student:{roles:['student'],start:'student',title:'دخول الطالب — الصف السادس'},
+  teacher:{roles:['teacher'],start:'teacher',title:'دخول المعلم'},
   other_students:{roles:['demo'],start:'demo',title:'دخول طلاب الصفوف الأخرى'},
   supervision:{roles:['supervisor','supervisor_assistant','it_viewer'],start:'supervisor',title:'دخول المشرفين'},
   management:{roles:['director','deputy'],start:'director',title:'دخول الإدارة المدرسية'}
@@ -62,7 +63,32 @@ function selectEntryGate(gate){
  loginUi();document.getElementById('loginPass').value='';document.getElementById('loginStatus').textContent='';
  if(!dialog.open)dialog.showModal();
 }
-async function doLogin(){const r=document.getElementById('loginRole').value;const status=document.getElementById('loginStatus');const pin=document.getElementById('loginPass').value;const user=document.getElementById('loginUser').value.trim();const grade=+document.getElementById('loginGrade').value;const cls=document.getElementById('loginClass').value;status.textContent='جارٍ التحقق من الحساب...';try{let username=r==='supervisor'?'':['supervisor_assistant','director','deputy'].includes(r)?r:user;const x=await api('login',{role:r,username,pin,grade:r==='student'?6:grade});auth.token=x.token;auth.user=x.user;sessionStorage.setItem(AFAQ_SESSION_KEY,auth.token);document.getElementById('loginPass').value='';document.getElementById('authDialog').close();auth.section='overview';await reloadDashboard();document.getElementById('accountBtn').textContent='حسابي • '+(roleLabel[auth.user.role]||'مستخدم');route('dashboard')}catch(err){status.textContent=err.message}}
+/* V105: teachers authenticate with the same existing teacher service and isolated session as teacher.html. */
+let teacherLoginBusy=false;
+async function loginTeacherFromDialog(username,pin){
+ if(teacherLoginBusy)return;
+ const status=document.getElementById('loginStatus'),button=document.getElementById('demoBtn');
+ const dialog=document.getElementById('authDialog'),role=document.getElementById('loginRole');
+ if(!username||!pin){status.textContent='أدخل اسم المستخدم والرقم السري.';return}
+ teacherLoginBusy=true;button.disabled=true;status.textContent='جارٍ التحقق من الحساب...';
+ try{
+  const response=await fetch('https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-owner-teacher-v79',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',username,pin}),cache:'no-store'});
+  const x=await response.json();
+  if(!response.ok||!x.ok||!x.token){
+   const errors={invalid_credentials:'بيانات الدخول غير صحيحة.',temporarily_locked:'توقف الدخول مؤقتًا لحماية الحساب.',account_inactive:'حساب المعلم غير مفعّل.',change_pin_required:'يجب تغيير الرقم السري المؤقت.'};
+   let message=errors[x.error]||'تعذر تسجيل دخول المعلم.';
+   if(x.error==='invalid_credentials'&&Number.isInteger(x.attempts_left))message+=' المحاولات المتبقية: '+x.attempts_left+'.';
+   if(x.error==='temporarily_locked'&&Number(x.retry_after)>0)message+=' حاول بعد '+Math.ceil(Number(x.retry_after)/60)+' دقيقة تقريبًا.';
+   throw Error(message);
+  }
+  if(!dialog.open||role.value!=='teacher')return;
+  sessionStorage.setItem('afaq_teacher_v79_token',x.token);
+  document.getElementById('loginPass').value='';
+  location.assign(x.must_change?'teacher.html?settings=1':'./?teacher=1#dashboard');
+ }catch(err){if(dialog.open&&role.value==='teacher')status.textContent=err.message||'تعذر الاتصال بخادم المعلم.';}
+ finally{teacherLoginBusy=false;button.disabled=false;}
+}
+async function doLogin(){const r=document.getElementById('loginRole').value;const status=document.getElementById('loginStatus');const pin=document.getElementById('loginPass').value;const user=document.getElementById('loginUser').value.trim();if(r==='teacher')return loginTeacherFromDialog(user,pin);const grade=+document.getElementById('loginGrade').value;const cls=document.getElementById('loginClass').value;status.textContent='جارٍ التحقق من الحساب...';try{let username=r==='supervisor'?'':['supervisor_assistant','director','deputy'].includes(r)?r:user;const x=await api('login',{role:r,username,pin,grade:r==='student'?6:grade});auth.token=x.token;auth.user=x.user;sessionStorage.setItem(AFAQ_SESSION_KEY,auth.token);document.getElementById('loginPass').value='';document.getElementById('authDialog').close();auth.section='overview';await reloadDashboard();document.getElementById('accountBtn').textContent='حسابي • '+(roleLabel[auth.user.role]||'مستخدم');route('dashboard')}catch(err){status.textContent=err.message}}
 async function reloadDashboard(){if(!auth.user)return;auth.error='';try{
  if(auth.user.role==='it_viewer'){
   const x=await api('it_overview');
