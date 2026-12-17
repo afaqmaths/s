@@ -36,9 +36,10 @@
   app.querySelectorAll(':scope > .afaq-nav-toolbar').forEach(n=>n.remove());
   if(state.page==='home'&&position===0)return;
   const bar=document.createElement('nav');bar.className='afaq-nav-toolbar';bar.setAttribute('aria-label','التنقل بين صفحات آفاق');
+  const teacherView=state.page==='dashboard'&&(auth.user?.role==='teacher'||window.afaqTeacherNavigationView?.()===true);
   bar.innerHTML='<div class="afaq-nav-actions"><button type="button" id="afaqNavBack" '+(position===0&&state.page==='home'?'disabled':'')+'>❮ الصفحة السابقة</button>'+
-   '<button type="button" id="afaqNavDashboard">'+(signedIn()?'حسابي':'⌂ الصفحة الرئيسية')+'</button>'+
-   (signedIn()?'<button type="button" id="afaqNavHome">⌂ الصفحة الرئيسية</button>':'')+'</div><small>يمكنك أيضًا الضغط على Backspace خارج حقول الكتابة.</small>';
+   '<button type="button" id="afaqNavDashboard">'+(signedIn()?(teacherView?'⌂ لوحة المعلم الرئيسية':'حسابي'):'⌂ الصفحة الرئيسية')+'</button>'+
+   (signedIn()?'<button type="button" id="afaqNavHome">⌂ الصفحة الرئيسية</button>':'')+'</div>'+(teacherView?'':'<small>يمكنك أيضًا الضغط على Backspace خارج حقول الكتابة.</small>');
   app.prepend(bar);
   bar.querySelector('#afaqNavBack')?.addEventListener('click',goBack);
   bar.querySelector('#afaqNavDashboard')?.addEventListener('click',()=>signedIn()?goDashboard():route('home'));
