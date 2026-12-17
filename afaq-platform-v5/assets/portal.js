@@ -17,60 +17,52 @@ const canEdit=()=>['supervisor','supervisor_assistant','teacher'].includes(auth.
 const isAdmin=()=>auth.user?.role==='supervisor';
 const isStaff=()=>staffRoles.includes(auth.user?.role);
 const getRole=()=>auth.user?.role||'guest';
+/* V104: one account choice and only the fields required for that role. */
+let loginUiPreviousRole='';
 function loginUi(){
  const r=document.getElementById('loginRole').value;
- // Two-field student form; grade and class are inferred securely from unique username.
+ const input=document.getElementById('loginUser'),lbl=document.getElementById('loginUserLabel');
+ const password=document.getElementById('loginPass'),status=document.getElementById('loginStatus');
+ const fixed=['supervisor','supervisor_assistant','director','deputy'].includes(r);
+ const changed=loginUiPreviousRole!==r;
+ if(changed){input.value='';password.value='';status.textContent='';loginUiPreviousRole=r;}
  document.getElementById('loginGradeWrap').hidden=r!=='demo';
  document.getElementById('loginClassWrap').hidden=true;
- const input=document.getElementById('loginUser');
- const lbl=document.getElementById('loginUserLabel');
- input.disabled=false;input.inputMode='text';input.autocomplete='username';
- if(r==='student'){
-  lbl.textContent='اسم المستخدم';
-  input.placeholder='مثال: 6512 أو اسم المستخدم الذي اخترته';
- }else if(r==='supervisor'){
-  lbl.textContent='حساب المشرف الرئيسي';
-  input.value='';input.disabled=true;input.placeholder='الرمز السري للمشرف أدناه';
- }else if(['supervisor_assistant','director','deputy'].includes(r)){
-  lbl.textContent='الحساب الإداري';
-  input.value=r;input.disabled=true;
- }else if(r==='it_viewer'){
-  lbl.textContent='اسم مستخدم تقنية المعلومات';
-  if(!/^IT0[1-3]$/.test(input.value))input.value='IT01';
-  input.placeholder='IT01 أو IT02 أو IT03';
- }else{
-  lbl.textContent='اسم المستخدم';
-  input.placeholder='اسم المستخدم المعتمد';
+ const grade=document.getElementById('loginGrade');
+ [...grade.options].forEach(o=>{o.hidden=r==='demo'&&o.value==='6';o.disabled=r==='demo'&&o.value==='6';});
+ if(r==='demo'&&!['5','7','8'].includes(grade.value))grade.value='5';
+ document.getElementById('loginUserWrap').hidden=fixed;
+ input.disabled=fixed;input.inputMode='text';input.autocomplete='section-afaq-'+r.replaceAll('_','-')+' username';
+ password.autocomplete='section-afaq-'+r.replaceAll('_','-')+' current-password';
+ if(fixed){input.value=r==='supervisor'?'':r;}
+ else{
+  lbl.textContent=r==='it_viewer'?'اسم مستخدم تقنية المعلومات':'اسم المستخدم';
+  input.placeholder=r==='it_viewer'?'IT01 أو IT02 أو IT03':'أدخل اسم المستخدم';
  }
 }
 function selectEntryGate(gate){
- if(AFAQ_TEACHER_MODE){location.href=auth.user?.role==='teacher'?'teacher.html':'teacher.html';return;}
+ if(AFAQ_TEACHER_MODE){location.href='teacher.html';return;}
  const groups={
-  all:{roles:['student','demo','supervisor','supervisor_assistant','it_viewer','director','deputy'],start:'student',title:'اختر نوع الحساب — الطلاب والإشراف والإدارة'},
-  student:{roles:['student'],start:'student',title:'دخول طلاب صف 6 — اسم المستخدم والرقم السري'},
-  other_students:{roles:['demo'],start:'demo',title:'دخول طلاب الصفوف الأخرى (5، 7، 8)'},
-  supervision:{roles:['supervisor','supervisor_assistant','it_viewer'],start:'supervisor',title:'دخول المشرفين — المشرف الرئيسي والمساعد وتقنية المعلومات'},
-  management:{roles:['director','deputy'],start:'director',title:'الإدارة المدرسية — المدير ومساعد المدير'}
+  all:{roles:['student','demo','supervisor','supervisor_assistant','it_viewer','director','deputy'],start:'student',title:'تسجيل الدخول'},
+  student:{roles:['student'],start:'student',title:'دخول الطالب — الصف السادس'},
+  other_students:{roles:['demo'],start:'demo',title:'دخول طلاب الصفوف الأخرى'},
+  supervision:{roles:['supervisor','supervisor_assistant','it_viewer'],start:'supervisor',title:'دخول المشرفين'},
+  management:{roles:['director','deputy'],start:'director',title:'دخول الإدارة المدرسية'}
  };
  const dialog=document.getElementById('authDialog');
- if(gate==='guest'){
-  if(dialog?.open)dialog.close();
-  document.querySelectorAll('[data-login-gate]').forEach(b=>b.setAttribute('aria-pressed','false'));
-  route('home');return;
- }
+ if(gate==='guest'){if(dialog?.open)dialog.close();route('home');return;}
  const options=groups[gate];if(!options)return;
- const roleSelect=document.getElementById('loginRole');
- if(!roleSelect)return;
- Array.from(roleSelect.options).forEach(o=>{o.hidden=!options.roles.includes(o.value)});
+ const roleSelect=document.getElementById('loginRole');if(!roleSelect)return;
+ Array.from(roleSelect.options).forEach(o=>{o.hidden=!options.roles.includes(o.value);o.disabled=!options.roles.includes(o.value)});
  roleSelect.value=options.start;
- roleSelect.hidden=['student','other_students'].includes(gate);
- document.getElementById('loginGroupCaption').hidden=['student','other_students'].includes(gate);
- document.getElementById('loginGroupCaption').textContent=options.title;
- document.querySelectorAll('[data-login-gate]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.loginGate===gate?'true':'false'));
+ roleSelect.hidden=options.roles.length===1;
+ const caption=document.getElementById('loginGroupCaption');caption.hidden=options.roles.length===1;caption.textContent='نوع الحساب';
+ document.getElementById('loginDialogTitle').textContent=options.title;
+ document.getElementById('loginChangeGate').hidden=gate==='all';
  loginUi();document.getElementById('loginPass').value='';document.getElementById('loginStatus').textContent='';
  if(!dialog.open)dialog.showModal();
 }
-async function doLogin(){const r=document.getElementById('loginRole').value;const status=document.getElementById('loginStatus');const pin=document.getElementById('loginPass').value;const user=document.getElementById('loginUser').value.trim();const grade=+document.getElementById('loginGrade').value;const cls=document.getElementById('loginClass').value;status.textContent='جارٍ التحقق من الحساب...';try{let username=r==='supervisor'?'':user;const x=await api('login',{role:r,username,pin,grade:r==='student'?6:grade});auth.token=x.token;auth.user=x.user;sessionStorage.setItem(AFAQ_SESSION_KEY,auth.token);document.getElementById('loginPass').value='';document.getElementById('authDialog').close();auth.section='overview';await reloadDashboard();document.getElementById('accountBtn').textContent='حسابي • '+(roleLabel[auth.user.role]||'مستخدم');route('dashboard')}catch(err){status.textContent=err.message}}
+async function doLogin(){const r=document.getElementById('loginRole').value;const status=document.getElementById('loginStatus');const pin=document.getElementById('loginPass').value;const user=document.getElementById('loginUser').value.trim();const grade=+document.getElementById('loginGrade').value;const cls=document.getElementById('loginClass').value;status.textContent='جارٍ التحقق من الحساب...';try{let username=r==='supervisor'?'':['supervisor_assistant','director','deputy'].includes(r)?r:user;const x=await api('login',{role:r,username,pin,grade:r==='student'?6:grade});auth.token=x.token;auth.user=x.user;sessionStorage.setItem(AFAQ_SESSION_KEY,auth.token);document.getElementById('loginPass').value='';document.getElementById('authDialog').close();auth.section='overview';await reloadDashboard();document.getElementById('accountBtn').textContent='حسابي • '+(roleLabel[auth.user.role]||'مستخدم');route('dashboard')}catch(err){status.textContent=err.message}}
 async function reloadDashboard(){if(!auth.user)return;auth.error='';try{
  if(auth.user.role==='it_viewer'){
   const x=await api('it_overview');
@@ -176,7 +168,7 @@ const loginRoles=document.getElementById('loginRole');
 Array.from(loginRoles.options).forEach(o=>{o.hidden=false});
 loginRoles.hidden=false;
 document.getElementById('loginGroupCaption').hidden=false;
-document.getElementById('loginGroupCaption').textContent='اختر نوع الحساب — الطلاب والإشراف والإدارة';
+document.getElementById('loginGroupCaption').textContent='نوع الحساب';
 document.querySelectorAll('[data-login-gate]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.loginGate==='all'?'true':'false'));
 // The shared top-bar entry must not inherit a previous student-only gate.
 document.getElementById('accountBtn')?.addEventListener('click',()=>selectEntryGate('all'));

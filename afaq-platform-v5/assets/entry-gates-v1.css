@@ -31,3 +31,18 @@
  .afaq-entry-card .entry-face{font-size:25px}.afaq-entry-card .entry-title{font-size:13px}
  .afaq-entry-card .entry-desc{font-size:10px}}
 @media print{.afaq-entry-hub{display:none!important}}
+
+/* V104: compact role-specific sign-in, no duplicate gateway row. */
+#authDialog{width:min(410px,94vw)!important;max-width:min(410px,94vw)!important;border-radius:15px}
+#authDialog .dialog-inner{padding:16px!important;gap:8px!important;max-height:90dvh}
+#authDialog .modal-top{margin:0 0 10px!important;align-items:center}
+#authDialog .modal-top h2{font-size:clamp(17px,4vw,22px)!important;line-height:1.5;margin:0!important}
+#authDialog #loginFields{padding:0!important;border:0!important;background:transparent!important;border-radius:0!important;display:flex;flex-direction:column;gap:7px!important}
+#authDialog [hidden]{display:none!important}
+#authDialog label{font-size:13px!important;font-weight:700;margin:0!important;display:block;line-height:1.5}
+#authDialog #loginUserWrap,#authDialog #loginGradeWrap{display:flex;flex-direction:column;gap:5px}
+#authDialog :is(input,select){box-sizing:border-box;width:100%;min-height:40px!important;margin:0!important;padding:8px 10px!important}
+#authDialog #loginStatus{margin:0!important;font-size:12px;line-height:1.5}
+#authDialog #loginStatus:empty{display:none!important}
+#authDialog #demoBtn{min-height:40px!important;margin:4px 0 0!important}
+#authDialog #loginChangeGate{font-size:12px!important;min-height:32px!important;margin:0!important;padding:5px 8px!important}
