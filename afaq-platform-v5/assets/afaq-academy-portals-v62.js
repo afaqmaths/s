@@ -177,9 +177,15 @@ function enrichHomeServices(home){
  [...extraGrid.children].slice(0,2).forEach(card=>grid.appendChild(card));
  grid.classList.add('academy-home-services-twelve');
  [...grid.children].forEach((card,i)=>{const number=card.querySelector('.afaq-about-card-index');if(number)number.textContent=String(i+1).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);});
- const audience=home.querySelector('.afaq-about-audiences [data-route="afaq_directory"]');if(audience){audience.removeAttribute('data-route');audience.setAttribute('data-academy-service','subjects');audience.textContent='تعرّف على جميع بوابات المناهج ↗';}
+ // V101: audience and curriculum have separate destinations; the old duplicate call-to-action is retired.
 }
 
+const academy101Open=new Set();
+document.addEventListener('toggle',ev=>{
+ const el=ev.target;if(!el.isConnected||!el.matches?.('.academy101-fold'))return;
+ const key=el.id==='academy-family-fold'?'family':'subjects';
+ if(el.open)academy101Open.add(key);else academy101Open.delete(key);
+},true);
 const originalHome=hubHome;
 hubHome=function(...args){
  const html=originalHome.apply(this,args);if(typeof html!=='string')return html;
@@ -213,13 +219,27 @@ hubHome=function(...args){
  enrichHomeServices(home);
  const intro=home.querySelector('.afaq-final-intro-copy');if(intro){const main=intro.closest('.afaq-final-intro-main');if(main){main.querySelector('.afaq-final-intro-illustration')?.remove();main.classList.add('afaq-intro-text-only');}const h=intro.querySelector('h2');if(h)h.textContent='ما هي أكاديمية آفاق التعليمية وآفاق ماثس الرياضية؟';const paragraphs=intro.querySelectorAll(':scope > p');if(paragraphs[0]){paragraphs[0].textContent='أكاديمية آفاق التعليمية بوابة معرفية عُمانية تجمع المواد التعليمية في صفحات مستقلة، وتحافظ على خدمات آفاق ماثس الرياضية المتخصصة. تتدرج البوابات في بناء المهارات من المفاهيم الأساسية إلى الأنشطة العملية والاختبارات والمشروعات المرتبطة بالحياة اليومية، مع تطوير المواد واعتمادها تباعًا. تضم الأكاديمية مكتبة علمية وتاريخية، ومكتبة للاستماع والوسائط، وألعابًا ومسابقات تحفيزية، ومساحات للتواصل والشراكة بين الطالب وولي الأمر والمدرسة.';paragraphs[0].classList.add('afaq-intro-full-paragraph');}paragraphs[1]?.remove();paragraphs[2]?.remove();const academyEntry=intro.querySelector('.afaq-about-primary-actions [data-route="afaq_directory"]');if(academyEntry){academyEntry.removeAttribute('data-route');academyEntry.setAttribute('data-academy-service','subjects');academyEntry.textContent='دخول أكاديمية آفاق التعليمية';}const mathsEntry=intro.querySelector('.afaq-about-primary-actions [data-route="learning"]');if(mathsEntry){mathsEntry.dataset.route=PAGE+'math';mathsEntry.textContent='دخول آفاق ماثس الرياضية';}}
  const aboutHeading=home.querySelector('.afaq-about-block-heading h3');if(aboutHeading)aboutHeading.textContent='ماذا تجد في أكاديمية آفاق التعليمية وآفاق ماثس الرياضية؟';
- const aboutSub=home.querySelector('.afaq-about-block-heading>p');if(aboutSub)aboutSub.textContent='تعرّف على أبرز الخدمات التعليمية والمعرفية، وانتقل مباشرة إلى القسم المناسب، أو افتح المزيد من خدمات الأكاديمية.';
+ const aboutSub=home.querySelector('.afaq-about-block-heading>p');if(aboutSub)aboutSub.textContent='اختر الخدمة التعليمية أو المعرفية المناسبة من البطاقات التالية، أو افتح المزيد من خدمات الأكاديمية.';
  const about=home.querySelector('.afaq-final-introduction.afaq-about-2026');
  const directorySection=home.querySelector('#academy-subject-directory');
  if(about&&directorySection){
   directorySection.before(about);
-  const fold=document.createElement('details');fold.className='academy-home-directory-fold';
-  const summary=document.createElement('summary');summary.textContent='استعرض بوابات المناهج التعليمية';fold.append(summary,directorySection);about.appendChild(fold);
+  const pair=document.createElement('div');pair.className='academy101-fold-pair';
+  const family=document.createElement('details');family.className='academy101-fold';family.id='academy-family-fold';family.open=academy101Open.has('family');
+  family.innerHTML='<summary><span class="academy101-fold-icon" aria-hidden="true">🤝</span><span><strong>تعلّم يربط الطالب بأسرته ومدرسته</strong><small>مسارات الطالب والمعلم وولي الأمر والإدارة والإشراف</small></span><span class="academy101-chevron" aria-hidden="true">⌄</span></summary><div class="academy101-fold-body"><p>اختر المسار الذي يناسب دورك؛ لمتابعة التعلم والتحضير والنتائج والتواصل المدرسي وفق صلاحيات الحساب.</p></div>';
+  const body=family.querySelector('.academy101-fold-body');
+  const journey=about.querySelector('.afaq-about-learning-path');
+  if(journey){body.appendChild(journey);const h=journey.querySelector('h2');if(h)h.textContent='مسارات الطالب والمعلم';journey.querySelector('.academy-journeys > p')?.remove();}
+  body.insertAdjacentHTML('beforeend','<div class="academy101-family-links">'+button('parent','ولي الأمر','متابعة نتائج الأبناء والتواصل','♡')+'<button type="button" class="academy-link-card" data-hub-login="director"><span class="academy-card-icon" aria-hidden="true">▤</span><strong>مدير المدرسة</strong><small>المتابعة والإدارة المدرسية</small></button><button type="button" class="academy-link-card" data-hub-login="deputy"><span class="academy-card-icon" aria-hidden="true">▣</span><strong>مساعد المدير</strong><small>الخدمات الإدارية وفق الصلاحيات</small></button><button type="button" class="academy-link-card" data-hub-login="supervisor"><span class="academy-card-icon" aria-hidden="true">⚙</span><strong>الإشراف</strong><small>الإشراف وإدارة المنصة</small></button>'+button('support','الدعم والتواصل','الاستفسارات والاقتراحات','✉')+'</div>');
+  const subjectsFold=document.createElement('details');subjectsFold.className='academy-home-directory-fold academy101-fold';subjectsFold.id='academy-curriculum-fold';subjectsFold.open=academy101Open.has('subjects');
+  subjectsFold.innerHTML='<summary><span class="academy101-fold-icon" aria-hidden="true">▦</span><span><strong>استعرض بوابات المناهج التعليمية</strong><small>إحدى عشرة بوابة للمواد الدراسية</small></span><span class="academy101-chevron" aria-hidden="true">⌄</span></summary>';
+  subjectsFold.appendChild(directorySection);
+  about.querySelector('.afaq-about-audiences')?.remove();
+  pair.append(family,subjectsFold);
+  const serviceHeading=about.querySelector('.afaq-about-block-heading');
+  if(serviceHeading)serviceHeading.before(pair);else about.appendChild(pair);
+  const actions=about.querySelector('.afaq-about-primary-actions');
+  if(actions){const entry=actions.querySelector('[data-academy-service="subjects"]');if(entry)entry.textContent='بوابات المناهج التعليمية';actions.insertAdjacentHTML('beforeend','<button type="button" data-academy-service="family">مسارات الطالب والأسرة والمدرسة</button>');}
  }
  const news=home.querySelector('.afaq-final-news-block');
  if(about&&news)about.after(news);
@@ -415,7 +435,7 @@ document.addEventListener('click',ev=>{
   else if(changeSlide.dataset.academyCycle==='pause')homePaused=!homePaused;
   paintHomeSlide(row,true);return;
  }
- const service=ev.target.closest('[data-academy-service]');if(service&&state.page==='home'){const target={subjects:'#academy-subject-directory',honor:'.afaq-honor-board',news:'.afaq-final-news-block'}[service.dataset.academyService];if(target){const node=document.querySelector('#app '+target);const fold=node?.closest('details');if(fold)fold.open=true;node?.scrollIntoView({behavior:'smooth',block:'start'});}return}
+ const service=ev.target.closest('[data-academy-service]');if(service&&state.page==='home'){const target={subjects:'#academy-subject-directory',family:'#academy-family-fold',honor:'.afaq-honor-board',news:'.afaq-final-news-block'}[service.dataset.academyService];if(target){const node=document.querySelector('#app '+target);const fold=node?.closest('details');if(fold)fold.open=true;node?.scrollIntoView({behavior:'smooth',block:'start'});}return}
  const initiativeEntry=ev.target.closest('[data-academy-initiatives]');if(initiativeEntry){route(PAGE+'math',false);document.getElementById('academy-math-initiatives')?.scrollIntoView({behavior:'smooth',block:'start'});return}
  const a=ev.target.closest('[data-academy-manage]');if(a){manage(a.dataset.academyManage);return}
  const b=ev.target.closest('[data-academy-staff]');if(b){openStaff(b.dataset.academyStaff);return}

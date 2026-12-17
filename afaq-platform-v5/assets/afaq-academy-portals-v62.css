@@ -276,3 +276,33 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 .academy-motion-paused .academy-news-motion *, .academy-motion-paused .academy-news-animated>img{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.academy-news-motion *,.academy-news-animated>img{animation:none!important}.academy-news-halo{transform:translate(-50%,-50%) scale(.7);opacity:.35}.academy-news-ray{transform:translate(-50%,-50%) rotate(var(--ray-angle)) translateX(var(--ray-distance)) rotate(calc(-1 * var(--ray-angle)));opacity:.7}}
 @media(max-width:540px){.academy-news-animated .academy-urgent-copy{padding:5px 7px}.academy-news-ray i{font-size:13px}}
+
+/* V101: two complementary disclosure sections immediately after the introduction. */
+#app .hub-home .academy101-fold-pair{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px;min-width:0;align-items:start}
+#app .hub-home .academy101-fold{box-sizing:border-box;border:1px solid #bfd6e5;border-radius:12px;background:#f6fbff;padding:0!important;min-width:0;margin:0!important;scroll-margin-top:15px}
+#app .hub-home .academy101-fold[open]{grid-column:1/-1}
+#app .hub-home .academy101-fold>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:10px!important;min-height:54px;font-size:14px;text-align:start;color:#24577c}
+#app .hub-home .academy101-fold>summary::-webkit-details-marker{display:none}
+#app .hub-home .academy101-fold>summary>span:nth-child(2){flex:1;min-width:0}
+#app .hub-home .academy101-fold>summary strong,#app .hub-home .academy101-fold>summary small{display:block;line-height:1.6}
+#app .hub-home .academy101-fold>summary small{font-size:11px;color:#526e82;font-weight:500;margin-top:3px}
+#app .hub-home .academy101-fold-icon{display:grid;place-items:center;background:#e1eff8;width:38px;height:38px;border-radius:9px;font-size:23px;flex:0 0 38px}
+#app .hub-home .academy101-chevron{font-size:20px}
+#app .hub-home .academy101-fold[open] .academy101-chevron{transform:rotate(180deg)}
+#app .hub-home .academy101-fold[open]>summary{border-bottom:1px solid #d4e5ef}
+#app .hub-home .academy101-fold:not([open])>:not(summary){display:none!important}
+#app .hub-home .academy101-fold-body{padding:10px;min-width:0}
+#app .hub-home .academy101-fold-body>p{font-size:13px;line-height:1.7;margin:0 0 8px}
+#app .hub-home .academy101-fold .afaq-about-learning-path{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;min-height:0!important}
+#app .hub-home .academy101-fold .academy-journeys{padding:0!important}
+#app .hub-home .academy101-fold .academy-journeys h2{font-size:16px!important;margin:3px 0 8px!important;text-align:start}
+#app .hub-home .academy101-fold .academy-journey-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#app .hub-home .academy101-family-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+#app .hub-home .academy101-fold .academy-link-card{padding:8px 5px!important;gap:4px!important;border-radius:9px;box-shadow:none!important;min-height:0!important}
+#app .hub-home .academy101-fold .academy-card-icon{width:36px;min-width:36px;height:36px;font-size:22px;border-radius:8px}
+#app .hub-home .academy101-fold .academy-link-card strong{font-size:13px!important;line-height:1.5}
+#app .hub-home .academy101-fold .academy-link-card small{font-size:11px!important;line-height:1.5}
+#app .hub-home .academy101-fold #academy-subject-directory{margin:0!important;padding:10px!important;border:0!important;background:none!important;box-shadow:none!important}
+#app .hub-home .academy101-fold #academy-subject-directory .academy-section-head{margin:0 0 8px!important;text-align:start}
+#app .hub-home .academy101-fold #academy-subject-directory h2{font-size:17px!important}
+@media(max-width:720px){#app .hub-home .academy101-fold-pair{grid-template-columns:1fr}#app .hub-home .academy101-fold .academy-journey-grid,#app .hub-home .academy101-family-links{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
