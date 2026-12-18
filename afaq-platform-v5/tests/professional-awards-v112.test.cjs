@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const fs=require('fs');const vm=require('vm');const path=require('path');
+const code=fs.readFileSync(path.join(__dirname,'../assets/afaq-awards-v112.js'),'utf8');
+const org=fs.readFileSync(path.join(__dirname,'../assets/afaq-supervisor-organizer-v71.js'),'utf8');
+const memory=new Map();const listeners={};const ctx={auth:{token:'test-session',user:{role:'supervisor',id:'mock'},section:'professional_awards'},state:{page:'dashboard'},window:{},localStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},document:{addEventListener:(name,cb)=>listeners[name]=cb},staffPanel:()=>'<p>original</p>',render:()=>'',Intl,Date,encodeURIComponent};vm.createContext(ctx);vm.runInContext(code,ctx);const t=ctx.window.afaqProfessionalAwardsTest;
+assert.equal(t.eligible(),true);assert.equal(t.awards.length,11);assert.equal(t.evidence.length,12);assert.match(ctx.staffPanel(), /الجوائز والمسابقات والتميز التربوي/);assert.match(ctx.staffPanel(), /31 يناير|2027-01-31/);assert.equal(t.deadline(t.awards[0],'2027-01-01'),'انتهى الموعد المنشور');assert.equal(t.deadline(t.awards[4],'2026-12-19'),'بانتظار الإعلان');
+assert.equal(t.normalized({impact:{n:-1,before:110,after:'50'}}).impact.n,'');
+assert.equal(t.normalized({impact:{n:10,before:0,after:50}}).impact.before,'0');
+assert.equal(t.normalized({impact:{n:1.5,before:100,after:100}}).impact.n,'');
+assert.equal(t.normalized({evidence:{identity:'bad'}}).evidence.identity,undefined);
+ctx.auth.user.role='teacher';assert.equal(t.eligible(),false);assert.doesNotMatch(ctx.staffPanel(),/aw112-card/);ctx.auth.user.role='supervisor';ctx.auth.token='';assert.equal(t.eligible(),false);
+assert.match(org,/\['tab','professional_awards'/);
+assert.match(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),/afaq-awards-v112\.js/);
+console.log('14 assertions passed: role guard, navigation, date, valid/invalid aggregate and evidence normalization.');
