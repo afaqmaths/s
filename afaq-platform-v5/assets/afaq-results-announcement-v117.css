@@ -8,9 +8,10 @@
 .hub-home .v10-premium-hero .afaq117-expanded .afaq117-result strong{font-size:clamp(21px,2.1vw,32px)!important;font-weight:900;white-space:nowrap}
 .afaq117-result small,.afaq117-result time{font-size:clamp(10px,.85vw,13px);font-weight:750}
 .afaq117-result .afaq117-alert{display:none;font-size:12px;line-height:1;position:absolute;top:7px;left:7px}
-.hub-home .v10-premium-hero .afaq117-expanded .afaq117-result.afaq117-flash{background:#b91c32!important;color:#fff!important;border-color:#fff!important;animation:afaq117Pulse 2s ease-in-out infinite!important}
+.hub-home .v10-premium-hero .afaq117-expanded .afaq117-result.afaq117-flash{--afaq117-signal-color:#b91c32;background:var(--afaq117-signal-color)!important;color:#fff!important;border-color:#fff!important;box-shadow:0 0 0 1px #fff,0 0 14px var(--afaq117-signal-color)!important;animation:afaq117RedGreen 2s steps(1,end) infinite!important}
 .afaq117-result.afaq117-flash .afaq117-alert{display:block;animation:afaq117Dot 2s ease-in-out infinite}
-@keyframes afaq117Pulse{0%,100%{box-shadow:0 0 0 1px #fff,0 0 10px #e73138}50%{box-shadow:0 0 0 3px #fff,0 0 22px #ffffffb0}}
+/* V118: one second red, one second green; the custom property drives the background despite earlier important rules. */
+@keyframes afaq117RedGreen{0%,100%{--afaq117-signal-color:#b91c32}50%{--afaq117-signal-color:#08733e}}
 @keyframes afaq117Dot{0%,100%{opacity:1}50%{opacity:.25}}
 .hub-home .v10-premium-hero .afaq117-expanded .afaq117-dates{font-size:11px!important;font-weight:650!important;color:#eef5ff!important;line-height:1.5!important}
 .afaq117-result:focus-visible{outline:3px solid #ffdd70!important;outline-offset:3px}
