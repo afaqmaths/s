@@ -59,25 +59,30 @@ function sortRows(rows,sort){
  });
 }
 const band=k=>OF_STAGE_COLORS[k]||OF_STAGE_COLORS.none;
+// A4 single-sheet mode reserves a conservative 160 mm for the longest roster.
+const compactRowHeight=count=>Math.min(5.15,160/Math.max(1,count));
+const compactFont=height=>Math.min(10.75,Math.max(5,(height-.35)*72/25.4/1.13));
+const pageCss=paper=>'@page{size:'+(paper==='a3'?'A3':'A4')+' landscape;margin:'+(paper==='a4-single'?'5mm':'7mm')+'}';
 function sectionsMarkup(groups,opts){
- const paper=opts.paper==='a4'?'a4':'a3',showLevel=opts.level!==false,showColors=opts.colors!==false;
+ const paper=['a4','a4-single'].includes(opts.paper)?opts.paper:'a3',single=paper==='a4-single',showLevel=opts.level!==false,showColors=opts.colors!==false;
  const sorted=groups.map(g=>({...g,rows:sortRows(g.rows,opts.sort)}));
  const max=Math.max(0,...sorted.map(g=>g.rows.length));
  // Keep names comfortably legible. A3 normally fits the three complete classes on one sheet.
- const cap=paper==='a3'?36:26,pages=Math.max(1,Math.ceil(max/cap)),chunk=Math.max(1,Math.ceil(max/pages));
+ const cap=paper==='a3'?36:26,pages=single?1:Math.max(1,Math.ceil(max/cap)),chunk=Math.max(1,Math.ceil(max/pages));
+ const h=compactRowHeight(max),compactStyle=single?' style="--of119-row:'+h.toFixed(3)+'mm;--of119-name:'+compactFont(h).toFixed(2)+'pt"':'';
  const palette=['a','b','c','d','e'];
  const legend=palette.map(k=>'<span class="of116-legend-band'+(showColors?' of116-band-'+k:'')+'">'+esc(band(k)[0])+' '+esc(({a:'٩٠٪ فأعلى',b:'٨٠–أقل من ٩٠٪',c:'٦٥–أقل من ٨٠٪',d:'٥٠–أقل من ٦٥٪',e:'أقل من ٥٠٪'})[k])+'</span>').join('');
- const rowMarkup=r=>'<tr class="'+(showColors?'of116-band-'+(OF_STAGE_COLORS[r.level]?r.level:'none'):'')+'"><td class="of116-serial">'+num(r.serial)+'</td><th scope="row" class="of116-name">'+esc(r.short_name)+'</th><td class="of116-mark">'+num(r.score)+(r.score!=null&&!r.complete?'*':'')+'</td>'+(showLevel?'<td class="of116-level">'+esc(band(r.level)[0])+'</td>':'')+'</tr>';
+ const rowMarkup=r=>'<tr class="'+(showColors?'of116-band-'+(OF_STAGE_COLORS[r.level]?r.level:'none'):'')+'"><td class="of116-serial">'+num(r.serial)+'</td><th scope="row" class="of116-name">'+(single?'<span class="of119-name-text">'+esc(r.short_name)+'</span>':esc(r.short_name))+'</th><td class="of116-mark">'+num(r.score)+(r.score!=null&&!r.complete?'*':'')+'</td>'+(showLevel?'<td class="of116-level">'+esc(band(r.level)[0])+'</td>':'')+'</tr>';
  return Array.from({length:pages},(_,page)=>{
   const from=page*chunk,to=from+chunk;
-  return '<section class="of116-sheet '+paper+'"><header class="of116-heading"><div><b>وزارة التعليم — مدرسة الحسين بن علي للتعليم الأساسي</b><h1>كشف نتائج الأعمال الفصلية – الرياضيات (من ٦٠)</h1><span class="of116-support">يأتي إعلان النتائج بدعم من أكاديمية آفاق التعليمية</span></div><div class="of116-meta"><b>العام الدراسي ٢٠٢٦ / ٢٠٢٧ م</b><span>الفصل الدراسي '+esc(ofTerm(opts.term))+'</span><span>'+ (opts.sort==='desc'?'الترتيب حسب الدرجة داخل كل شعبة':'الترتيب حسب الرقم التسلسلي')+'</span></div></header>'+
+  return '<section class="of116-sheet '+paper+'"'+compactStyle+'><header class="of116-heading"><div><b>وزارة التعليم — مدرسة الحسين بن علي للتعليم الأساسي</b><h1>كشف نتائج الأعمال الفصلية – الرياضيات (من ٦٠)</h1><span class="of116-support">يأتي إعلان النتائج بدعم من أكاديمية آفاق التعليمية</span></div><div class="of116-meta"><b>العام الدراسي ٢٠٢٦ / ٢٠٢٧ م</b><span>الفصل الدراسي '+esc(ofTerm(opts.term))+'</span><span>'+ (opts.sort==='desc'?'الترتيب حسب الدرجة داخل كل شعبة':'الترتيب حسب الرقم التسلسلي')+'</span></div></header>'+
    '<div class="of116-three">'+sorted.map(g=>'<section class="of116-group"><h2>'+esc(g.title)+' <small>'+num(g.rows.length)+' طالبًا</small></h2><table><colgroup><col class="no"><col class="name"><col class="mark">'+(showLevel?'<col class="level">':'')+'</colgroup><thead><tr><th>م</th><th>اسم الطالب</th><th>من ٦٠</th>'+(showLevel?'<th>المستوى</th>':'')+'</tr></thead><tbody>'+
    g.rows.slice(from,to).map(rowMarkup).join('')+(g.rows.slice(from,to).length?'':'<tr><td colspan="'+(showLevel?4:3)+'">—</td></tr>')+'</tbody></table></section>').join('')+'</div>'+
    '<footer class="of116-footer"><div class="of116-legend">'+legend+'</div><p>— غير مرصود ؛ * مجموع جزئي . المستوى للمكتمل من ٦٠ ، وللجزئي بحسب نسبة البنود المرصودة فقط . التشخيص والنهائي ونقاط A خارج المجموع .</p><div><span>إعداد : الأستاذ سعيد بن جمعة بن عبدالله البريكي</span><span>كشف مدرسي خاص • صفحة '+num(page+1)+' / '+num(pages)+'</span></div></footer></section>';
  }).join('');
 }
 function docMarkup(groups,opts){
- return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كشف نتائج الرياضيات من ٦٠ – الشعب الثلاث</title><style id="of116-page">@page{size:'+(opts.paper==='a4'?'A4':'A3')+' landscape;margin:7mm}</style><style>'+
+ return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كشف نتائج الرياضيات من ٦٠ – الشعب الثلاث</title><style id="of116-page">'+pageCss(opts.paper)+'</style><style>'+
  '*{box-sizing:border-box}html{direction:rtl}body{margin:0;font-family:Tahoma,Arial,"Noto Sans Arabic",sans-serif;color:#203b4e;background:#e7edf2}button,select,input{font:inherit}'+
  '.of116-controls{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:12px;background:#173d56;color:white;box-shadow:0 2px 9px #10263a44;font-size:14px}.of116-controls label{display:flex;align-items:center;gap:6px}.of116-controls select,.of116-controls button{border:1px solid #abc3d3;border-radius:7px;padding:8px 10px;background:#fff;color:#173d56;font-weight:700}.of116-controls button{cursor:pointer}.of116-controls button.primary{background:#e1bf68;color:#183a50;border-color:#e1bf68}.of116-hint{color:#526b7b;text-align:center;font-size:13px;padding:8px;margin:0}'+
  '.of116-scroll{overflow-x:auto;padding:10px 14px 24px}.of116-sheet{background:white;width:406mm;min-height:283mm;margin:0 auto 14px;padding:0;border:1px solid #afbec6;box-shadow:0 5px 18px #163a5222;display:flex;flex-direction:column;direction:rtl}.of116-sheet.a4{width:283mm;min-height:196mm}'+
@@ -87,14 +92,38 @@ function docMarkup(groups,opts){
  Object.entries(OF_STAGE_COLORS).map(([k,v])=>'.of116-band-'+k+' td,.of116-band-'+k+' th,.of116-legend-band.of116-band-'+k+'{background:'+v[2]+'}').join('')+
  '.of116-footer{padding:2mm 2mm 1mm;margin-top:auto;border-top:1px solid #b1c0cb;font-size:9pt;line-height:1.45}.of116-footer p{margin:1mm 0}.of116-footer>div:last-child{display:flex;justify-content:space-between;gap:4mm}.of116-legend{display:flex;align-items:center;gap:2mm;flex-wrap:wrap}.of116-legend-band{border:1px solid #a8bac5;border-radius:1mm;padding:.5mm 1.7mm;white-space:nowrap}'+
  '.a4 .of116-heading h1{font-size:15pt}.a4 .of116-heading b,.a4 .of116-meta{font-size:9pt}.a4 .of116-three{gap:2mm}.a4 .of116-group h2{font-size:11pt}.a4 .of116-group thead th{font-size:8pt}.a4 .of116-group th,.a4 .of116-group td{height:5.6mm;padding:.45mm .6mm}.a4 .of116-group .of116-name{font-size:11.5pt}.a4 .of116-mark{font-size:11.5pt}.a4 .of116-level{font-size:10pt}.a4 .of116-serial{font-size:9pt}.a4 .of116-footer{font-size:8pt}'+
- '@media print{html,body{background:#fff;margin:0}.of116-controls,.of116-hint{display:none!important}.of116-scroll{overflow:visible;padding:0}.of116-sheet,.of116-sheet.a4{width:auto;min-height:0;border:0;box-shadow:none;margin:0;break-after:page;page-break-after:always}.of116-sheet:last-child{break-after:auto;page-break-after:auto}.of116-footer{margin-top:2mm}.of116-group h2,.of116-group thead{-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
+ '.of116-sheet.a4-single{width:287mm;min-height:0;padding:0}.a4-single .of116-heading{gap:2mm;padding:.4mm 1mm .6mm;margin-bottom:.8mm;border-bottom-width:.7pt;line-height:1.12}.a4-single .of116-heading h1{font-size:13.5pt;margin:.25mm 0;line-height:1.1}.a4-single .of116-heading b,.a4-single .of116-meta{font-size:8pt}.a4-single .of116-support{font-size:8.2pt;margin:.2mm 0 0;line-height:1.12}.a4-single .of116-meta{gap:.3mm}.a4-single .of116-three{gap:1.5mm;padding:0 .4mm}.a4-single .of116-group h2{font-size:10.5pt;line-height:1.1;padding:.6mm .9mm;border-radius:1mm 1mm 0 0}.a4-single .of116-group h2 small{font-size:7.7pt;white-space:nowrap}.a4-single .of116-group table{font-size:var(--of119-name);border-width:.45pt}.a4-single .of116-group col.no{width:7%}.a4-single .of116-group col.mark{width:12%}.a4-single .of116-group col.level{width:11%}.a4-single .of116-group th,.a4-single .of116-group td{height:var(--of119-row);padding:0 .40mm;border-width:.45pt;line-height:1.1;white-space:nowrap;vertical-align:middle}.a4-single .of116-group thead th{font-size:8pt;height:4.25mm;padding:.1mm .25mm}.a4-single .of116-group .of116-name{font-size:var(--of119-name);font-weight:800;line-height:1.1;white-space:nowrap;overflow-wrap:normal}.a4-single .of119-name-text{display:inline-block;white-space:nowrap;line-height:1.1;font-weight:800}.a4-single .of116-mark,.a4-single .of116-level,.a4-single .of116-serial{font-size:var(--of119-name);line-height:1.1}.a4-single .of116-footer{margin-top:1.1mm;padding:.6mm 1mm .4mm;font-size:7.65pt;line-height:1.15}.a4-single .of116-footer p{margin:.35mm 0}.a4-single .of116-legend{gap:.8mm}.a4-single .of116-legend-band{border-width:.4pt;padding:.13mm .85mm;border-radius:.5mm}.a4-single .of116-footer>div:last-child{gap:1mm;white-space:nowrap}'+
+ '@media print{html,body{background:#fff;margin:0}.of116-controls,.of116-hint{display:none!important}.of116-scroll{overflow:visible;padding:0}.of116-sheet,.of116-sheet.a4,.of116-sheet.a4-single{width:auto;min-height:0;border:0;box-shadow:none;margin:0;break-after:page;page-break-after:always}.of116-sheet:last-child{break-after:auto;page-break-after:auto}.of116-footer{margin-top:2mm}.of116-group h2,.of116-group thead{-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
  '</style></head><body><nav class="of116-controls" aria-label="خيارات الكشف">'+
  '<label>الترتيب<select id="of116Sort"><option value="serial"'+(opts.sort==='serial'?' selected':'')+'>الرقم التسلسلي</option><option value="desc"'+(opts.sort==='desc'?' selected':'')+'>الأعلى درجة إلى الأقل</option></select></label>'+
- '<label>حجم الورق<select id="of116Paper"><option value="a3"'+(opts.paper==='a3'?' selected':'')+'>A3 أفقي — ورقة واحدة غالبًا</option><option value="a4"'+(opts.paper==='a4'?' selected':'')+'>A4 أفقي — صفحات واضحة</option></select></label>'+
+ '<label>حجم الورق<select id="of116Paper"><option value="a3"'+(opts.paper==='a3'?' selected':'')+'>A3 أفقي — ورقة واحدة غالبًا</option><option value="a4"'+(opts.paper==='a4'?' selected':'')+'>A4 أفقي — صفحات واضحة</option><option value="a4-single"'+(opts.paper==='a4-single'?' selected':'')+'>A4 أفقي — الشعب الثلاث في صفحة واحدة</option></select></label>'+
  '<label><input type="checkbox" id="of116Level"'+(opts.level?' checked':'')+'> إظهار رمز المستوى</label>'+
  '<label><input type="checkbox" id="of116Colors"'+(opts.colors?' checked':'')+'> ألوان المستويات</label>'+
  '<button type="button" id="of116Print" class="primary">طباعة / حفظ PDF</button><button type="button" id="of116Close">إغلاق</button></nav>'+
- '<p class="of116-hint">لطباعة الكشف أو إرساله : اختر «طباعة / حفظ PDF» ثم اختر حفظ كملف PDF من نافذة الطباعة . يُنصح بورق A3 أفقي لعرض الشعب الثلاث في ورقة واحدة وخط واضح .</p><main class="of116-scroll" id="of116Sheets">'+sectionsMarkup(groups,opts)+'</main></body></html>';
+ '<p class="of116-hint">لطباعة الكشف أو إرساله : اختر «طباعة / حفظ PDF» ثم اختر حفظ كملف PDF من نافذة الطباعة . اختر «A4 أفقي — الشعب الثلاث في صفحة واحدة» للكشف الكامل في ورقة A4 واحدة بخط مضغوط ، أو A3 لخط أكبر . عند الطباعة اختر مقياس ١٠٠٪ وأوقف رؤوس وتذييلات المتصفح .</p><main class="of116-scroll" id="of116Sheets">'+sectionsMarkup(groups,opts)+'</main></body></html>';
+}
+// Fit long abbreviated names horizontally without truncating or wrapping them.
+// Measure after rendering because Arabic glyph widths differ between installed fonts.
+function fitCompact(doc){
+ const sheet=doc.querySelector('.of116-sheet.a4-single');if(!sheet)return;
+ const mm=96/25.4,max=Math.max(1,...Array.from(sheet.querySelectorAll('.of116-group tbody'),x=>x.rows.length));
+ let h=compactRowHeight(max);
+ const names=()=>{for(const cell of sheet.querySelectorAll('.of116-name')){
+  const span=cell.querySelector('.of119-name-text');if(!span)continue;
+  span.style.fontSize='';span.style.transform='';span.style.transformOrigin='right center';
+  const cs=doc.defaultView.getComputedStyle(cell),available=cell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-1;
+  const width=span.getBoundingClientRect().width,base=parseFloat(doc.defaultView.getComputedStyle(span).fontSize);
+  if(available>0&&width>available&&base>0){span.style.fontSize=Math.max(1,base*(available/width)*.98)+'px';}
+ }};
+ for(let i=0;i<4;i++){
+  sheet.style.setProperty('--of119-row',h.toFixed(3)+'mm');
+  sheet.style.setProperty('--of119-name',compactFont(h).toFixed(2)+'pt');
+  names();
+  // Keep a safety allowance below the 200 mm printable height.
+  const excess=sheet.getBoundingClientRect().height/mm-196;
+  if(excess<=0)break;
+  h=Math.max(.8,h-(excess+1)/max);
+ }
 }
 async function open(term,sort){
  if(!ofRead()||!auth.token||state.page!=='dashboard'||!['official_register','class_results'].includes(auth.section))return;
@@ -110,16 +139,19 @@ async function open(term,sort){
   const opts={term:selectedTerm,sort:sort==='desc'?'desc':'serial',paper:'a3',level:true,colors:true};
   pop.document.open();pop.document.write(docMarkup(groups,opts));pop.document.close();
   const d=pop.document;
+  const fit=()=>{if(!pop.closed&&token===auth.token&&ofRead())fitCompact(d)};
   function refresh(){
    opts.sort=d.getElementById('of116Sort').value==='desc'?'desc':'serial';
-   opts.paper=d.getElementById('of116Paper').value==='a4'?'a4':'a3';
+   opts.paper=['a4','a4-single'].includes(d.getElementById('of116Paper').value)?d.getElementById('of116Paper').value:'a3';
    opts.level=d.getElementById('of116Level').checked;opts.colors=d.getElementById('of116Colors').checked;
-   d.getElementById('of116-page').textContent='@page{size:'+(opts.paper==='a4'?'A4':'A3')+' landscape;margin:7mm}';
+   d.getElementById('of116-page').textContent=pageCss(opts.paper);
    d.getElementById('of116Sheets').innerHTML=sectionsMarkup(groups,opts);
+   fit();d.fonts?.ready.then(fit);
   }
   for(const id of ['of116Sort','of116Paper','of116Level','of116Colors'])d.getElementById(id).addEventListener('change',refresh);
-  d.getElementById('of116Print').addEventListener('click',()=>{if(token!==auth.token||!ofRead()){pop.close();return}pop.focus();pop.print()});
+  d.getElementById('of116Print').addEventListener('click',()=>{if(token!==auth.token||!ofRead()){pop.close();return}fit();pop.focus();pop.print()});
   d.getElementById('of116Close').addEventListener('click',()=>pop.close());
+  pop.addEventListener('beforeprint',fit);
   pop.focus();
  }catch(err){if(!pop.closed)pop.close();alert('تعذّر إعداد كشف الأعمال الفصلية: '+ofError(err))}
 }
