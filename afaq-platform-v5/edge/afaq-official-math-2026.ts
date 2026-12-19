@@ -8,6 +8,10 @@ const db=createClient(URL,SECRET,{auth:{persistSession:false,autoRefreshToken:fa
 const ORIGINS=new Set(["https://afaqmaths.github.io","http://localhost:8000","http://127.0.0.1:8000","http://localhost:5500","http://127.0.0.1:5500"]);
 const CLASSES=["السادس / ٤","السادس / ٥","السادس / ٦"] as const;
 const YEAR="2026/2027";
+// V117: Term 1 final marks remain unpublished to students until explicit release.
+// The dates printed on the home announcement are notification dates, not publication authorization.
+const studentFinalReleased=(term:number)=>term!==1||Deno.env.get("AFAQ_TERM1_FINAL_RELEASED_2026")==="true";
+const withoutFinal=(r:any)=>r?{...r,final_exam:null}:r;
 const FIELDS=[["oral_1",5,"الأعمال الشفوية ١"],["oral_2",5,"الأعمال الشفوية ٢"],
  ["homework_1",5,"الواجبات المنزلية ١"],["homework_2",5,"الواجبات المنزلية ٢"],
  ["question_1",5,"السؤال القصير الأول"],["question_2",5,"السؤال القصير الثاني"],
@@ -201,6 +205,7 @@ function progressHistory(audit:any[],current:any,term:number){
 async function progressData(origin:string,b:any,u:Session){
  const action=esc(b.action,50),term=getTerm(b.term);if(!term)return fail(origin,"invalid_term");
  const staff=roleEdit(u.role),own=u.role==="student"||u.role==="parent";
+ const finalReleased=u.role!=="student"||studentFinalReleased(term);
  if(!staff&&!own)return fail(origin,"forbidden",403);
  const id=staff?esc(b.student_id,100):u.student_id;if(!id)return fail(origin,"student_not_found",404);
  const stu=await db.from("competition_students").select("student_id,full_name,serial_no,class_name,active").eq("student_id",id).maybeSingle();if(stu.error)throw stu.error;if(!stu.data?.active)return fail(origin,"student_not_found",404);
@@ -220,8 +225,10 @@ async function progressData(origin:string,b:any,u:Session){
    db.from("afaq_school_daily_notes").select("id,note_date,category,description,action_taken,visible_to_student").eq("student_id",id).eq("active",true).in("category",["daily","behavior"]).order("note_date",{ascending:false}).limit(100),
    db.from("afaq_learning_progress_summary").select("track,completed_questions,total_attempts,initially_correct,currently_correct").eq("student_id",id)
   ]);if(a.error||d.error||n.error||lp.error)throw a.error||d.error||n.error||lp.error;
-  const marks=calculated(r);const current=stage(r);const safeMarks:any={};for(const k of ["diagnostic_score","diagnostic_max",...FIELDS.map(x=>x[0]),"a_plus_points","a_plus_second","a_minus_points"])safeMarks[k]=(marks as any)[k];
-  return ok(origin,{allowed:true,student:{student_id:id,full_name:stu.data.full_name,class_name:stu.data.class_name,serial_no:stu.data.serial_no},term,academic_year:YEAR,assessment_status:marks.status,updated_at:marks.updated_at,stage:current,marks:safeMarks,history:progressHistory(a.data||[],r,term),documents:(d.data||[]).filter(x=>staff||x.visible===true),notes:staff?(n.data||[]):perm.notes_visible?(n.data||[]).filter(x=>x.visible_to_student===true):[],remarks:staff||perm.notes_visible?marks.remarks:"",progress:lp.data||[],...(staff?{permissions:perm}: {})});
+  const visibleRecord=finalReleased?r:withoutFinal(r);
+  const visibleAudit=finalReleased?(a.data||[]):(a.data||[]).map(x=>({...x,before_record:withoutFinal(x.before_record),after_record:withoutFinal(x.after_record)}));
+  const marks=calculated(visibleRecord);const current=stage(visibleRecord);const safeMarks:any={};for(const k of ["diagnostic_score","diagnostic_max",...FIELDS.map(x=>x[0]),"a_plus_points","a_plus_second","a_minus_points"])safeMarks[k]=(marks as any)[k];
+  return ok(origin,{allowed:true,student:{student_id:id,full_name:stu.data.full_name,class_name:stu.data.class_name,serial_no:stu.data.serial_no},term,academic_year:YEAR,final_released:finalReleased,assessment_status:marks.status,updated_at:marks.updated_at,stage:current,marks:safeMarks,history:progressHistory(visibleAudit,visibleRecord,term),documents:(d.data||[]).filter(x=>(staff||x.visible===true)&&(finalReleased||x.field!=="final_exam")),notes:staff?(n.data||[]):perm.notes_visible?(n.data||[]).filter(x=>x.visible_to_student===true):[],remarks:staff||perm.notes_visible?marks.remarks:"",progress:lp.data||[],...(staff?{permissions:perm}: {})});
  }
  if(action==="progress_upload"){
   if(!staff)return fail(origin,"forbidden",403);
@@ -236,7 +243,7 @@ async function progressData(origin:string,b:any,u:Session){
  }
  if(["progress_file","progress_edit_file","progress_delete_file"].includes(action)){
   const doc=esc(b.id,50);if(!/^[a-f0-9-]{36}$/i.test(doc))return fail(origin,"invalid_attachment");
-  const r=await db.from("afaq_progress_documents").select("*").eq("id",doc).eq("student_id",id).eq("academic_year",YEAR).eq("term",term).maybeSingle();if(r.error)throw r.error;if(!r.data||(!staff&&!r.data.visible))return fail(origin,"forbidden",403);
+  const r=await db.from("afaq_progress_documents").select("*").eq("id",doc).eq("student_id",id).eq("academic_year",YEAR).eq("term",term).maybeSingle();if(r.error)throw r.error;if(!r.data||(!staff&&!r.data.visible)||(!finalReleased&&r.data.field==="final_exam"))return fail(origin,"forbidden",403);
   if(action==="progress_file"){const q=await db.storage.from(PROGRESS_BUCKET).createSignedUrl(r.data.file_path,60);if(q.error)throw q.error;return ok(origin,{url:q.data.signedUrl})}
   if(!staff)return fail(origin,"forbidden",403);
   if(action==="progress_edit_file"){const title=esc(b.title,160);if(title.length<2||typeof b.visible!=="boolean")return fail(origin,"invalid_attachment");if(b.visible!==r.data.visible&&u.role!=="supervisor")return fail(origin,"forbidden",403);const q=await db.from("afaq_progress_documents").update({title,visible:b.visible,updated_at:new Date().toISOString(),updated_by:actor}).eq("id",doc);if(q.error)throw q.error;return ok(origin,{saved:true})}
@@ -279,7 +286,7 @@ Deno.serve(async req=>{
     .eq("student_id",session.student_id).eq("academic_year",YEAR).eq("status","approved")
     .order("term");
    if(q.error)throw q.error;
-   return ok(origin,{terms:(q.data||[]).map(x=>({term:x.term,...calculated(x)}))});
+   return ok(origin,{terms:(q.data||[]).map(x=>({term:x.term,final_released:studentFinalReleased(x.term),...calculated(studentFinalReleased(x.term)?x:withoutFinal(x))}))});
   }
   if(!roleRead(session.role))return fail(origin,"forbidden",403);
   if(action==="class_report"){
