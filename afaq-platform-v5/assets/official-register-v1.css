@@ -279,7 +279,7 @@
 
 /* V107: compact single-line student names and prominent 60/40/100 marks. */
 #app .of-table .of-person{min-width:0;max-width:100%}
-#app .of-table .of-person .of107-student-name{display:block!important;max-width:100%!important;width:auto!important;box-sizing:border-box;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;font-weight:800!important;line-height:1.55!important;padding:3px 4px!important;min-height:0!important;text-align:right}
+#app .of-table .of-person .of107-student-name{display:block!important;max-width:100%!important;width:auto!important;box-sizing:border-box;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:16px!important;font-weight:800!important;line-height:1.55!important;padding:3px 4px!important;min-height:0!important;text-align:right}
 #app .of-table .of-name .of-band-label{font-size:10px!important;line-height:1.5}
 #app .of-table col.of-col-subtotal,#app .of-table col.of-col-total{width:84px}
 #app .of-table col.of-col-final{width:74px}
