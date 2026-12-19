@@ -334,6 +334,7 @@ function ofPage(){
  '<button id="ofRefresh" type="button" class="of-soft">تحديث الكشف</button>'+ (ofEdit()?'<button id="ofBehaviorRefresh" type="button" class="of-soft">↻ تحديث الملاحظات السلوكية</button>':'')+
  '<button type="button" data-of-print="class" class="of-primary" '+(!r?'disabled':'')+'>🖨️ طباعة الشعبة الحالية / PDF</button>'+
  '<button type="button" data-of-print="all" class="of-soft">طباعة الشعب الثلاث</button>'+
+  '<button type="button" data-of116-open="register" class="of-primary">كشف الأعمال الفصلية /٦٠ — الشعب الثلاث (PDF)</button>'+
  '<button type="button" data-of-print="both" class="of-soft">طباعة الفصلين للشعبة</button><button type="button" data-a100-results class="of-primary">نتائج وترتيب نقاط A والشهادات</button></div>'+
  '<div class="of-info"><b>تنبيه:</b> التشخيص مستقل عن المجموع، ومؤشر A+ وA− بعد المجموع من ١٠٠، ولا يحتسب ضمن الدرجة.<br>'+
  'نقاط A = الموجب الأول (٥٠) + الموجب الثاني (٥٠) − السالب (١٠٠)، بحد أدنى صفر وأقصى ١٠٠. إذا أدخلت رصيدًا إجماليًا أكبر من ٥٠ في الأول، يُوزع تلقائيًا بين الموجبين؛ ويمكن تعديل كل عمود مستقلًا.<br>'+
