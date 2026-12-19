@@ -19,8 +19,8 @@ const digits=(v:unknown)=>esc(v,150).replace(/[٠-٩۰-۹]/g,x=>{
  const i="٠١٢٣٤٥٦٧٨٩".indexOf(x);return String(i>=0?i:"۰۱۲۳۴۵۶۷۸۹".indexOf(x))
 });
 const sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
-const roleRead=(r:string)=>["supervisor","supervisor_assistant","director","deputy"].includes(r);
-const roleEdit=(r:string)=>["supervisor","supervisor_assistant"].includes(r);
+const roleRead=(r:string)=>["supervisor","supervisor_assistant","director","deputy","teacher"].includes(r);
+const roleEdit=(r:string)=>["supervisor","supervisor_assistant","teacher"].includes(r);
 const header=(origin:string)=>({
  "Content-Type":"application/json; charset=utf-8",
  "Access-Control-Allow-Origin":ORIGINS.has(origin)?origin:"https://afaqmaths.github.io",
@@ -41,6 +41,15 @@ async function authenticate(req:Request):Promise<Session|null>{
  if(error)throw error;
  if(!data||data.revoked_at||new Date(data.expires_at).getTime()<=Date.now())return null;
  return data as Session;
+}
+async function authenticateTeacher(req:Request):Promise<Session|null>{
+ const bearer=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
+ if(!/^[a-f0-9]{64}$/.test(bearer))return null;
+ const q=await db.from("afaq_owner_teacher_sessions").select("username,credential_version,token_hash").eq("token_hash",await hash(bearer)).gt("expires_at",new Date().toISOString()).maybeSingle();
+ if(q.error)throw q.error;if(!q.data||q.data.username!=="1MA4")return null;
+ const c=await db.from("afaq_owner_teacher_credentials").select("active,must_change,updated_at").eq("username",q.data.username).maybeSingle();
+ if(c.error)throw c.error;if(!c.data?.active||c.data.must_change||c.data.updated_at!==q.data.credential_version)return null;
+ return {role:"teacher",username:q.data.username,student_id:null,token_hash:q.data.token_hash};
 }
 function getTerm(raw:unknown){const n=Number(digits(raw));return n===1||n===2?n:null}
 function parseScore(v:unknown,max:number):number|null|undefined{
@@ -174,7 +183,8 @@ async function progressParent(req:Request):Promise<Session|null>{
 }
 async function progressPermission(id:string,term:number){
  const r=await db.from("afaq_progress_permissions").select("student_visible,parent_visible,notes_visible").eq("student_id",id).eq("academic_year",YEAR).eq("term",term).maybeSingle();
- if(r.error)throw r.error;return r.data||{student_visible:false,parent_visible:false,notes_visible:false};
+ if(r.error)throw r.error;// A student and their authenticated guardian can read saved marks by default. Explicit denials and private notes are retained.
+ return r.data||{student_visible:true,parent_visible:true,notes_visible:false};
 }
 function progressHistory(audit:any[],current:any,term:number){
  const history:any[]=[];const records=audit.flatMap(a=>[{row:a.before_record,time:a.changed_at},{row:a.after_record,time:a.changed_at}]);
@@ -210,8 +220,8 @@ async function progressData(origin:string,b:any,u:Session){
    db.from("afaq_school_daily_notes").select("id,note_date,category,description,action_taken,visible_to_student").eq("student_id",id).eq("active",true).in("category",["daily","behavior"]).order("note_date",{ascending:false}).limit(100),
    db.from("afaq_learning_progress_summary").select("track,completed_questions,total_attempts,initially_correct,currently_correct").eq("student_id",id)
   ]);if(a.error||d.error||n.error||lp.error)throw a.error||d.error||n.error||lp.error;
-  const marks=calculated(r);const current=stage(r);const safeMarks:any={};for(const k of ["diagnostic_score","diagnostic_max",...FIELDS.map(x=>x[0])])safeMarks[k]=(marks as any)[k];
-  return ok(origin,{allowed:true,student:{student_id:id,full_name:stu.data.full_name,class_name:stu.data.class_name,serial_no:stu.data.serial_no},term,stage:current,marks:safeMarks,history:progressHistory(a.data||[],r,term),documents:(d.data||[]).filter(x=>staff||x.visible===true),notes:staff?(n.data||[]):perm.notes_visible?(n.data||[]).filter(x=>x.visible_to_student===true):[],remarks:staff||perm.notes_visible?marks.remarks:"",progress:lp.data||[],...(staff?{permissions:perm}: {})});
+  const marks=calculated(r);const current=stage(r);const safeMarks:any={};for(const k of ["diagnostic_score","diagnostic_max",...FIELDS.map(x=>x[0]),"a_plus_points","a_plus_second","a_minus_points"])safeMarks[k]=(marks as any)[k];
+  return ok(origin,{allowed:true,student:{student_id:id,full_name:stu.data.full_name,class_name:stu.data.class_name,serial_no:stu.data.serial_no},term,academic_year:YEAR,assessment_status:marks.status,updated_at:marks.updated_at,stage:current,marks:safeMarks,history:progressHistory(a.data||[],r,term),documents:(d.data||[]).filter(x=>staff||x.visible===true),notes:staff?(n.data||[]):perm.notes_visible?(n.data||[]).filter(x=>x.visible_to_student===true):[],remarks:staff||perm.notes_visible?marks.remarks:"",progress:lp.data||[],...(staff?{permissions:perm}: {})});
  }
  if(action==="progress_upload"){
   if(!staff)return fail(origin,"forbidden",403);
@@ -222,7 +232,7 @@ async function progressData(origin:string,b:any,u:Session){
   const valid=mime==="application/pdf"?bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70:mime==="image/jpeg"?bytes[0]===255&&bytes[1]===216:mime==="image/png"?bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71:bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70&&bytes[8]===87&&bytes[9]===69&&bytes[10]===66&&bytes[11]===80;
   if(!valid||bytes.length<10||bytes.length>5242880)return fail(origin,"invalid_attachment");
   const path="progress/"+crypto.randomUUID()+"."+ext[mime];const upload=await db.storage.from(PROGRESS_BUCKET).upload(path,bytes,{contentType:mime,upsert:false});if(upload.error)throw upload.error;
-  const r=await db.from("afaq_progress_documents").insert({student_id:id,academic_year:YEAR,term,field,title,file_path:path,mime_type:mime,size_bytes:bytes.length,visible:false,updated_by:actor}).select("id").single();if(r.error){await db.storage.from(PROGRESS_BUCKET).remove([path]);throw r.error}return ok(origin,{saved:true,id:r.data.id});
+  const r=await db.from("afaq_progress_documents").insert({student_id:id,academic_year:YEAR,term,field,title,file_path:path,mime_type:mime,size_bytes:bytes.length,visible:field!=="remedial"&&field!=="enrichment"&&b.visible!==false,updated_by:actor}).select("id").single();if(r.error){await db.storage.from(PROGRESS_BUCKET).remove([path]);throw r.error}return ok(origin,{saved:true,id:r.data.id});
  }
  if(["progress_file","progress_edit_file","progress_delete_file"].includes(action)){
   const doc=esc(b.id,50);if(!/^[a-f0-9-]{36}$/i.test(doc))return fail(origin,"invalid_attachment");
@@ -244,8 +254,24 @@ Deno.serve(async req=>{
   let body:any;try{body=await req.json()}catch{return fail(origin,"invalid_json")}
   const action=esc(body?.action,50);
   const isProgress=action.startsWith("progress_");
-  const session=await authenticate(req)||(isProgress?await progressParent(req):null);
+  const session=await authenticate(req)||await authenticateTeacher(req)||(isProgress?await progressParent(req):null);
   if(!session)return fail(origin,"unauthorized",401);
+  if(session.role==="teacher"){
+   const allowed=["class_report","all_reports","save_row","save_batch","row_audit","lesson_participation","lesson_participation_list","progress_detail","progress_upload","progress_file","progress_edit_file","progress_delete_file"];
+   if(!allowed.includes(action))return fail(origin,"forbidden",403);
+   const scope=await db.from("afaq_owner_teacher_classes").select("class_name").eq("username",session.username);
+   if(scope.error)throw scope.error;
+   const classes=new Set((scope.data||[]).map(r=>r.class_name));
+   if(action==="all_reports"){if(!CLASSES.every(c=>classes.has(c)))return fail(origin,"forbidden",403);}
+   else if(isProgress){
+    const person=await db.from("competition_students").select("class_name").eq("student_id",esc(body.student_id,100)).eq("active",true).maybeSingle();
+    if(person.error)throw person.error;if(!person.data||!classes.has(person.data.class_name))return fail(origin,"forbidden",403);
+   }else if(!classes.has(esc(body.class_name,40)))return fail(origin,"forbidden",403);
+   if(action.startsWith("lesson_participation")){
+    const record=await db.from("afaq_owner_teacher_records").select("record_id").eq("username",session.username).eq("record_id",Number(body.lesson_id)).maybeSingle();
+    if(record.error)throw record.error;if(!record.data)return fail(origin,"forbidden",403);
+   }
+  }
   if(isProgress)return await progressData(origin,body,session);
   if(action==="student_approved"){
    if(session.role!=="student"||!session.student_id)return fail(origin,"forbidden",403);

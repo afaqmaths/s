@@ -525,11 +525,11 @@ function hubParentPage(){
  const p=hub.parentProfile,s=p?.student||{},a=p?.assessment||null;
  const account=hub.parentToken&&p?'<section class="hub-main"><h2>مرحبًا بولي أمر '+hv(s.full_name||'الطالب')+'</h2>'+
  '<p>الشعبة: '+hv(s.class_name||'')+' • الرقم: '+hn(s.serial_no)+'</p>'+
- (a?'<div class="hub-parent-scores"><article><small>الأعمال الفصلية</small><strong>'+hn(a.coursework)+'/٦٠</strong></article>'+
+ (a?'<details class="pr115-legacy"><summary>الملخص السابق والتوقعات</summary><div class="hub-parent-scores"><article><small>الأعمال الفصلية</small><strong>'+hn(a.coursework)+'/٦٠</strong></article>'+
  '<article><small>المجموع المتوقع</small><strong>'+hn(a.estimated_total)+'/١٠٠</strong></article>'+
  '<article><small>المجموع الحقيقي بعد النهائي</small><strong>'+(a.actual_total===null?'لم يُعتمد':hn(a.actual_total)+'/١٠٠')+'</strong></article>'+
- '<article><small>الرصيد التراكمي A+ / A−</small><strong>'+hn(a.a_plus)+' / '+hn(a.a_minus)+'</strong></article></div>':
- '<p class="hub-note">لم تُعتمد نتيجة هذا الطالب بعد. لا تظهر المسودات أو معلومات الطلاب الآخرين.</p>')+
+ '<article><small>الرصيد التراكمي A+ / A−</small><strong>'+hn(a.a_plus)+' / '+hn(a.a_minus)+'</strong></article></div></details>':
+ '<p class="hub-note">يعرض سجل النتائج أعلاه الدرجات المحفوظة وحالة اعتمادها ، دون معلومات أي طالب آخر .</p>')+
  '<h3>ملاحظات ومتابعة الطالب المتاحة للأسرة</h3>'+
  ((p.notes||[]).length?'<div class="hub-notes">'+p.notes.map(n=>'<p>'+hv(n.category)+' — '+hv(n.note)+'</p>').join('')+'</div>':
  '<p>لا توجد ملاحظات مخصصة للمشاركة حاليًا.</p>')+

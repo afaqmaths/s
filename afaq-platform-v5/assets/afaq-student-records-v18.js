@@ -79,8 +79,8 @@ function arStudentSection(){
  arReset();
  if(!AR.studentLoaded&&!AR.studentLoading)Promise.resolve().then(arLoadMe);
  const d=AR.myPanel;
- return '<section class="ar-student-card"><h2>📋 درجاتي وأوراق التقييم</h2>'+
- '<p>تظهر هنا البنود التي اعتمدت ونُشرت بإذن المشرف، مع درجة كل عنصر ودرجته العظمى. لا يعني عدم ظهور بند أن درجتك فيه صفر.</p>'+
+ return '<section class="ar-student-card"><h2>📋 أوراق التقييم المنشورة والسجل المعتمد السابق</h2>'+
+ '<p>هذا القسم للسجلات المعتمدة وأوراق التقييم المنشورة سابقًا ؛ أما الدرجات الفعلية المحفوظة فتظهر في لوحة النتائج أعلاه .</p>'+
  (d?'<p class="ar-info">اسم المستخدم الحالي: <strong dir="ltr">'+arEsc(d.student.login_name)+'</strong></p>'+
  '<form id="arChangeLogin" class="ar-inline"><label>تغيير اسم المستخدم (اختياري)<input name="login" required minlength="3" maxlength="32" value="'+arEsc(d.student.login_name)+'" autocapitalize="none" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}"></label>'+
  '<button type="submit">حفظ اسم المستخدم</button></form>'+

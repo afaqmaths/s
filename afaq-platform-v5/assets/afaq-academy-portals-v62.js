@@ -412,7 +412,7 @@ render=function(...args){
 };
 function openStaff(tab){
  if(tab==='lesson_preparation'&&canEdit()&&auth.token||tab==='official_register'&&typeof ofRead==='function'&&ofRead()&&auth.token){auth.section=tab;route('dashboard');if(typeof hubLoadForTab==='function')hubLoadForTab(tab);return}
- if(tab==='official_register'&&studentSession()){route('dashboard',false);document.querySelector('.ar-student-card')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(tab==='official_register'&&studentSession()){route('dashboard',false);document.querySelector('#pr75OwnResults, .ar-student-card')?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(!auth.user){document.getElementById('accountBtn')?.click();return}
  alert('هذه الصفحة متاحة للحسابات المخوّلة فقط.');
 }
@@ -422,7 +422,7 @@ document.addEventListener('click',ev=>{
   if(!studentSession()){if(!auth.user)selectEntryGate('student');else alert('سجّل الدخول بحساب الطالب أولًا.');return}
   if(student.dataset.academyStudent==='grade'){const g=Number(auth.user.grade||auth.profile?.student?.grade);if(Number.isInteger(g)&&g>=1&&g<=12){state.grade=g;state.lessonUnit=0;route('grade');}else route('learning');return}
   route('dashboard',false);
-  const target=student.dataset.academyStudent==='grades'?'.ar-student-card':student.dataset.academyStudent==='lessons'?'#afaqStudentPublishedLessons':null;
+  const target=student.dataset.academyStudent==='grades'?'#pr75OwnResults, .ar-student-card':student.dataset.academyStudent==='lessons'?'#afaqStudentPublishedLessons':null;
   if(target)document.querySelector(target)?.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'});return
  }
  const teacher=ev.target.closest('[data-academy-teacher]');if(teacher){if(!auth.user){selectEntryGate('supervision');return}if(!canEdit()||!auth.token){alert('أعمال المعلم متاحة للحسابات المخوّلة فقط.');return}if(typeof window.afaqEnterTeacherWorkspace==='function')window.afaqEnterTeacherWorkspace();return}
