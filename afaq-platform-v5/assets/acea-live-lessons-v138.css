@@ -1,0 +1,56 @@
+/* V138: accessible live learning gateway and responsive management portal. */
+.acea-live-gate,.acea-live-page{font-family:inherit}
+.acea-live-gate{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:linear-gradient(112deg,#0d3752,#104c64 55%,#125e62);color:#fff;border:1px solid #67c4c4;border-radius:18px;padding:17px 21px;margin:16px 0;box-shadow:0 8px 24px #10325224}
+.acea-live-gate-copy{display:flex;align-items:center;gap:14px;flex:1;min-width:min(320px,100%)}
+.acea-live-gate h2{font-size:clamp(19px,2.1vw,25px);font-weight:800;line-height:1.4;color:#fff;margin:0 0 4px}
+.acea-live-gate p{font-size:15px;line-height:1.6;color:#d8eff2;margin:0}
+.acea-live-icon{display:inline-grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:#ffffff18;border:1px solid #ffcc95;color:#ffdf9e;font-size:28px;font-weight:bold;box-shadow:0 0 18px #ffdf9e35}
+.acea-live-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.acea-live-primary,.acea-live-secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 17px;border:1px solid transparent;border-radius:11px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;text-decoration:none!important;line-height:1.35;text-align:center;white-space:normal}
+.acea-live-primary{background:#f7ce76!important;color:#172f3f!important;border-color:#f8d798!important}
+.acea-live-primary:hover{background:#ffe1a7!important}
+.acea-live-secondary{background:#ffffff14!important;color:#fff!important;border-color:#a0d7d8!important}
+.acea-live-secondary:hover{background:#ffffff2e!important}
+.acea-live-primary:focus-visible,.acea-live-secondary:focus-visible{outline:3px solid #56dfce;outline-offset:3px}
+.acea-live-page{max-width:1220px;margin-inline:auto;display:grid;gap:18px;padding-block:16px 36px}
+.acea-live-hero{background:linear-gradient(125deg,#0c2e4d 0%,#134b62 68%,#0c706b 100%);color:white;border-radius:20px;padding:clamp(22px,4vw,40px);display:flex;justify-content:space-between;gap:25px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 28px #102c4d22}
+.acea-live-hero h1{margin:12px 0;font-size:clamp(25px,4vw,38px);color:white;line-height:1.35}
+.acea-live-hero p{font-size:17px;line-height:1.7;color:#dbf2f4;margin:0 0 19px}
+.acea-live-apps{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:9px;flex:0 1 290px}
+.acea-live-apps span{min-height:54px;display:grid;place-items:center;border-radius:13px;border:1px solid #8fc6d757;background:#ffffff0c;color:#fff;direction:ltr;font-size:15px;font-weight:bold}
+.acea-live-panel{background:#fff;color:#152b3c;border:1px solid #c9dbe3;border-radius:16px;padding:clamp(15px,3vw,26px);box-shadow:0 6px 16px #102c4d0b;scroll-margin-top:105px}
+.acea-live-panel h2{font-size:22px;line-height:1.4;color:#153f57;margin:0 0 14px}
+.acea-live-panel p{font-size:16px;line-height:1.75;color:#39505c}
+.acea-live-section-row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.acea-live-section-row p{margin:0}
+.acea-live-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:14px;margin-bottom:24px}
+.acea-live-card{border:1px solid #c7e0e3;border-radius:14px;padding:18px;background:linear-gradient(145deg,#f7fcfd,#fff);color:#17394d;display:flex;flex-direction:column;gap:9px}
+.acea-live-card h3{font-size:21px;margin:2px 0;line-height:1.4;color:#163c52}
+.acea-live-card p{margin:0}
+.acea-live-card-top,.acea-live-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.acea-live-status,.acea-live-platform{font-size:13px;font-weight:700;background:#e3f4ee;color:#165b4b;border-radius:999px;padding:5px 10px}
+.acea-live-platform{background:#e9edf9;color:#30477c}
+.acea-live-on{background:#c52237;color:white}
+.acea-live-meta{font-size:14px;color:#385968;justify-content:flex-start}
+.acea-live-details{white-space:pre-wrap;overflow-wrap:anywhere}
+.acea-live-fee{font-weight:700}
+.acea-live-empty{grid-column:1/-1;padding:18px!important;margin:0!important;border:1px dashed #b9ced8;border-radius:12px;background:#f5f9fa;color:#526671!important}
+.acea-live-muted{color:#50636c!important;font-size:14px}
+.acea-live-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.acea-live-panel form{display:grid;gap:14px}
+.acea-live-panel form label{display:grid;gap:6px;font-size:15px;font-weight:700;color:#244b60}
+.acea-live-panel input:not([type=checkbox]),.acea-live-panel textarea,.acea-live-panel select{box-sizing:border-box;width:100%;padding:10px 12px!important;min-height:44px;border:1px solid #b6cbd4!important;border-radius:9px;background:#fff!important;color:#172f3f!important;font:inherit}
+.acea-live-panel input:focus,.acea-live-panel textarea:focus,.acea-live-panel select:focus{outline:2px solid #159e9c;outline-offset:1px}
+.acea-live-panel form label[hidden]{display:none!important}
+.acea-live-panel label.acea-live-consent{display:flex;align-items:center;gap:8px;font-weight:500}
+.acea-live-consent input{width:19px;height:19px;flex:none}
+.acea-live-panel form>button{justify-self:start}
+.acea-live-success{margin-top:16px;border-radius:11px;border:1px solid #90cbb6;background:#ecfaf0;padding:14px;color:#155640;overflow-wrap:anywhere}
+.acea-live-success code{font-size:17px;user-select:all}
+.acea-live-follow{margin-top:20px;border-top:1px solid #d1e0e6;padding-top:16px}
+.acea-live-follow summary{font-weight:800;color:#19536b;cursor:pointer;margin-bottom:12px}
+.acea-live-admin-row{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid #d1e0e6;padding:12px 0}
+.acea-live-admin-row small{display:block;margin-top:5px;color:#45606e}
+.acea-live-staff{margin-top:17px}
+.acea-live-school{border-inline-start:5px solid #149a95}
+@media(max-width:680px){.acea-live-gate{padding:14px}.acea-live-gate-copy{min-width:0;flex-basis:100%}.acea-live-gate .acea-live-actions{width:100%}.acea-live-gate .acea-live-actions>*{flex:1 1 130px}.acea-live-form-grid{grid-template-columns:1fr}.acea-live-apps{flex-basis:100%}.acea-live-panel{padding:15px}.acea-live-hero{padding:20px}.acea-live-icon{width:39px;height:39px;flex-basis:39px}}
