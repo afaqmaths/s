@@ -469,7 +469,7 @@ const mainCategories=[
  ['afaq-community','🤝','اجتماعية ومجتمعية','مشاركات مجتمعية وتوثيق الأنشطة','community'],
  ['afaq-health-initiatives','🩺','صحية','التوعية الصحية والعادات السليمة','health'],
  ['afaq-environment-initiatives','🌿','بيئية','الوعي البيئي والاستدامة','environment'],
- ['afaq-other-initiatives','✦','متنوعة','مشروعات وأفكار ومشاركات أخرى','other'],
+ ['afaq-other-initiatives','📁','متنوعة','مشروعات وأفكار ومشاركات أخرى','other'],
  ['afaq-youtube','▶','قناة يوتيوب','شروحات وفيديوهات ومشاركات تعليمية','youtube']
 ];
 function compactInitiativeRail(host,panels,labels,key,grid){
