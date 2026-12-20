@@ -218,7 +218,7 @@ function compactAbout133(home){
   ['[data-route="academy_math"]','π','بوابة الرياضيات'],
   ['[data-route="learning"]','📘','الدروس التفاعلية'],
   ['[data-route="question_bank"]','✎','التدريب والاختبارات'],
-  ['[data-academy-initiatives]','✦','المبادرات التعليمية'],
+  ['[data-academy-initiatives]','💡','المبادرات التعليمية'],
   ['[data-route="contests"]','🏆','الألعاب والمسابقات'],
   ['[data-academy-staff="official_register"]','✓','الدرجات والتقويم']
  ];
@@ -241,7 +241,7 @@ function compactAbout133(home){
   card.classList.add('about133-card',primary?'about133-primary-card':'about133-extra-card');
   card.querySelector('.afaq-about-card-top')?.remove();
   const art=card.querySelector('.afaq-final-card-art');
-  const icon=document.createElement('span');icon.className='about133-icon';icon.setAttribute('aria-hidden','true');icon.textContent=symbol||'✦';
+  const icon=document.createElement('span');icon.className='about133-icon';icon.setAttribute('aria-hidden','true');icon.textContent=symbol||'★';
   if(art)art.replaceWith(icon);else card.prepend(icon);
  }
  const heading=section.querySelector('.afaq-about-block-heading');
