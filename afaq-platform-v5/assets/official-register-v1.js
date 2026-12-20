@@ -467,8 +467,6 @@ async function ofSaveAll(onlySerial){
    return ofValidatedPayload(s,ofState.drafts[ofRowKey(s.serial_no)]);
   });
  }catch(err){ofState.error=String(err.message||err);window.alert(ofState.error);return}
- const scroll=document.querySelector('.of-table-scroll'),top=scroll?.scrollTop??0,left=scroll?.scrollLeft??0;
- const activityScroll=document.querySelector('.v54-entry-list'),activityTop=activityScroll?.scrollTop??0,pageY=window.scrollY;
  const saveToken=auth.token,saveKey=ofKey(),saveReport=ofState.report;
  const sameContext=()=>auth.token===saveToken&&ofKey()===saveKey&&ofState.report===saveReport;
  ofState.savingAll=true;ofState.error='';ofState.message='';
@@ -498,11 +496,8 @@ async function ofSaveAll(onlySerial){
  }finally{
   ofState.savingAll=false;
   if(auth.token===saveToken&&state.page==='dashboard'&&auth.section==='official_register'){
-   render();
-   const next=document.querySelector('.of-table-scroll');
-   if(next){next.scrollTop=top;next.scrollLeft=left}
-   const nextActivity=document.querySelector('.v54-entry-list');if(nextActivity)nextActivity.scrollTop=activityTop;
-   window.scrollTo(0,pageY);ofUpdateSaveIndicator();
+   // Position is captured immediately before rendering, not when the save request started.
+   render();ofUpdateSaveIndicator();
   }
  }
 }

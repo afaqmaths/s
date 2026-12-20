@@ -27,13 +27,10 @@
    fetchError='';
   }catch(err){fetchError=err.message||'تعذر اتصال التذكيرات'}finally{
    loading=false;lastAt=Date.now();
-   if(eligible()&&auth.token===token&&typeof state!=='undefined'&&state.page==='dashboard'&&typeof render==='function')render();
+   if(eligible()&&auth.token===token&&typeof state!=='undefined'&&state.page==='dashboard')paintPreview();
   }
  }
- staffPanel=function(...args){
-  const base=originalStaffPanel.apply(this,args);
-  if(!eligible())return base;
-  if(!cache||Date.now()-lastAt>=45000)fetchPreview();
+ function previewMarkup(){
   const count=cache?.reminders?.length??null;
   const stage=cache?.reminders?.filter(x=>x.kind==='stage').length||0;
   const review=cache?.pending||0;
@@ -48,7 +45,24 @@
    (latest.length?'<div class="afaq-supervisor-entry-items">'+latest.map(x=>'<div><b>'+encode(x.kind==='stage'?'🏅':x.kind==='review'?'📋':'📝')+'</b>'+
    '<strong>'+encode(x.title)+'</strong></div>').join('')+'</div>':'')+
    (fetchError?'<small class="afaq-supervisor-entry-error">'+encode(fetchError)+'</small>':'')+
-   '</section>'+base;
+   '</section>';
+ }
+ // Background reminders must never replace the grade register, its inputs or its scroll containers.
+ function paintPreview(){
+  const panel=document.querySelector('#app .afaq-supervisor-entry-reminders');if(!panel)return;
+  const template=document.createElement('template');template.innerHTML=previewMarkup();const next=template.content.firstElementChild;
+  if(!next||panel.innerHTML===next.innerHTML)return;
+  const register=document.querySelector('#app .of-page');
+  const top=register?.getBoundingClientRect().top;
+  panel.replaceChildren(...next.childNodes);
+  // If new reminder cards alter the height above the visible register, keep it at the same screen position.
+  if(register&&register.isConnected&&top<innerHeight){const delta=register.getBoundingClientRect().top-top;if(Math.abs(delta)>0.5)window.scrollBy({top:delta,left:0,behavior:'instant'})}
+ }
+ staffPanel=function(...args){
+  const base=originalStaffPanel.apply(this,args);
+  if(!eligible())return base;
+  if(!cache||Date.now()-lastAt>=45000)fetchPreview();
+  return previewMarkup()+base;
  };
  if(!refreshTimer)refreshTimer=setInterval(()=>{
   if(eligible()&&typeof state!=='undefined'&&state.page==='dashboard')fetchPreview();
