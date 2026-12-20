@@ -82,6 +82,23 @@ function homeSlides(cfg=settings('home')){
  });
 }
 function homeDuration(cfg=settings('home')){return Math.max(3,Math.min(60,Number(cfg.home_cycle_seconds_v83)||3))*1000}
+/* V125: independently editable public links and an exam photo. */
+const NEWS_BASE='https://afaqmaths.github.io/s/afaq-platform-v5/';
+const NEWS_DEFAULTS=[
+ {title:'صورة الاختبارات',url:NEWS_BASE+'assets/exams-2026-2027/exam-classroom.webp'},
+ {title:'الاختبارات النهائية',url:NEWS_BASE+'exams-2026-2027.html#exams'},
+ {title:'الإجابات النموذجية',url:NEWS_BASE+'exams-2026-2027.html#answers'}
+];
+const newsImage=cfg=>Object.prototype.hasOwnProperty.call(cfg,'news_image_v125')?https(cfg.news_image_v125):NEWS_DEFAULTS[0].url;
+function newsSlots(cfg){
+ return NEWS_DEFAULTS.map((d,i)=>{const n=i+1;return {
+ title:Object.prototype.hasOwnProperty.call(cfg,'news_label_'+n)?String(cfg['news_label_'+n]||''):d.title,
+ url:Object.prototype.hasOwnProperty.call(cfg,'news_url_'+n)?https(cfg['news_url_'+n]):d.url,
+ visible:cfg['news_enabled_'+n]!=='no'
+ }});
+}
+function newsLinks(cfg){return '<div class="v125-news-links">'+newsSlots(cfg).map((s,i)=>s.visible&&s.url&&s.title?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+(i===1&&s.url===NEWS_DEFAULTS[1].url&&!(window.AFAQ_EXAM_RELEASE_2026?.papers||[]).length?'<span class="v125-news-soon">قريبًا</span>':'')+'</a>':'').join('')+'</div>'}
+function newsAdmin(cfg){return '<label>صورة جديدنا (HTTPS)<input type="url" name="news_image_v125" value="'+esc(newsImage(cfg))+'"></label>'+newsSlots(cfg).map((s,i)=>{const n=i+1;return '<fieldset class="v125-news-slot"><legend>الرابط '+n+' (اختياري)</legend><label>عنوان الرابط<input name="news_label_'+n+'" maxlength="80" value="'+esc(s.title)+'"></label><label>الرابط HTTPS<input type="url" name="news_url_'+n+'" value="'+esc(s.url)+'"></label><label>الظهور<select name="news_enabled_'+n+'"><option value="yes"'+(s.visible?' selected':'')+'>إظهار</option><option value="no"'+(!s.visible?' selected':'')+'>إخفاء</option></select></label></fieldset>'}).join('')}
 function makeHomeCarousel(home,row){
  const cfg=settings('home'),slides=homeSlides(cfg);
  if(!row){row=document.createElement('section');row.className='afaq-national-top-row';home.prepend(row)}
@@ -89,10 +106,10 @@ function makeHomeCarousel(home,row){
  row.setAttribute('aria-label','معرض آفاق التعليمي المتجدد');
  row.dataset.academyHomeCarousel='1';
  const custom=document.createElement('div');custom.className='academy-home-slide';custom.hidden=true;row.appendChild(custom);
- const urgent=document.createElement('aside');urgent.className='academy-urgent-card';urgent.setAttribute('aria-label','المستجدات');
+ const urgent=document.createElement('aside');urgent.className='academy-urgent-card v125-news-card';urgent.setAttribute('aria-label','المستجدات');
  const rawLabel=String(cfg.urgent_title||'').trim();const label=(!rawLabel||rawLabel==='المستجد')?'جديدنا':rawLabel;
- const image=https(cfg.urgent_image_url),link=https(cfg.urgent_link);
- urgent.innerHTML=(image?'<img src="'+esc(image)+'" alt="" referrerpolicy="no-referrer">':'<span class="academy-urgent-symbol" aria-hidden="true">✦</span>')+'<div class="academy-urgent-copy"><strong>'+esc(label)+'</strong>'+(cfg.urgent_text?'<small>'+esc(cfg.urgent_text)+'</small>':'')+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+esc(cfg.urgent_link_label||'فتح الرابط')+'</a>':'')+(canManage()?'<button type="button" data-academy-manage="home">تعديل جديدنا</button>':'')+'</div>';
+ const image=newsImage(cfg);
+ urgent.innerHTML=(image?'<img src="'+esc(image)+'" alt="صورة توضيحية" referrerpolicy="no-referrer">':'<span class="academy-urgent-symbol" aria-hidden="true">✦</span>')+'<div class="academy-urgent-copy"><strong>'+esc(label)+'</strong>'+newsLinks(cfg)+(canManage()?'<button type="button" data-academy-manage="home">تعديل جديدنا</button>':'')+'</div>';
  // V100: animate the news illustration independently of its text and links.
  const motion=document.createElement('div');motion.className='academy-news-motion';motion.setAttribute('aria-hidden','true');
  motion.innerHTML='<span class="academy-news-halo"></span><span class="academy-news-halo academy-news-halo--second"></span>'+Array.from({length:4},(_,i)=>'<span class="academy-news-ray academy-news-ray--'+i+'"><i>✦</i></span>').join('')+'<span class="academy-news-sweep"></span>';
@@ -384,7 +401,7 @@ function adminPage(){
  (notice?'<p role="status">'+esc(notice)+'</p>':'')+(error?'<p role="alert" class="notice">'+esc(error)+'</p>':'')+
  (adminBusy?'<p>جارٍ تحميل الإعدادات المحفوظة…</p>':'<form id="academy-theme-form" class="panel"><h2>الصور والثيمة</h2>'+
  (manageId==='home'?'':'<label>اسم البوابة<input name="title" required maxlength="100" value="'+esc(a.title)+'"></label><label>الوصف<textarea name="description" maxlength="500">'+esc(a.description)+'</textarea></label>')+
- (manageId==='home'?'<p>تبدأ الرئيسية بألوان عُمان، ثم تنتقل تلقائيًا بين جميع الثيمات التعليمية. اختر هنا ثيمة لتخصيص صورها، أو خصص ثيمة المادة من بوابتها.</p><label>مدة عرض كل موضوع (بالثواني)<input type="number" name="home_cycle_seconds_v83" min="3" max="60" value="'+esc(a.home_cycle_seconds_v83||3)+'"></label><fieldset><legend>بطاقة جديدنا</legend><label>العنوان<input name="urgent_title" maxlength="80" value="'+esc(!a.urgent_title||a.urgent_title==='المستجد'?'جديدنا':a.urgent_title)+'"></label><label>وصف مختصر<input name="urgent_text" maxlength="150" value="'+esc(a.urgent_text||'')+'"></label><label>رابط الصورة HTTPS<input type="url" name="urgent_image_url" value="'+esc(a.urgent_image_url||'')+'"></label><label>عنوان الرابط<input name="urgent_link_label" maxlength="80" value="'+esc(a.urgent_link_label||'')+'"></label><label>رابط المستجد HTTPS<input type="url" name="urgent_link" value="'+esc(a.urgent_link||'')+'"></label></fieldset>':'')+
+ (manageId==='home'?'<p>تبدأ الرئيسية بألوان عُمان، ثم تنتقل تلقائيًا بين جميع الثيمات التعليمية. اختر هنا ثيمة لتخصيص صورها، أو خصص ثيمة المادة من بوابتها.</p><label>مدة عرض كل موضوع (بالثواني)<input type="number" name="home_cycle_seconds_v83" min="3" max="60" value="'+esc(a.home_cycle_seconds_v83||3)+'"></label><fieldset><legend>بطاقة جديدنا</legend><label>العنوان<input name="urgent_title" maxlength="80" value="'+esc(!a.urgent_title||a.urgent_title==='المستجد'?'جديدنا':a.urgent_title)+'"></label>'+newsAdmin(a)+'</fieldset>':'')+
  '<label>الثيمة<select name="theme">'+opts(Object.entries(themes).map(([k,v])=>[k,v[0]]),a.theme)+'</select></label>'+
  '<label>رابط الصورة الكبيرة (HTTPS)<input name="main_url" type="url" value="'+esc(a.main_url)+'"></label><label>رابط الصورة الصغيرة (HTTPS)<input name="small_url" type="url" value="'+esc(a.small_url)+'"></label>'+
  '<a href="https://images.google.com/" target="_blank" rel="noopener noreferrer">البحث عن صور مناسبة (تحقق من حق استخدامها)</a>'+
@@ -450,7 +467,7 @@ document.addEventListener('submit',async ev=>{
  ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f)),token=auth.token,id=manageId,isTheme=f.id==='academy-theme-form';
  let payload;
  try{
-  if(isTheme){for(const k of ['main_url','small_url','urgent_image_url','urgent_link'])if(d[k]&&!https(d[k]))throw Error('روابط الصور يجب أن تكون HTTPS.');const old=admin.find(r=>r.unit===unit(id,'settings')&&r.kind==='library');payload={id:old?.id,kind:'library',unit:unit(id,'settings'),title:'إعدادات بوابة '+(find(id)?.title||'الرئيسية'),body:JSON.stringify({...d,interval:Number(d.interval)||6}),published:true};}
+  if(isTheme){for(const k of ['main_url','small_url','news_image_v125','news_url_1','news_url_2','news_url_3'])if(d[k]&&!https(d[k]))throw Error('روابط الصور يجب أن تكون HTTPS.');const old=admin.find(r=>r.unit===unit(id,'settings')&&r.kind==='library');payload={id:old?.id,kind:'library',unit:unit(id,'settings'),title:'إعدادات بوابة '+(find(id)?.title||'الرئيسية'),body:JSON.stringify({...d,interval:Number(d.interval)||6}),published:true};}
   else{if(d.resource_url&&!https(d.resource_url))throw Error('رابط المورد يجب أن يكون HTTPS.');const old=resourceRows(id,admin).find(r=>String(r.id)===editId);payload={id:old?.id,kind:'library',unit:unit(id,'resources'),title:d.title,grade:d.grade||null,body:JSON.stringify({section:d.section,description:d.description}),resource_url:d.resource_url,published:!!d.published};}
   const submit=f.querySelector('[type="submit"]');if(submit)submit.disabled=true;
   await api('save_content',payload);if(auth.token!==token)return;notice='حُفظ المحتوى في قاعدة البيانات.';error='';editId='';await loadAdmin();await loadPublic();
