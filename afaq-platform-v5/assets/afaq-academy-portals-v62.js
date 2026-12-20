@@ -197,6 +197,94 @@ function enrichHomeServices(home){
  // V101: audience and curriculum have separate destinations; the old duplicate call-to-action is retired.
 }
 
+
+/* V133 — concise academy introduction and single-row service shortcuts. */
+let about133Expanded=false;
+function compactAbout133(home){
+ const section=home.querySelector('.afaq-final-introduction.afaq-about-2026');
+ const grid=section?.querySelector('.academy-home-services-twelve');
+ const more=section?.querySelector('.academy-services-more');
+ const pair=section?.querySelector('.academy101-fold-pair');
+ const lead=section?.querySelector('.afaq-about-lead');
+ if(!section||!grid||!more||!pair||!lead)return;
+ section.classList.add('about133');
+ lead.textContent='أكاديمية آفاق التعليمية الشاملة بوابة تعليمية عُمانية تجمع المناهج والمعارف والمهارات في بيئة تفاعلية ، وتربط الطالب والمعلم وولي الأمر والمدرسة . تقدم الدروس والأنشطة والاختبارات والمبادرات ، وتدعم التعلم الذاتي ومتابعة التقدم .';
+ section.querySelector('.afaq-final-eyebrow')?.remove();
+ section.querySelector('.afaq-final-intro-highlights')?.remove();
+ section.querySelector('.afaq-about-primary-actions')?.remove();
+ const cards=[...grid.children,...more.querySelector('.afaq-about-rich-cards').children];
+ const specs=[
+  ['[data-academy-service="subjects"]','▦','بوابات المناهج'],
+  ['[data-route="academy_math"]','π','بوابة الرياضيات'],
+  ['[data-route="learning"]','📘','الدروس التفاعلية'],
+  ['[data-route="question_bank"]','✎','التدريب والاختبارات'],
+  ['[data-academy-initiatives]','✦','المبادرات التعليمية'],
+  ['[data-route="contests"]','🏆','الألعاب والمسابقات'],
+  ['[data-academy-staff="official_register"]','✓','الدرجات والتقويم']
+ ];
+ const extraSymbols=[
+  ['[data-route="adaptive"]','↗'],['[data-route="library"]','📚'],
+  ['[data-route="audio"]','♫'],['[data-route="work"]','◈'],
+  ['[data-academy-staff="lesson_preparation"]','▤'],['[data-route="parent"]','♡'],
+  ['[data-route="support"]','✉'],['[data-academy-service="honor"]','★'],
+  ['[data-academy-service="news"]','▣'],['[data-route="fun"]','☺']
+ ];
+ function compactCard(card,index,symbol,short,primary){
+  const title=card.querySelector('.afaq-about-card-body h3'),desc=card.querySelector('.afaq-about-card-body p'),btn=card.querySelector('.afaq-about-card-link');
+  if(!title||!btn)return;
+  // Retain the original description, title node and route for portal management.
+  const fullTitle=title.textContent.trim();
+  if(short)title.textContent=short;
+  title.id='about133-service-'+index;
+  btn.setAttribute('aria-labelledby',title.id);
+  btn.title=fullTitle+(desc?.textContent.trim()?' — '+desc.textContent.trim():'');
+  card.classList.add('about133-card',primary?'about133-primary-card':'about133-extra-card');
+  card.querySelector('.afaq-about-card-top')?.remove();
+  const art=card.querySelector('.afaq-final-card-art');
+  const icon=document.createElement('span');icon.className='about133-icon';icon.setAttribute('aria-hidden','true');icon.textContent=symbol||'✦';
+  if(art)art.replaceWith(icon);else card.prepend(icon);
+ }
+ const heading=section.querySelector('.afaq-about-block-heading');
+ if(!heading)return;
+ heading.classList.add('about133-row-heading');
+ heading.innerHTML='<h3>أبرز الخدمات</h3><span class="about133-arrow" aria-hidden="true">←</span>';
+ grid.classList.remove('academy-home-services-twelve');
+ grid.classList.add('about133-strip');
+ grid.prepend(heading);
+ const chosen=new Set();
+ specs.forEach(([sel,icon,label],idx)=>{
+  const card=cards.find(c=>c.querySelector(sel));if(!card)return;
+  chosen.add(card);compactCard(card,idx,icon,label,true);grid.append(card);
+ });
+ const toggle=document.createElement('button');
+ toggle.type='button';toggle.className='about133-toggle';toggle.setAttribute('aria-controls','about133-extras');
+ toggle.setAttribute('aria-expanded',String(about133Expanded));
+ toggle.innerHTML='<span class="about133-extra-icon" aria-hidden="true">＋</span><strong>إضافات أخرى</strong><small>'+ (about133Expanded?'إخفاء الخدمات':'عرض المزيد') +'</small>';
+ grid.append(toggle);
+ const panel=document.createElement('div');panel.id='about133-extras';panel.className='about133-extra-panel';panel.hidden=!about133Expanded;
+ const extraGrid=more.querySelector('.afaq-about-rich-cards');extraGrid.classList.add('about133-extra-grid');
+ cards.filter(c=>!chosen.has(c)).forEach((card,i)=>{
+  const symbol=extraSymbols.find(([sel])=>card.querySelector(sel))?.[1];
+  compactCard(card,i+specs.length,symbol,null,false);extraGrid.append(card);
+ });
+ panel.append(pair,extraGrid);more.replaceWith(panel);
+}
+function setAbout133Expanded(section,open){
+ const panel=section?.querySelector('#about133-extras'),btn=section?.querySelector('.about133-toggle');
+ if(!panel||!btn)return;
+ about133Expanded=open;panel.hidden=!open;
+ btn.setAttribute('aria-expanded',String(open));
+ btn.querySelector('.about133-extra-icon').textContent=open?'−':'＋';
+ btn.querySelector('small').textContent=open?'إخفاء الخدمات':'عرض المزيد';
+}
+document.addEventListener('click',event=>{
+ const toggle=event.target.closest('.about133-toggle');
+ if(toggle){setAbout133Expanded(toggle.closest('.about133'),toggle.getAttribute('aria-expanded')!=='true');return;}
+ // Open the containing panel before the original subject/family navigation scrolls.
+ const service=event.target.closest('[data-academy-service="subjects"],[data-academy-service="family"]');
+ if(service&&state.page==='home')setAbout133Expanded(document.querySelector('#app .about133'),true);
+},true);
+
 const academy101Open=new Set();
 document.addEventListener('toggle',ev=>{
  const el=ev.target;if(!el.isConnected||!el.matches?.('.academy101-fold'))return;
@@ -263,6 +351,7 @@ hubHome=function(...args){
  const football=home.querySelector('.foot-v10-promo');
  if(football){football.classList.add('academy-football-wide');const image=football.querySelector(':scope > img');if(image){const frame=document.createElement('div');frame.className='academy-football-frame';image.replaceWith(frame);frame.appendChild(image);for(const side of ['top','bottom']){const balls=document.createElement('div');balls.className='academy-football-balls academy-football-balls--'+side;balls.setAttribute('aria-hidden','true');balls.textContent='⚽　⚽　⚽　⚽　⚽　⚽　⚽';frame.appendChild(balls);}}if(discovery)football.after(discovery);}
  if(discovery){const closed=academyDiscoveryClosed();discovery.dataset.academyDiscoveryClosed=String(closed);if(closed){discovery.querySelector('.afaq-promo-two-sides')?.remove();const p=discovery.querySelector('.afaq-promo-title p');if(p)p.textContent='توقف مؤقت خلال فترة الاختبارات، من 20 إلى 27 ديسمبر 2026، ويعاد فتح القسم في 28 ديسمبر.';const message=document.createElement('div');message.className='academy-discovery-closed';message.setAttribute('role','status');message.textContent='🔒 مغلق مؤقتًا — تمنياتنا لجميع الطلبة بالتوفيق والنجاح في الاختبارات.';discovery.appendChild(message);}}
+ compactAbout133(home);
  return mount.innerHTML;
 };
 function academyDiscoveryClosed(now=Date.now()){return now>=Date.parse('2026-12-20T00:00:00+04:00')&&now<Date.parse('2026-12-28T00:00:00+04:00');}

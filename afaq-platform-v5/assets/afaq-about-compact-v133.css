@@ -1,0 +1,95 @@
+/* V133: compact academy introduction and service strip. */
+#app .hub-home .afaq-final-introduction.about133{
+ padding:13px 15px!important;gap:10px!important;margin:13px 0!important;border-radius:17px!important;
+}
+#app .hub-home .about133::before{content:none!important}
+#app .hub-home .about133 .afaq-final-intro-copy{gap:5px!important}
+#app .hub-home .about133 .afaq-final-intro-copy h2{
+ font-size:clamp(21px,2.1vw,29px)!important;line-height:1.4!important;text-wrap:wrap!important;margin:0!important;
+}
+#app .hub-home .about133 .afaq-final-intro-copy>.afaq-about-lead{
+ font-size:clamp(15px,1.17vw,17px)!important;line-height:1.7!important;font-weight:650!important;
+ padding:6px 11px!important;margin:0!important;text-align:right!important;
+}
+#app .hub-home .about133 .about133-strip{
+ display:grid!important;grid-template-columns:minmax(104px,.85fr) repeat(7,minmax(115px,1fr)) minmax(106px,.85fr)!important;
+ grid-auto-rows:minmax(112px,auto)!important;gap:7px!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+ overflow-x:auto!important;overflow-y:visible!important;margin:0!important;padding:3px 2px 7px!important;scrollbar-width:thin;
+}
+#app .hub-home .about133 .about133-row-heading,#app .hub-home .about133 .about133-toggle{
+ min-width:0!important;box-sizing:border-box!important;margin:0!important;padding:7px 5px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+ background:linear-gradient(145deg,#173e6c,#235d8a)!important;border:1px solid #9dbbd4!important;border-radius:12px!important;
+ text-align:center!important;color:#fff!important;box-shadow:0 3px 9px #15365a20!important;
+}
+#app .hub-home .about133 .about133-row-heading h3,#app .hub-home .about133 .about133-toggle strong{
+ font:850 17px/1.4 Tahoma,Arial,sans-serif!important;color:#fff!important;margin:0!important;text-align:center!important;
+}
+#app .hub-home .about133 .about133-arrow{
+ font:900 32px/1 Tahoma,Arial,sans-serif!important;color:#ffdc89!important;text-shadow:0 0 8px #e9b04a;
+ animation:about133Arrow 1.8s ease-in-out infinite;
+}
+@keyframes about133Arrow{0%,100%{transform:translateX(4px);opacity:.72}50%{transform:translateX(-7px);opacity:1}}
+#app .hub-home .about133 .about133-card{
+ --about133-light:#e5f3ff;--about133-dark:#c0dcf4;--about133-ink:#164b78;
+ position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ min-width:0!important;min-height:112px!important;width:100%!important;max-width:none!important;height:auto!important;
+ box-sizing:border-box!important;margin:0!important;padding:7px 5px!important;gap:4px!important;border-radius:12px!important;
+ border:1px solid var(--about133-dark)!important;background:linear-gradient(145deg,#fff,var(--about133-light))!important;
+ text-align:center!important;box-shadow:0 3px 9px #16365a13!important;transform:none!important;
+}
+#app .hub-home .about133 .afaq-about-rich-card--cyan{--about133-light:#def7fb;--about133-dark:#a2dbe3;--about133-ink:#115968}
+#app .hub-home .about133 .afaq-about-rich-card--rose{--about133-light:#f4e8fc;--about133-dark:#d9bde4;--about133-ink:#6a397c}
+#app .hub-home .about133 .afaq-about-rich-card--gold{--about133-light:#fff1cf;--about133-dark:#e1c27b;--about133-ink:#865b12}
+#app .hub-home .about133 .afaq-about-rich-card--amber{--about133-light:#ffedda;--about133-dark:#e3bc8d;--about133-ink:#914b16}
+#app .hub-home .about133 .afaq-about-rich-card--purple{--about133-light:#ede8ff;--about133-dark:#cec5e9;--about133-ink:#58428b}
+#app .hub-home .about133 .afaq-about-rich-card--teal{--about133-light:#ddf5f2;--about133-dark:#b1dcd5;--about133-ink:#17665f}
+#app .hub-home .about133 .afaq-about-rich-card--green{--about133-light:#e2f4e5;--about133-dark:#b5dabb;--about133-ink:#28623b}
+#app .hub-home .about133 .about133-card>.about133-icon{
+ display:grid!important;place-items:center!important;flex:0 0 auto!important;width:35px!important;height:35px!important;
+ font:bold 25px/1 Tahoma,Arial,sans-serif!important;color:var(--about133-ink)!important;border-radius:10px!important;
+ background:#ffffffad!important;border:1px solid var(--about133-dark)!important;box-sizing:border-box!important;
+}
+#app .hub-home .about133 .about133-card .afaq-about-card-body{
+ width:100%!important;min-width:0!important;margin:0!important;padding:0!important;display:block!important;flex:0 0 auto!important;
+}
+#app .hub-home .about133 .about133-card .afaq-about-card-body h3{
+ font-size:17px!important;font-weight:850!important;line-height:1.42!important;color:var(--about133-ink)!important;
+ text-align:center!important;margin:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#app .hub-home .about133 .about133-primary-card .afaq-about-card-body p{
+ position:absolute!important;clip:rect(0,0,0,0)!important;width:1px!important;height:1px!important;overflow:hidden!important;
+}
+#app .hub-home .about133 .about133-card>.afaq-about-card-link{
+ position:absolute!important;inset:0!important;z-index:2!important;width:100%!important;height:100%!important;min-height:0!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:inherit!important;background:transparent!important;
+ color:transparent!important;font-size:0!important;box-shadow:none!important;text-shadow:none!important;cursor:pointer!important;
+}
+#app .hub-home .about133 .about133-card>.afaq-about-card-link span{display:none!important}
+#app .hub-home .about133 .about133-card:hover{border-color:#c19943!important;box-shadow:0 0 9px #eac67170!important}
+#app .hub-home .about133 .about133-card>.afaq-about-card-link:focus-visible{outline:3px solid #c59533!important;outline-offset:-3px!important}
+#app .hub-home .about133 .about133-card>.afaq-portal-about-manage{position:relative!important;z-index:3!important;flex:0 0 auto!important}
+#app .hub-home .about133 .about133-toggle{cursor:pointer!important}
+#app .hub-home .about133 .about133-toggle:hover{background:linear-gradient(145deg,#22578a,#3579a5)!important}
+#app .hub-home .about133 .about133-toggle .about133-extra-icon{font-size:27px!important;line-height:1!important;color:#ffdc89!important}
+#app .hub-home .about133 .about133-toggle small{font-size:11px!important;color:#e6f1fb!important;line-height:1.4!important}
+#app .hub-home .about133 .about133-extra-panel[hidden]{display:none!important}
+#app .hub-home .about133 .about133-extra-panel{
+ display:flex!important;flex-direction:column!important;gap:10px!important;min-width:0!important;margin:0!important;
+ padding:9px 0 0!important;border-top:1px solid #d2e1eb!important;
+}
+#app .hub-home .about133 .about133-extra-panel .academy101-fold-pair{margin:0!important}
+#app .hub-home .about133 .about133-extra-grid{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))!important;
+ gap:8px!important;margin:0!important;
+}
+#app .hub-home .about133 .about133-extra-card{justify-content:flex-start!important;gap:6px!important;padding:10px!important}
+#app .hub-home .about133 .about133-extra-card .afaq-about-card-body p{
+ font-size:13px!important;line-height:1.65!important;font-weight:550!important;color:#36566e!important;text-align:center!important;margin:4px 0 0!important;
+}
+@media(max-width:650px){
+ #app .hub-home .afaq-final-introduction.about133{padding:10px!important}
+ #app .hub-home .about133 .about133-strip{grid-template-columns:104px repeat(7,132px) 116px!important}
+}
+@media(prefers-reduced-motion:reduce){#app .hub-home .about133 .about133-arrow{animation:none!important;opacity:1!important}}
