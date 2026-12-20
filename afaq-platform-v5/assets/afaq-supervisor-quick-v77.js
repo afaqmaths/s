@@ -4,6 +4,7 @@
 const eligible=()=>!!auth.token&&auth.user?.role==='supervisor'&&!(typeof window.afaqTeacherNavigationView==='function'&&window.afaqTeacherNavigationView());
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const fixed=[
+ {id:'studentPasswords',kind:'tab',target:'student_security',name:'إدارة كلمات مرور الطلاب',desc:'فك الإيقاف وتعيين الرقم السري',icon:'key',color:'gold'},
  {id:'accounts',kind:'tab',target:'account_inventory',name:'إدارة الحسابات والأرقام السرية',desc:'كشف آني وإحصاءات الحسابات',icon:'users',color:'gold'},
  {id:'permissions',kind:'route',target:'initiative_permissions',name:'إدارة الأذونات',desc:'مراجعة طلبات الإذن واعتمادها',icon:'key',color:'gold'},
  {id:'grades',kind:'tab',target:'official_register',name:'إدارة الدرجات',desc:'سجل الرصد الفعلي للطلاب',icon:'chart',color:'blue'},

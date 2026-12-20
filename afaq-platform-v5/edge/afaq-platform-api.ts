@@ -9,8 +9,8 @@ const answer=(o,v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:heade
 const bad=(o,e,s=400)=>answer(o,{ok:false,error:e},s);
 const clean=(v,n=500)=>String(v??"").trim().slice(0,n);
 const g=n=>[5,6,7,8].includes(+n);
-const staff=r=>["supervisor","supervisor_assistant","director","deputy"].includes(r);
-const edit=r=>["supervisor","supervisor_assistant"].includes(r);
+const staff=r=>["supervisor","supervisor_assistant","director","deputy","teacher"].includes(r);
+const edit=r=>["supervisor","supervisor_assistant","teacher"].includes(r);
 const b64=a=>btoa(String.fromCharCode(...a));
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function sha(s){const a=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));return [...a].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -42,29 +42,91 @@ async function resolveStudentId(input,class_name){
  return data?.student_id||null;
 }
 
+
+/* V121: canonical per-student sign-in protection. Account protection is independent of all staff fingerprints. */
+const STUDENT_ATTEMPT_LIMIT=5;
+function normalizedClass(value){
+ const n=arabicDigits(value).replace(/\s+/g,"");
+ return classNames.find(c=>arabicDigits(c).replace(/\s+/g,"")===n)||null;
+}
+const STUDENT_COLUMNS="student_id,login_name,serial_no,class_name,full_name,display_name,pin_salt,pin_hash,pin_iterations,active,locked_until,failed_attempts,student_pin_changed_at";
+async function studentLoginRow(username,className){
+ const raw=clean(username,120);if(!raw)return null;
+ let input=raw,cls=normalizedClass(className);
+ if(raw.includes("|")){const parts=raw.split("|");if(parts.length!==2)return null;cls=normalizedClass(parts[0]);input=parts[1];if(!cls)return null;}
+ const n=arabicDigits(input).trim(),query=db.from("competition_students").select(STUDENT_COLUMNS);
+ if(/^\d{1,2}$/.test(n)){if(!cls||Number(n)<1)return null;query.eq("class_name",cls).eq("serial_no",Number(n));}
+ else if(/^\d{12}$/.test(n))query.eq("student_id",n);
+ else if(/^[A-Za-z0-9][A-Za-z0-9._-]{2,31}$/.test(n))query.eq("login_name",n.toLowerCase());
+ else return null;
+ const q=await query.maybeSingle();if(q.error)throw q.error;return q.data||null;
+}
+function studentRetry(row,now=Date.now()){
+ return row?.locked_until?Math.max(0,Math.ceil((Date.parse(row.locked_until)-now)/1000)):0;
+}
+function studentFailurePatch(row,now=Date.now()){
+ const old=Math.max(0,Math.min(99,Number(row.failed_attempts)||0)),n=Math.min(100,old+1);
+ const lock=n%STUDENT_ATTEMPT_LIMIT===0;
+ const minutes=lock?Math.min(20,2+5*(Math.floor(n/STUDENT_ATTEMPT_LIMIT)-1)):0;
+ return {attempts:n,locked_until:lock?new Date(now+minutes*60000).toISOString():null,attempts_left:lock?0:STUDENT_ATTEMPT_LIMIT-n%STUDENT_ATTEMPT_LIMIT};
+}
+async function studentSignIn(username,className,pin){
+ if(!/^\d{4}$/.test(pin))return {error:"invalid_credentials"};
+ for(let tries=0;tries<8;tries++){
+  const row=await studentLoginRow(username,className);
+  if(!row?.active)return {error:"invalid_credentials"};
+  const retry=studentRetry(row);if(retry>0)return {error:"temporarily_locked",retry_after:retry};
+  const matched=await good(pin,row),failure=matched?null:studentFailurePatch(row);
+  // Compare-and-swap prevents concurrent attempts from losing failure increments, and refuses a stale PIN.
+  let q=db.from("competition_students").update(matched?{failed_attempts:0,locked_until:null}:{failed_attempts:failure.attempts,locked_until:failure.locked_until})
+   .eq("student_id",row.student_id).eq("active",true).eq("pin_hash",row.pin_hash).eq("failed_attempts",row.failed_attempts);
+  q=row.locked_until?q.eq("locked_until",row.locked_until):q.is("locked_until",null);
+  const updated=await q.select("student_id").maybeSingle();if(updated.error)throw updated.error;if(!updated.data)continue;
+  if(!matched)return failure.locked_until?{error:"temporarily_locked",retry_after:studentRetry({locked_until:failure.locked_until})}:{error:"invalid_credentials",attempts_left:failure.attempts_left};
+  return {user:{role:"student",username:row.full_name||row.display_name,student_id:row.student_id,serial_no:row.serial_no,class_name:row.class_name,login_name:row.login_name,grade:6,pin_changed:!!row.student_pin_changed_at}};
+ }
+ return {error:"retry_login"};
+}
+async function auditStudentAccess(ss,action,target,data){
+ const q=await db.from("afaq_student_private_audit").insert({action,target_student_id:target||null,actor_role:ss.role,actor_username:ss.username,data});if(q.error)throw q.error;
+}
+async function studentAccessRows(){
+ const q=await db.from("competition_students").select("serial_no,class_name,full_name,display_name,login_name,active,failed_attempts,locked_until,student_pin_changed_at").in("class_name",classNames).order("class_name").order("serial_no");if(q.error)throw q.error;return q.data||[];
+}
+async function studentAccessAdmin(origin,b,ss,action){
+ if(ss.role!=="supervisor")return bad(origin,"forbidden",403);
+ if(action==="student_access_list")return answer(origin,{ok:true,students:await studentAccessRows(),server_now:new Date().toISOString()});
+ const cls=b.class_name==="all"?"all":normalizedClass(b.class_name),serial=b.serial_no==null?null:Number(arabicDigits(b.serial_no));
+ if(!cls||(serial!==null&&(!Number.isInteger(serial)||serial<1||serial>100||cls==="all")))return bad(origin,"invalid_student_target",400);
+ const classes=cls==="all"?classNames:[cls];
+ if(action==="student_access_unlock"){
+  let query=db.from("competition_students").update({failed_attempts:0,locked_until:null}).in("class_name",classes).eq("active",true);
+  if(serial!==null)query=query.eq("serial_no",serial);
+  else query=query.or("failed_attempts.gt.0,locked_until.not.is.null");
+  const q=await query.select("student_id");if(q.error)throw q.error;
+  if(serial!==null&&!q.data?.length)return bad(origin,"student_not_found",404);
+  await auditStudentAccess(ss,"student_access_unlock_v121",serial!==null?q.data[0].student_id:null,{class_name:cls,serial_no:serial,affected:q.data?.length||0});
+  return answer(origin,{ok:true,affected:q.data?.length||0,students:await studentAccessRows(),server_now:new Date().toISOString()});
+ }
+ if(action==="student_access_reset"){
+  if(cls==="all"||serial===null)return bad(origin,"invalid_student_target",400);
+  const pin=arabicDigits(b.new_pin);if(!/^\d{4}$/.test(pin))return bad(origin,"invalid_new_pin",400);
+  const target=await db.from("competition_students").select("student_id").eq("class_name",cls).eq("serial_no",serial).eq("active",true).maybeSingle();
+  if(target.error)throw target.error;if(!target.data)return bad(origin,"student_not_found",404);
+  const id=target.data.student_id,changed=await db.from("competition_students").update({...await pinPatch(pin),student_pin_changed_at:null,failed_attempts:0,locked_until:null}).eq("student_id",id).eq("class_name",cls).eq("active",true).select("student_id").maybeSingle();
+  if(changed.error)throw changed.error;if(!changed.data)return bad(origin,"student_not_found",404);
+  const revoke=await db.from("afaq_sessions").update({revoked_at:new Date().toISOString()}).eq("role","student").eq("student_id",id).is("revoked_at",null);if(revoke.error)throw revoke.error;
+  await auditStudentAccess(ss,"student_access_reset_v121",id,{class_name:cls,serial_no:serial});
+  return answer(origin,{ok:true,students:await studentAccessRows(),server_now:new Date().toISOString()});
+ }
+ return bad(origin,"unknown_action");
+}
+
 async function verify(role,username,grade,pin){
  if(role==="supervisor"){if(!/^\d{8}$/.test(pin))return null;const {data,error}=await db.from("competition_teacher_keys").select("id").eq("pin_hash",await sha(pin)).eq("active",true).maybeSingle();if(error)throw error;return data?{role,username:"المشرف الرئيسي",grade:null,student_id:null}:null}
 
- if(role==="student"){
-  if(!/^\d{4}$/.test(pin))return null;
-  const raw=arabicDigits(username).trim();
-  let query=db.from("competition_students")
-   .select("student_id,login_name,serial_no,class_name,full_name,display_name,pin_salt,pin_hash,pin_iterations,active,locked_until,student_pin_changed_at");
-  const old=raw.split("|");
-  if(old.length===2&&classNames.includes(old[0])&&/^\d{1,2}$/.test(old[1])){
-   query=query.eq("class_name",old[0]).eq("serial_no",Number(old[1]));
-  }else if(/^\d{12}$/.test(raw)){
-   query=query.eq("student_id",raw);
-  }else if(/^[A-Za-z0-9][A-Za-z0-9._-]{2,31}$/.test(raw)){
-   query=query.ilike("login_name",raw);
-  }else return null;
-  const {data,error}=await query.maybeSingle();
-  if(error)throw error;
-  if(!data?.active||(data.locked_until&&new Date(data.locked_until)>new Date())||!await good(pin,data))return null;
-  return {role,username:data.full_name||data.display_name,student_id:data.student_id,
-   serial_no:data.serial_no,class_name:data.class_name,login_name:data.login_name,
-   grade:6,pin_changed:!!data.student_pin_changed_at};
- }
+ // Student credentials are handled only by the canonical, account-scoped login function.
+ if(role==="student")return null;
 
  if(!["supervisor_assistant","director","deputy","demo","it_viewer"].includes(role))return null;
  const q=db.from("afaq_accounts").select("role,username,grade,pin_salt,pin_hash,pin_iterations,active").eq("role",role).eq("username",username).eq("active",true);
@@ -72,6 +134,16 @@ async function verify(role,username,grade,pin){
  const {data,error}=await q.maybeSingle();if(error)throw error;return data&&await good(pin,data)?{role,username,grade:data.grade,student_id:null}:null
 }
 async function session(req){const value=(req.headers.get("authorization")||"").replace(/^Bearer /,"");if(value.length<35||value.length>128)return null;const {data,error}=await db.from("afaq_sessions").select("*").eq("token_hash",await sha(value)).maybeSingle();if(error)throw error;return data&&!data.revoked_at&&new Date(data.expires_at)>new Date()?data:null}
+
+async function ownerTeacherSession(req){
+ const value=(req.headers.get("authorization")||"").replace(/^Bearer /,"");
+ if(!/^[a-f0-9]{64}$/.test(value))return null;
+ const q=await db.from("afaq_owner_teacher_sessions").select("username,credential_version,token_hash").eq("token_hash",await sha(value)).gt("expires_at",new Date().toISOString()).maybeSingle();
+ if(q.error)throw q.error;if(q.data?.username!=="1MA4")return null;
+ const c=await db.from("afaq_owner_teacher_credentials").select("active,must_change,updated_at").eq("username",q.data.username).maybeSingle();
+ if(c.error)throw c.error;if(!c.data?.active||c.data.must_change||c.data.updated_at!==q.data.credential_version)return null;
+ return {role:"teacher",username:q.data.username,student_id:null,grade:6,token_hash:q.data.token_hash};
+}
 
 const gradeParts=[
  ["oral_score",10],
@@ -202,19 +274,77 @@ Deno.serve(async req=>{
  // Demo accounts are previewed within the authorized supervisor dashboard only.
  if(role==="demo")return bad(origin,"demo_staff_only",403);
  if(role==="it_viewer"?!/^MATHS0[1-3]$/.test(pin):!/^\d{4,12}$/.test(pin))return bad(origin,"invalid_credentials",401);
- const fp=await sha(role+":"+username+":"+(req.headers.get("cf-connecting-ip")||req.headers.get("x-forwarded-for")||"unknown"));
- const{data:ff}=await db.from("afaq_auth_failures").select("attempts,locked_until").eq("fingerprint",fp).maybeSingle();
- if(ff?.locked_until&&new Date(ff.locked_until)>new Date())return bad(origin,"temporarily_locked",423);
- const p=await verify(role,username,grade,pin);
- if(!p){const n=(ff?.attempts||0)+1;await db.from("afaq_auth_failures").upsert({fingerprint:fp,attempts:n>=5?0:n,locked_until:n>=5?new Date(Date.now()+600000).toISOString():null,updated_at:new Date().toISOString()});return bad(origin,"invalid_credentials",401)}
- if(role==="director"||role==="deputy"){const value=await budget(role);if(value.used>=value.limit)return answer(origin,{ok:false,error:"weekly_limit",...value},429);const{error}=await db.from("afaq_login_events").insert({role,username});if(error)throw error}
- await db.from("afaq_auth_failures").delete().eq("fingerprint",fp);
+ let p;
+ if(role==="student"){
+  const result=await studentSignIn(username,b.class_name,pin);
+  if(!result.user)return answer(origin,{ok:false,error:result.error,...(result.retry_after!=null?{retry_after:result.retry_after}:{}),...(result.attempts_left!=null?{attempts_left:result.attempts_left}:{})},result.error==="temporarily_locked"?423:result.error==="retry_login"?409:401);
+  p=result.user;
+ }else{
+  const fp=await sha(role+":"+username+":"+(req.headers.get("cf-connecting-ip")||req.headers.get("x-forwarded-for")||"unknown"));
+  const{data:ff,error:failureRead}=await db.from("afaq_auth_failures").select("attempts,locked_until").eq("fingerprint",fp).maybeSingle();if(failureRead)throw failureRead;
+  if(ff?.locked_until&&new Date(ff.locked_until)>new Date())return bad(origin,"temporarily_locked",423);
+  p=await verify(role,username,grade,pin);
+  if(!p){const n=(ff?.attempts||0)+1;const q=await db.from("afaq_auth_failures").upsert({fingerprint:fp,attempts:n>=5?0:n,locked_until:n>=5?new Date(Date.now()+600000).toISOString():null,updated_at:new Date().toISOString()});if(q.error)throw q.error;return bad(origin,"invalid_credentials",401)}
+  if(role==="director"||role==="deputy"){const value=await budget(role);if(value.used>=value.limit)return answer(origin,{ok:false,error:"weekly_limit",...value},429);const{error}=await db.from("afaq_login_events").insert({role,username});if(error)throw error}
+  await db.from("afaq_auth_failures").delete().eq("fingerprint",fp);
+ }
  const token=b64(crypto.getRandomValues(new Uint8Array(32))).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
  const expires_at=new Date(Date.now()+21600000).toISOString();
  const{error}=await db.from("afaq_sessions").insert({token_hash:await sha(token),role:p.role,username:p.username,student_id:p.student_id,grade:p.grade,expires_at});if(error)throw error;
- return answer(origin,{ok:true,token,expires_at,user:{role:p.role,username:p.username,grade:p.grade,serial_no:p.serial_no??null,class_name:p.class_name??null,pin_changed:p.pin_changed??null}});
+ return answer(origin,{ok:true,token,expires_at,user:{role:p.role,username:p.username,grade:p.grade,serial_no:p.serial_no??null,class_name:p.class_name??null,login_name:p.login_name??null,pin_changed:p.pin_changed??null}});
  }
- const ss=await session(req);if(!ss)return bad(origin,"unauthorized",401);const role=ss.role;
+ const ss=await session(req)||await ownerTeacherSession(req);if(!ss)return bad(origin,"unauthorized",401);const role=ss.role;
+ if(["student_access_list","student_access_unlock","student_access_reset"].includes(action))return await studentAccessAdmin(origin,b,ss,action);
+ if(action==="account_inventory"){
+  if(role!=="supervisor")return bad(origin,"forbidden",403);
+  // Read-only account metadata. No password, salt, hash, session token or secret is returned.
+  const results=await Promise.all([
+   db.from("afaq_accounts").select("role,username,grade,active,created_at").order("role").order("username").limit(1000),
+   db.from("competition_students").select("student_id,login_name,serial_no,class_name,full_name,display_name,active,student_pin_changed_at,locked_until,contest_enabled,created_at").order("class_name").order("serial_no").limit(1000),
+   db.from("afaq_owner_teacher_credentials").select("username,active,must_change,lock_until").order("username").limit(1000),
+   db.from("afaq_parent_codes").select("student_id,active,updated_at").limit(1000),
+   db.from("competition_teacher_keys").select("id,active,created_at").order("id").limit(1000),
+   db.from("afaq_owner_teacher_classes").select("username,class_name").limit(1000)
+  ]);
+  for(const result of results){if(result.error)throw result.error;if((result.data||[]).length>=1000)return bad(origin,"inventory_limit",409);}
+  const [accounts,students,teachers,parents,keys,assignments]=results.map(r=>r.data||[]);
+  const roster=new Map(students.map(s=>[s.student_id,s]));
+  return answer(origin,{ok:true,as_of:new Date().toISOString(),accounts,students:students.map(({student_id,...s})=>({...s,student_id})),teachers:teachers.map(t=>({...t,classes:assignments.filter(a=>a.username===t.username).map(a=>a.class_name)})),parents:parents.map(p=>({active:p.active,updated_at:p.updated_at,class_name:roster.get(p.student_id)?.class_name||"",serial_no:roster.get(p.student_id)?.serial_no??null,student_name:roster.get(p.student_id)?.full_name||roster.get(p.student_id)?.display_name||""})),supervisor_keys:keys.map((k,i)=>({label:"المشرف الرئيسي "+(i+1),active:k.active,created_at:k.created_at}))});
+ }
+
+ let teacherIds=[],teacherClasses=[];
+ if(role==="teacher"){
+  const allowed=["me","logout","teacher_records","save_teacher_record","teacher_record_history","students","dashboard","public_roster","class_assessments","profile","record_a_event","save_assessment","save_final_score","add_note","content_list"];
+  if(!allowed.includes(action))return bad(origin,"forbidden",403);
+  if(action==="logout"){const q=await db.from("afaq_owner_teacher_sessions").delete().eq("token_hash",ss.token_hash);if(q.error)throw q.error;return answer(origin,{ok:true});}
+  const cs=await db.from("afaq_owner_teacher_classes").select("class_name").eq("username",ss.username);
+  const rs=await db.from("afaq_owner_teacher_records").select("record_id").eq("username",ss.username);
+  if(cs.error||rs.error)throw cs.error||rs.error;
+  teacherClasses=(cs.data||[]).map(x=>x.class_name);teacherIds=(rs.data||[]).map(x=>x.record_id);
+  if(["profile","record_a_event","save_assessment","save_final_score","add_note"].includes(action)){
+   const id=await resolveStudentId(b.student_id,b.class_name);if(!id)return bad(origin,"student_not_found",404);
+   const q=await db.from("competition_students").select("student_id").eq("student_id",id).eq("active",true).in("class_name",teacherClasses).maybeSingle();
+   if(q.error)throw q.error;if(!q.data)return bad(origin,"forbidden",403);
+   b.student_id=id;
+  }
+  if(action==="class_assessments"&&!teacherClasses.includes(clean(b.class_name,30)))return bad(origin,"forbidden",403);
+  if(["save_teacher_record","teacher_record_history"].includes(action)&&b.id!=null&&b.id!==""&&!teacherIds.includes(Number(b.id)))return bad(origin,"forbidden",403);
+  if(action==="save_teacher_record"&&(clean(b.academic_year,20)||"2026/2027")!=="2026/2027")return bad(origin,"forbidden",403);
+  if(action==="save_teacher_record"&&Array.isArray(b.body?.classes)&&b.body.classes.some(c=>!teacherClasses.includes(c)))return bad(origin,"forbidden",403);
+  if(action==="content_list"){const q=await db.from("afaq_content").select("id,kind,grade,unit,title,body,resource_url,published,updated_at").eq("published",true).or("grade.eq.6,grade.is.null").order("updated_at",{ascending:false}).limit(250);if(q.error)throw q.error;return answer(origin,{ok:true,items:q.data||[]});}
+  if(["dashboard","public_roster","students"].includes(action)){
+   const q=await db.from("competition_students").select("student_id,serial_no,class_name,full_name,display_name,sort_order").eq("active",true).in("class_name",teacherClasses).order("class_name").order("serial_no");if(q.error)throw q.error;
+   const roster=q.data||[];
+   if(action==="dashboard")return answer(origin,{ok:true,total_students:roster.length,summary:teacherClasses.map(class_name=>({class_name,count:roster.filter(x=>x.class_name===class_name).length})),budget:null});
+   return answer(origin,{ok:true,students:roster});
+  }
+  if(action==="teacher_records"){
+   const y=clean(b.academic_year,20)||"2026/2027";
+   const q=teacherIds.length?await db.from("afaq_teacher_records").select("*").eq("academic_year",y).eq("archived",false).in("id",teacherIds).order("updated_at",{ascending:false}).limit(800):{data:[],error:null};
+   if(q.error)throw q.error;return answer(origin,{ok:true,items:q.data||[],academic_year:y});
+  }
+ }
+
  if(action==="logout"){await db.from("afaq_sessions").update({revoked_at:new Date().toISOString()}).eq("token_hash",ss.token_hash);return answer(origin,{ok:true})}
  if(action==="me"){
   let serial_no=null,class_name=null,login_name=null,pin_changed=null;
@@ -513,7 +643,7 @@ Deno.serve(async req=>{
    ({data,error}=await db.from("afaq_teacher_records")
     .insert({...dataIn,created_by:role+":"+ss.username}).select("*").single());
   }
-  if(error)throw error;return answer(origin,{ok:true,item:data});
+  if(error)throw error;if(role==="teacher"&&(b.id==null||b.id==="")){const link=await db.from("afaq_owner_teacher_records").insert({username:ss.username,record_id:data.id});if(link.error)throw link.error;}return answer(origin,{ok:true,item:data});
  }
  if(action==="archive_teacher_record"){
   if(role!=="supervisor")return bad(origin,"forbidden",403);

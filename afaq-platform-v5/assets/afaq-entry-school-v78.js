@@ -25,7 +25,7 @@ function markup(){
  action('06','التصفح كزائر','🌐','استكشف المحتوى العام','data-route="visitor"'),
  action('07','دخول ولي الأمر','🤝','متابعة نتائج الأبناء','data-route="parent"')
  ];
- return '<div class="v78-entry v83-entry" dir="rtl"><p class="v78-intro">اختر البوابة، ثم المدرسة أو الفئة المناسبة لحسابك.</p><div class="v83-strip">'+entries.map((entry,i)=>'<div class="v83-slot v83-slot-'+(i+1)+'">'+entry+'</div>').join('')+'</div></div>';
+ return '<div class="v78-entry v83-entry" dir="rtl"><div class="v121-entry-tools"><p class="v78-intro">اختر البوابة، ثم المدرسة أو الفئة المناسبة لحسابك.</p><button class="v121-home-link" type="button" data-v121-open>إدارة كلمات مرور الطلاب <small>للمشرف الرئيسي</small></button></div><div class="v83-strip">'+entries.map((entry,i)=>'<div class="v83-slot v83-slot-'+(i+1)+'">'+entry+'</div>').join('')+'</div></div>';
 }
 const previous=hubHome;
 hubHome=function(...args){
@@ -46,6 +46,7 @@ function refresh(root){
 document.addEventListener('change',ev=>{if(ev.target.matches('[data-v78-school],[data-v78-subject],[data-v78-teacher]'))refresh(ev.target.closest('.v78-card'));});
 document.addEventListener('click',ev=>{
  const pick=ev.target.closest('[data-v78-pick]');if(pick){const root=pick.closest('.v78-card');root.querySelector('[data-v78-teacher]').value=pick.dataset.v78Pick;refresh(root);return}
+ const cls=ev.target.closest('[data-v78-class]');if(cls){const select=document.getElementById('loginClass');if(select){const options={'4':'السادس / ٤','5':'السادس / ٥','6':'السادس / ٦'};select.value=options[cls.dataset.v78Class]||'';}}
  const grade=ev.target.closest('[data-v78-grade]');if(grade){const select=document.getElementById('loginGrade');if(select)select.value=grade.dataset.v78Grade;}
 });
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.matches?.('.v83-slot > details.v78-card')&&d.open){d.closest('.v83-strip').querySelectorAll('.v83-slot > details.v78-card[open]').forEach(x=>{if(x!==d)x.open=false;});}},true);

@@ -11,7 +11,7 @@ const kindLabel={lesson:'درس',activity:'نشاط',worksheet:'تمرين',shor
 const noteTemplates={positive:['متميز علميًا وسلوكيًا','يشارك بفاعلية ويحترم زملاءه','يُنجز الواجبات والأنشطة بانتظام','يبادر بمساعدة زملائه في التعلم'],needs_improvement:['التحدث أثناء الشرح','عدم إكمال الدفتر','عدم الانضباط السلوكي','الأكل أو الشرب داخل الحصة دون إذن','رمي المخلفات في المدرسة أو الصف','عدم الاهتمام بالنظافة العامة'],academic:['يحتاج إلى تعزيز المهارات الأساسية','تحسن ملحوظ في فهم المفاهيم','يحتاج إلى تدريبات إضافية في حل المسائل'],behavior:['إيجابي ومتعاون في الحصة','يحتاج إلى متابعة قواعد الصف']};
 const e=v=>escapeHtml(v??'');
 function scoreView(p){const s=p?.scores||{};const plus=Number(s.plus_points||0),minus=Number(s.minus_points||0);const challenge=Math.max(0,Math.min(50,plus-minus));const oral=Number(s.oral_score||0),written=Number(s.written_score||0),homework=Number(s.homework_score||0);return {plus,minus,challenge,oral,written,homework,total:challenge+oral+written+homework}};
-async function api(action,payload={}){const response=await fetch(API_BASE,{method:'POST',headers:{'Content-Type':'application/json',...(auth.token?{Authorization:'Bearer '+auth.token}:{})},body:JSON.stringify({action,...payload}),cache:'no-store'});let x;try{x=await response.json()}catch{throw Error('تعذر الاتصال بخادم المنصة')};if(!response.ok||!x.ok){if(response.status===401&&action!=='login'){auth.token='';auth.user=null;sessionStorage.removeItem(AFAQ_SESSION_KEY)}throw Error(x.error==='weekly_limit'?`بلغت الحد الأسبوعي المسموح (${x.limit||3} مرات).`:({invalid_credentials:'بيانات الدخول غير صحيحة',temporarily_locked:'تم إيقاف المحاولات مؤقتًا لحماية الحساب',forbidden:'هذه الوظيفة غير متاحة لصلاحياتك',demo_read_only:'الحسابات الرمزية للعرض والتدريب فقط',unauthorized:'انتهت الجلسة؛ سجل دخولك مجددًا',invalid_score:'الدرجات المدخلة غير صحيحة',invalid_current_pin:'رقم المشرف الحالي غير صحيح',invalid_content:'بيانات المورد غير صحيحة',invalid_note:'الملاحظة غير صحيحة'})[x.error]||'تعذر تنفيذ الطلب: '+(x.error||response.status))};return x}
+async function api(action,payload={}){const response=await fetch(API_BASE,{method:'POST',headers:{'Content-Type':'application/json',...(auth.token?{Authorization:'Bearer '+auth.token}:{})},body:JSON.stringify({action,...payload}),cache:'no-store'});let x;try{x=await response.json()}catch{throw Error('تعذر الاتصال بخادم المنصة')};if(!response.ok||!x.ok){if(response.status===401&&action!=='login'){auth.token='';auth.user=null;sessionStorage.removeItem(AFAQ_SESSION_KEY)}throw Error(x.error==='weekly_limit'?`بلغت الحد الأسبوعي المسموح (${x.limit||3} مرات).`:({invalid_credentials:'بيانات الدخول غير صحيحة'+(action==='login'&&payload.role==='student'&&Number.isInteger(x.attempts_left)?' . المحاولات المتبقية : '+x.attempts_left:''),temporarily_locked:'تم إيقاف المحاولات مؤقتًا لحماية الحساب .'+(Number(x.retry_after)>0?' حاول بعد '+(Number(x.retry_after)<60?x.retry_after+' ثانية':Math.ceil(Number(x.retry_after)/60)+' دقيقة تقريبًا')+' .':''),retry_login:'تزامنت عدة محاولات . أعد المحاولة بعد لحظات .',invalid_new_pin:'الرقم السري الجديد يجب أن يتكوّن من أربعة أرقام',invalid_student_target:'حدد طالبًا أو شعبة صحيحة',student_not_found:'الحساب غير موجود أو غير مفعّل',forbidden:'هذه الوظيفة غير متاحة لصلاحياتك',demo_read_only:'الحسابات الرمزية للعرض والتدريب فقط',unauthorized:'انتهت الجلسة؛ سجل دخولك مجددًا',invalid_score:'الدرجات المدخلة غير صحيحة',invalid_current_pin:'رقم المشرف الحالي غير صحيح',invalid_content:'بيانات المورد غير صحيحة',invalid_note:'الملاحظة غير صحيحة'})[x.error]||'تعذر تنفيذ الطلب: '+(x.error||response.status))};return x}
 async function contestApi(action,payload={}){const response=await fetch(COMPETITION_API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.token},body:JSON.stringify({action,...payload}),cache:'no-store'});const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||'تعذر جلب النتائج');return data}
 const canEdit=()=>['supervisor','supervisor_assistant','teacher'].includes(auth.user?.role);
 const isAdmin=()=>auth.user?.role==='supervisor';
@@ -27,7 +27,7 @@ function loginUi(){
  const changed=loginUiPreviousRole!==r;
  if(changed){input.value='';password.value='';status.textContent='';loginUiPreviousRole=r;}
  document.getElementById('loginGradeWrap').hidden=r!=='demo';
- document.getElementById('loginClassWrap').hidden=true;
+ document.getElementById('loginClassWrap').hidden=r!=='student';
  const grade=document.getElementById('loginGrade');
  [...grade.options].forEach(o=>{o.hidden=r==='demo'&&o.value==='6';o.disabled=r==='demo'&&o.value==='6';});
  if(r==='demo'&&!['5','7','8'].includes(grade.value))grade.value='5';
@@ -37,7 +37,7 @@ function loginUi(){
  if(fixed){input.value=r==='supervisor'?'':r;}
  else{
   lbl.textContent=r==='it_viewer'?'اسم مستخدم تقنية المعلومات':r==='teacher'?'اسم المستخدم للمعلم':'اسم المستخدم';
-  input.placeholder=r==='it_viewer'?'IT01 أو IT02 أو IT03':'أدخل اسم المستخدم';
+  input.placeholder=r==='it_viewer'?'IT01 أو IT02 أو IT03':r==='student'?'اسم دخول الطالب ، مثل 641 أو الرقم التسلسلي':'أدخل اسم المستخدم';
  }
 }
 function selectEntryGate(gate){
@@ -45,6 +45,7 @@ function selectEntryGate(gate){
  const groups={
   all:{roles:['student','teacher','demo','supervisor','supervisor_assistant','it_viewer','director','deputy'],start:'student',title:'تسجيل الدخول'},
   student:{roles:['student'],start:'student',title:'دخول الطالب — الصف السادس'},
+  student_security:{roles:['supervisor'],start:'supervisor',title:'إدارة كلمات مرور الطلاب — دخول المشرف الرئيسي'},
   teacher:{roles:['teacher'],start:'teacher',title:'دخول المعلم'},
   other_students:{roles:['demo'],start:'demo',title:'دخول طلاب الصفوف الأخرى'},
   supervision:{roles:['supervisor','supervisor_assistant','it_viewer'],start:'supervisor',title:'دخول المشرفين'},
@@ -88,7 +89,25 @@ async function loginTeacherFromDialog(username,pin){
  }catch(err){if(dialog.open&&role.value==='teacher')status.textContent=err.message||'تعذر الاتصال بخادم المعلم.';}
  finally{teacherLoginBusy=false;button.disabled=false;}
 }
-async function doLogin(){const r=document.getElementById('loginRole').value;const status=document.getElementById('loginStatus');const pin=document.getElementById('loginPass').value;const user=document.getElementById('loginUser').value.trim();if(r==='teacher')return loginTeacherFromDialog(user,pin);const grade=+document.getElementById('loginGrade').value;const cls=document.getElementById('loginClass').value;status.textContent='جارٍ التحقق من الحساب...';try{let username=r==='supervisor'?'':['supervisor_assistant','director','deputy'].includes(r)?r:user;const x=await api('login',{role:r,username,pin,grade:r==='student'?6:grade});auth.token=x.token;auth.user=x.user;sessionStorage.setItem(AFAQ_SESSION_KEY,auth.token);document.getElementById('loginPass').value='';document.getElementById('authDialog').close();auth.section='overview';await reloadDashboard();document.getElementById('accountBtn').textContent='حسابي • '+(roleLabel[auth.user.role]||'مستخدم');route('dashboard')}catch(err){status.textContent=err.message}}
+let v121LoginBusy=false;
+async function doLogin(){
+ const r=document.getElementById('loginRole').value,status=document.getElementById('loginStatus'),button=document.getElementById('demoBtn');
+ const pin=document.getElementById('loginPass').value,user=document.getElementById('loginUser').value.trim();
+ if(r==='teacher')return loginTeacherFromDialog(user,pin);if(v121LoginBusy)return;
+ const grade=+document.getElementById('loginGrade').value,cls=document.getElementById('loginClass').value;
+ if(r==='student'){
+  if(!user){status.textContent='أدخل اسم دخول الطالب أو رقمه التسلسلي .';return;}
+  if(/^[0-9٠-٩۰-۹]{1,2}$/.test(user)&&!cls){status.textContent='اختر الشعبة عند استخدام الرقم التسلسلي .';return;}
+  if(!/^[0-9٠-٩۰-۹]{4}$/.test(pin)){status.textContent='أدخل الرقم السري للطالب (أربعة أرقام) .';return;}
+ }
+ v121LoginBusy=true;button.disabled=true;status.textContent='جارٍ التحقق من الحساب...';
+ try{
+  const username=r==='supervisor'?'':['supervisor_assistant','director','deputy'].includes(r)?r:user;
+  const x=await api('login',{role:r,username,pin,grade:r==='student'?6:grade,...(r==='student'?{class_name:cls}:{})});
+  auth.token=x.token;auth.user=x.user;sessionStorage.setItem(AFAQ_SESSION_KEY,auth.token);document.getElementById('loginPass').value='';
+  document.getElementById('authDialog').close();auth.section='overview';await reloadDashboard();document.getElementById('accountBtn').textContent='حسابي • '+(roleLabel[auth.user.role]||'مستخدم');route('dashboard');
+ }catch(err){status.textContent=err.message}finally{v121LoginBusy=false;button.disabled=false}
+}
 async function reloadDashboard(){if(!auth.user)return;auth.error='';try{
  if(auth.user.role==='it_viewer'){
   const x=await api('it_overview');
