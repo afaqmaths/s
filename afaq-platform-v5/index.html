@@ -62,4 +62,43 @@
  window.addEventListener('resize',schedule,{passive:true});
  document.fonts?.ready.then(()=>{lastWidths=new WeakMap();schedule();});
  schedule();
-})();</script></body></html>
+})();</script><style id="afaq123-direct-contact">
+/* V123 — Direct contact: readable typography and independent, mutually exclusive coloured glints. */
+.hub-home .v10-premium-hero .afaq-navigation-column .afaq-contact-title{
+ font-size:18px!important;line-height:1.35!important;font-weight:850!important;white-space:nowrap!important
+}
+.hub-home .v10-premium-hero .afaq-navigation-column .afaq-contact-link{
+ position:relative!important;isolation:isolate;container-type:inline-size;
+ min-height:76px!important;gap:4px!important;padding:6px 4px!important;box-sizing:border-box!important
+}
+.hub-home .v10-premium-hero .afaq-navigation-column .afaq-contact-link strong{
+ font-size:clamp(14px,14cqi,18px)!important;line-height:1.25!important;font-weight:850!important;white-space:nowrap!important
+}
+.hub-home .v10-premium-hero .afaq-navigation-column .afaq-contact-link small{
+ font-size:clamp(12px,13cqi,18px)!important;line-height:1.25!important;white-space:nowrap!important;letter-spacing:0!important
+}
+.hub-home .v10-premium-hero .afaq-navigation-column .afaq-contact-link svg{
+ width:23px!important;height:23px!important
+}
+.hub-home .v10-premium-hero .afaq-contact-whatsapp{--afaq123-accent:#78db91;--afaq123-accent-glow:#8de7a2b8}
+.hub-home .v10-premium-hero .afaq-contact-instagram{--afaq123-accent:#9e284e;--afaq123-accent-glow:#a52c54a0}
+.hub-home .v10-premium-hero .afaq-navigation-column .afaq-contact-link::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ border:2px solid transparent;opacity:0;
+ animation:afaq123ContactPulse 4s linear infinite;
+}
+/* 1-second offset: only one link glows at any instant. Each link's colour changes every 2 seconds. */
+.hub-home .v10-premium-hero .afaq-navigation-column .afaq-contact-instagram::after{animation-delay:-3s}
+@keyframes afaq123ContactPulse{
+ 0%,24%,25%,49.9%,50%,74%,75%,100%{opacity:0;box-shadow:none;border-color:transparent}
+ 4%,20%{opacity:1;border-color:#f4c755;box-shadow:inset 0 0 9px 1px #ffdc74b0,0 0 8px 1px #e8b845a0}
+ 54%,70%{opacity:1;border-color:var(--afaq123-accent);box-shadow:inset 0 0 9px 1px var(--afaq123-accent-glow),0 0 8px 1px var(--afaq123-accent-glow)}
+}
+.hub-home .v10-premium-hero .afaq-navigation-column .afaq-contact-link:focus-visible{
+ outline:3px solid #237fbd!important;outline-offset:2px!important
+}
+@media(prefers-reduced-motion:reduce){
+ .hub-home .v10-premium-hero .afaq-navigation-column .afaq-contact-link::after{
+  animation:none!important;opacity:.75;border-color:var(--afaq123-accent);box-shadow:none
+ }
+}</style></body></html>
