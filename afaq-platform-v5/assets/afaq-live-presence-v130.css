@@ -1,0 +1,33 @@
+/* V130 live presence, compact universal counter and protected supervisor roster */
+.afaq130-online-bar{display:flex;justify-content:flex-end;align-items:center;padding:4px 12px;min-height:35px;background:#f1f7fa;border-bottom:1px solid #d6e5ed;box-sizing:border-box;font-family:inherit;color:#19354a;direction:rtl}
+.afaq130-badge{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:#e7edf0;border:1px solid #c4d3de;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800;line-height:1.4}
+.afaq130-badge strong{font-size:18px;min-width:1.5em;text-align:center;color:#173b50;font-variant-numeric:tabular-nums}
+.afaq130-badge small{font-size:11px;color:#63747f;font-weight:600}
+.afaq130-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#91a0a9;flex:none}
+.afaq130-available .afaq130-badge{background:#e8f9ee;border-color:#acd8b7;color:#12542e}
+.afaq130-available .afaq130-dot,.afaq130-heading .afaq130-dot{background:#21a557;box-shadow:0 0 0 4px #24ad5524;animation:afaq130-pulse 2.8s ease-in-out infinite}
+@keyframes afaq130-pulse{50%{box-shadow:0 0 0 6px #24ad5511}}
+.afaq130-presence-panel{margin:15px 0 20px;padding:20px;border:1px solid #bcdbd7;border-radius:16px;background:#f6fbfa;color:#17344a;text-align:right;box-shadow:0 4px 14px #1334480c}
+.afaq130-heading,.afaq130-ranking-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.afaq130-heading h2{margin:0;font-size:24px;line-height:1.55;color:#14534d}
+.afaq130-heading p{margin:3px 0 12px;font-size:14px;color:#526a72}
+.afaq130-refresh{border:1px solid #43877a;background:#fff;color:#14534d;border-radius:9px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
+.afaq130-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:5px 0 12px}
+.afaq130-metrics article{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border:1px solid #c8e0d9;background:#fff;border-radius:12px}
+.afaq130-metrics strong{font-size:30px;line-height:1.2;color:#128049;font-variant-numeric:tabular-nums}
+.afaq130-metrics span{font-weight:700;color:#435f63;font-size:14px}
+.afaq130-status,.afaq130-note{font-size:13px;color:#526a72;margin:8px 0;line-height:1.7}
+.afaq130-presence-panel h3{margin:15px 0 8px;font-size:19px;color:#173a51}
+.afaq130-table-wrap{overflow:auto;max-height:410px;border:1px solid #c4d9df;border-radius:9px;background:#fff}
+.afaq130-presence-panel table{width:100%;border-collapse:collapse;font-size:15px;text-align:right;min-width:700px}
+.afaq130-presence-panel th{position:sticky;top:0;z-index:1;background:#dcece9;color:#164c45;font-weight:800;white-space:nowrap}
+.afaq130-presence-panel th,.afaq130-presence-panel td{padding:9px 10px;border-bottom:1px solid #dde7eb;vertical-align:middle}
+.afaq130-presence-panel tbody tr:nth-child(even){background:#f3f8f9}
+.afaq130-name{font-weight:800;white-space:nowrap}.afaq130-duration{color:#137943;font-weight:800;white-space:nowrap}
+.afaq130-order{font-weight:800;color:#207d68;text-align:center}
+.afaq130-empty{text-align:center;color:#63747f;padding:18px!important}
+.afaq130-ranking{margin-top:14px}.afaq130-ranking-head label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700}
+.afaq130-ranking-head select{max-width:100%;width:auto;padding:6px 8px;font:inherit;border:1px solid #b9d2d0;border-radius:8px;background:#fff;color:#17344a}
+@media(max-width:600px){.afaq130-presence-panel{padding:12px}.afaq130-heading h2{font-size:19px}.afaq130-metrics{gap:5px}.afaq130-metrics span{font-size:11px;text-align:center}.afaq130-metrics strong{font-size:24px}.afaq130-online-bar{padding-inline:5px;justify-content:center}.afaq130-badge{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.afaq130-dot{animation:none!important}}
+@media print{.afaq130-online-bar,.afaq130-presence-panel{display:none!important}}
