@@ -1,4 +1,4 @@
-/* Afaq Math v10 — football matchday, Oman and Real Madrid priority, original A4 image poster */
+/* Afaq Comprehensive Educational Academy v10 — football matchday, Oman and Real Madrid priority, original A4 image poster */
 'use strict';
 const footV10={filter:'all'};
 const footFilters=[['all','جميع المباريات'],['oman','🇴🇲 المنتخب العُماني'],
@@ -111,7 +111,7 @@ function footPosterSVG(){
  '<circle cx="620" cy="273" r="108" fill="#fff" stroke="#d8efff" stroke-width="7"/>'+
  '<path d="M620 222 659 247 645 303H595L581 247Z" fill="#193b6b"/>'+
  '<path d="M540 218 585 198 600 223 572 245ZM705 218 667 198 650 223 678 245ZM550 326 582 294 602 320 585 351ZM690 328 660 298 637 324 657 359Z" fill="#193b6b"/>'+
- '<g font-family="Tahoma,Arial,sans-serif" text-anchor="middle"><text x="620" y="73" fill="#d8f3ff" font-size="28">آفاق ماث | Afaq Math</text>'+
+ '<g font-family="Tahoma,Arial,sans-serif" text-anchor="middle"><text x="620" y="73" fill="#d8f3ff" font-size="28">أكاديمية آفاق التعليمية الشاملة | Afaq Comprehensive Educational Academy</text>'+
  '<text x="620" y="140" fill="white" font-size="70" font-weight="bold">مباريات اليوم</text>'+
  '<text x="620" y="198" fill="#ffe6af" font-size="28">'+footEsc(footDate())+'</text></g>'+
  '<rect x="74" y="495" width="1092" height="67" rx="19" fill="#d9ecee"/>'+
@@ -119,7 +119,7 @@ function footPosterSVG(){
  '<g font-family="Tahoma,Arial,sans-serif">'+rows+none+'</g>'+
  '<rect x="0" y="1585" width="1240" height="169" fill="#fff"/>'+
  '<g fill="#527385" font-family="Tahoma,Arial,sans-serif" text-anchor="middle"><text x="620" y="1630" font-size="22">البيانات من تغذية TheSportsDB المجانية؛ قد لا تشمل جميع المباريات.</text>'+
- '<text x="620" y="1675" font-size="21">تصميم وإشراف: منصة آفاق ماث • سلطنة عمان</text></g>'+
+ '<text x="620" y="1675" font-size="21">تصميم وإشراف: أكاديمية آفاق التعليمية الشاملة • سلطنة عمان</text></g>'+
  '<rect x="0" y="1710" width="1240" height="44" fill="#123f72"/>'+
  '<text x="620" y="1741" text-anchor="middle" fill="white" font-size="20" font-family="Tahoma,Arial,sans-serif">ملصق كروي متجدد بتوقيت عُمان</text></svg>';
 }
@@ -147,7 +147,7 @@ function footSavePNG(){
 function footPrintPoster(){
  const win=window.open('','_blank');if(!win){window.alert('اسمح بفتح نافذة الطباعة.');return}
  win.document.open();
- win.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مباريات اليوم — آفاق ماث</title>'+
+ win.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مباريات اليوم — أكاديمية آفاق التعليمية الشاملة</title>'+
  '<style>@page{size:A4 portrait;margin:0}html,body{margin:0;background:#fff}svg{display:block;width:210mm;height:297mm;margin:auto;max-width:100%}</style>'+
  '</head><body>'+footPosterSVG()+'</body></html>');
  win.document.close();win.onload=()=>{win.focus();win.print()};

@@ -1,4 +1,4 @@
-/* AFAQ MATH — protected initiatives; request, supervisor approval and single-use temporary code.
+/* Afaq Comprehensive Educational Academy — protected initiatives; request, supervisor approval and single-use temporary code.
    Educational lesson HTML is no longer embedded in this publicly downloadable file. */
 'use strict';
 const IA_API='https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-initiative-access';
@@ -61,7 +61,7 @@ function iaGateView(page){
  '<p class="ia-form-msg" role="status">'+iaEscape(iaState.codeMsg||iaState.codeError||iaState.error)+'</p>'+
  '<p class="ia-help">تصل الموافقة من المشرف خارج المنصة؛ لا يصدر هذا النموذج رمزًا تلقائيًا. يمكنك التواصل عبر <a href="https://wa.me/96897414000" target="_blank" rel="noopener noreferrer">واتساب الأستاذ سعيد</a>.</p>'+
  '</form></div>'+
- '<div class="ia-credit">© إعداد وإشراف الأستاذ سعيد بن جمعة بن عبدالله البريكي — آفاق ماث. يُمنع النسخ وإعادة النشر أو إعادة النسبة دون موافقة صاحب العمل.</div>'+
+ '<div class="ia-credit">© إعداد وإشراف الأستاذ سعيد بن جمعة بن عبدالله البريكي — أكاديمية آفاق التعليمية الشاملة. يُمنع النسخ وإعادة النشر أو إعادة النسبة دون موافقة صاحب العمل.</div>'+
  '<button type="button" class="ia-manage-link" data-route="initiative_permissions">إدارة الأذونات — حساب المشرف الرئيسي</button>'+
  '</section></div>';
 }
@@ -246,7 +246,7 @@ function iaDownloadSieve(stage,plain){
  }).join('');
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 800">'+
  '<rect width="760" height="800" fill="#f7f9ff"/><rect x="22" y="22" width="716" height="68" rx="15" fill="#173d75"/>'+
- '<text x="380" y="55" text-anchor="middle" font-size="24" font-family="Tahoma,Arial" fill="white">AFAQ MATH - PRIME SIEVE</text>'+
+ '<text x="380" y="55" text-anchor="middle" font-size="24" font-family="Tahoma,Arial" fill="white">Afaq Comprehensive Educational Academy - PRIME SIEVE</text>'+
  '<text x="380" y="77" text-anchor="middle" font-size="15" font-family="Tahoma,Arial" fill="#ffdfa2">© سعيد جمعة عبدالله البريكي — المرحلة '+(plain?0:stage)+'</text>'+
  cells+'</svg>';
  const obj=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(obj),a=document.createElement('a');

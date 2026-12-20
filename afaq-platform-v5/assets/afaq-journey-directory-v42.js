@@ -1,4 +1,4 @@
-/* Afaq Math journey directory: comprehensive, searchable public and authenticated site map. */
+/* Afaq Comprehensive Educational Academy journey directory: comprehensive, searchable public and authenticated site map. */
 (function(){
 'use strict';
 if(typeof hubHome!=='function'||typeof route!=='function'||typeof render!=='function')return;
@@ -9,7 +9,7 @@ const sections=[
    ['الرئيسية كاملة','العودة إلى الصفحة الرئيسية','route','home','🏠'],
    ['العلم العُماني وعنوان المنصة','الهوية الوطنية والعنوان الذهبي المتحرك','anchor','title','🇴🇲'],
    ['طرق الدخول','بوابات دخول الطالب وولي الأمر والإدارة والمشرف','anchor','entry','🔐'],
-   ['ما هي منصة آفاق ماث؟','التعريف بالمنصة وأهدافها','anchor','about','💠'],
+   ['ما هي أكاديمية آفاق التعليمية الشاملة؟','التعريف بالمنصة وأهدافها','anchor','about','💠'],
    ['الإعلانات والروابط','صور وروابط الصفحة الرئيسية','anchor','promos','📸'],
    ['لوحة شرف الطلاب','ست فئات للطلاب المكرمين','anchor','honor','🏅'],
    ['خدمات الأكاديمية','استكشف الخدمات التعليمية والمعرفية','anchor','knowledge','📖'],
@@ -95,7 +95,7 @@ const sections=[
   items:[
    ['دخول الطالب — الصف السادس','فتح نافذة دخول حساب الطالب','login','student','🎒'],
    ['دخول طلاب الصفوف ٥ و٧ و٨','حسابات التعلّم والتدريب','login','demo','🎓'],
-   ['دخول المشرف الرئيسي','لوحة إدارة آفاق ماث','login','supervisor','👨‍💻'],
+   ['دخول المشرف الرئيسي','لوحة إدارة أكاديمية آفاق التعليمية الشاملة','login','supervisor','👨‍💻'],
    ['دخول المشرف المساعد','الحساب المخصص للمساعد','login','supervisor_assistant','📋'],
    ['دخول الإدارة المدرسية','مدير المدرسة ومساعده','login','director','🏫'],
    ['حسابي ولوحة المتابعة','الحسابات والخدمات المصرح بها','route','dashboard','👤'],
@@ -197,7 +197,7 @@ function directoryMarkup(){
  '<span class="afaq-directory-math-mark math-one" aria-hidden="true">∑</span>'+
  '<span class="afaq-directory-math-mark math-two" aria-hidden="true">x²</span>'+
  '<span class="afaq-directory-math-mark math-three" aria-hidden="true">△</span>'+
- '<span class="afaq-directory-eyebrow">✦ خريطة منصة آفاق ماث ✦</span>'+
+ '<span class="afaq-directory-eyebrow">✦ خريطة أكاديمية آفاق التعليمية الشاملة ✦</span>'+
  '<h1>اختر رحلتك الشاملة في عالم الرياضيات</h1>'+
  '<p>جميع الأبواب في مكان واحد: تعلم، استكشف، جرّب، نافس، تواصل، وانتقل إلى أقسام الصفحة الرئيسية أو أدوات حسابك.</p>'+
  '<div class="afaq-directory-hero-actions">'+

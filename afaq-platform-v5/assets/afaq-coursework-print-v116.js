@@ -78,7 +78,7 @@ function sectionsMarkup(groups,opts){
  const rowMarkup=r=>'<tr class="'+(showColors?'of116-band-'+(OF_STAGE_COLORS[r.level]?r.level:'none'):'')+'"><td class="of116-serial">'+num(r.serial)+'</td><th scope="row" class="of116-name">'+(single?'<span class="of119-name-text">'+esc(r.short_name)+'</span>':esc(r.short_name))+'</th><td class="of116-mark">'+num(r.score)+(r.score!=null&&!r.complete?'*':'')+'</td>'+(showLevel?'<td class="of116-level">'+esc(band(r.level)[0])+'</td>':'')+'</tr>';
  return Array.from({length:pages},(_,page)=>{
   const from=page*chunk,to=from+chunk;
-  return '<section class="of116-sheet '+paper+'"'+compactStyle+'><header class="of116-heading"><div><b>وزارة التعليم — مدرسة الحسين بن علي للتعليم الأساسي</b><h1>كشف نتائج الأعمال الفصلية – الرياضيات (من ٦٠)</h1><span class="of116-support">يأتي إعلان النتائج بدعم من أكاديمية آفاق التعليمية</span></div><div class="of116-meta"><b>العام الدراسي ٢٠٢٦ / ٢٠٢٧ م</b><span>الفصل الدراسي '+esc(ofTerm(opts.term))+'</span><span>'+ (opts.sort==='desc'?'الترتيب حسب الدرجة داخل كل شعبة':'الترتيب حسب الرقم التسلسلي')+'</span></div></header>'+
+  return '<section class="of116-sheet '+paper+'"'+compactStyle+'><header class="of116-heading"><div><b>وزارة التعليم — مدرسة الحسين بن علي للتعليم الأساسي</b><h1>كشف نتائج الأعمال الفصلية – الرياضيات (من ٦٠)</h1><span class="of116-support">يأتي إعلان النتائج بدعم من أكاديمية آفاق التعليمية الشاملة</span></div><div class="of116-meta"><b>العام الدراسي ٢٠٢٦ / ٢٠٢٧ م</b><span>الفصل الدراسي '+esc(ofTerm(opts.term))+'</span><span>'+ (opts.sort==='desc'?'الترتيب حسب الدرجة داخل كل شعبة':'الترتيب حسب الرقم التسلسلي')+'</span></div></header>'+
    '<div class="of116-three">'+sorted.map((g,i)=>'<section class="of116-group"><h2>'+esc(g.title)+' <small>'+num(g.rows.length)+' طالبًا</small></h2><table><colgroup><col class="no"><col class="name"><col class="mark">'+(showLevel?'<col class="level">':'')+'</colgroup><thead><tr><th>م</th><th>اسم الطالب</th><th>من ٦٠</th>'+(showLevel?'<th>المستوى</th>':'')+'</tr></thead><tbody>'+
    g.rows.slice(from,to).map(rowMarkup).join('')+(g.rows.slice(from,to).length?'':'<tr><td colspan="'+(showLevel?4:3)+'">—</td></tr>')+'</tbody></table>'+(single?compactFooter(i):'')+'</section>').join('')+'</div>'+
    (single?'':'<footer class="of116-footer"><div class="of116-legend">'+legend+'</div><p>'+esc(NOTES)+'</p><div><span class="of120-full-author">إعداد : الأستاذ سعيد بن جمعة بن عبدالله البريكي</span><span>كشف مدرسي خاص • صفحة '+num(page+1)+' / '+num(pages)+'</span></div></footer>')+'</section>';
@@ -161,7 +161,7 @@ function drawSingleCanvas(canvas,groups,opts){
  // Shared header; the right portion is for school, title and academy support.
  txt('وزارة التعليم — مدرسة الحسين بن علي للتعليم الأساسي',right,9.4,3.05,193,'right',true);
  txt('كشف نتائج الأعمال الفصلية – الرياضيات (من ٦٠)',right,14.1,4.65,193,'right',true,blue);
- txt('يأتي إعلان النتائج بدعم من أكاديمية آفاق التعليمية',right,18.0,3.0,193,'right',true,blue);
+ txt('يأتي إعلان النتائج بدعم من أكاديمية آفاق التعليمية الشاملة',right,18.0,3.0,193,'right',true,blue);
  txt('العام الدراسي ٢٠٢٦ / ٢٠٢٧ م',margin,9.8,3.0,77,'left',true);
  txt('الفصل الدراسي '+ofTerm(opts.term),margin,13.5,2.9,77,'left');
  txt(opts.sort==='desc'?'الترتيب حسب الدرجة داخل كل شعبة':'الترتيب حسب الرقم التسلسلي',margin,17.1,2.7,77,'left');

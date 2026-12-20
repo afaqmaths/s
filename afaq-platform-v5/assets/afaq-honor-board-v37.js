@@ -5,7 +5,7 @@ if(typeof hubHome!=='function'||typeof staffPanel!=='function'||typeof hubCall!=
 const C=['academic','a_plus','rising','afaq','noor','math_club'];
 const icons=['🏅','🌟','🚀','🏆','💻','🔢'];
 const labels=['المتفوقون دراسيًا','المتفوقون في A+','النجوم الصاعدون','المتفوقون في منصة آفاق','المتفوقون في منصة نور','النجوم البارزون في جماعة الرياضيات'];
-const descriptions=['تفوق دراسي وتحصيل متميز','المشاركة والتفاعل الإيجابي','الإصرار والتقدم المستمر','إنجازات وتحديات آفاق ماث','الواجبات والتعلم في منصة نور','المبادرات والابتكار الرياضي'];
+const descriptions=['تفوق دراسي وتحصيل متميز','المشاركة والتفاعل الإيجابي','الإصرار والتقدم المستمر','إنجازات وتحديات أكاديمية آفاق التعليمية الشاملة','الواجبات والتعلم في منصة نور','المبادرات والابتكار الرياضي'];
 const stateHonor={settings:{title:'لوحة الشرف — نجوم آفاق الرياضيات',subtitle:'نحتفي بالتميز والعطاء',image_url:''},categories:[],entries:[],admin:[],loaded:false,loading:false,working:false,error:'',message:'',selected:'academic',editing:null,automatic:{academic:[],a_plus:[]},automaticCounts:{},visibility:{mode:'hidden',allowed:false},serverOffset:0,publicLoaded:false};
 const openCategories=new Set();
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -38,7 +38,7 @@ const omanDate=val=>val?new Intl.DateTimeFormat('ar-OM',{timeZone:'Asia/Muscat',
 const omanInput=val=>val?new Date(Date.parse(val)+4*3600000).toISOString().slice(0,16):'';
 function board(){
  const allowed=openNow(),v=stateHonor.visibility;
- return '<section class="afaq-honor-board" dir="rtl" aria-label="لوحة الشرف لطلاب منصة آفاق ماث">'+
+ return '<section class="afaq-honor-board" dir="rtl" aria-label="لوحة الشرف لطلاب أكاديمية آفاق التعليمية الشاملة">'+
  '<header class="honor-head"><div class="honor-head-image">'+portrait(stateHonor.settings.image_url,'شعار لوحة الشرف')+'</div>'+
  '<div><span>طلاب نفخر بهم</span><h2>'+e(stateHonor.settings.title)+'</h2><p>'+e(stateHonor.settings.subtitle||'')+'</p></div>'+
  (supervisor()?'<button type="button" data-honor-admin>⚙️ إدارة لوحة الشرف والأذونات</button>':'')+'</header>'+

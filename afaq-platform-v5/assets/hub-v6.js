@@ -1,4 +1,4 @@
-/* تصميم بوابات آفاق ماث — الزائر والمكتبة والمسابقات وولي الأمر والدعم والطباعة. */
+/* تصميم بوابات أكاديمية آفاق التعليمية الشاملة — الزائر والمكتبة والمسابقات وولي الأمر والدعم والطباعة. */
 'use strict';
 const HUB_API='https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-public-hub';
 const hub={
@@ -83,12 +83,12 @@ function hubSectionCard(title,icon,desc,route,color){
 /* Describe the platform, not decorative role buttons. */
 function hubAbout(){
  if(typeof afaqFinalAboutMarkup==='function')return afaqFinalAboutMarkup();
- return '<section class="hub-intro-panel afaq-about-extended" dir="rtl"><h2>ما هي منصة آفاق ماث؟</h2>'+
- '<p><strong>منصة آفاق ماث AFAQMATHS</strong> بيئة تعليمية عمانية تفاعلية لتعليم الرياضيات للصفوف الخامس والسادس والسابع والثامن، تجمع الفهم والتطبيق والاستدلال وتساعد الطلاب على بناء المفاهيم بثقة.</p>'+
+ return '<section class="hub-intro-panel afaq-about-extended" dir="rtl"><h2>ما هي أكاديمية آفاق التعليمية الشاملة؟</h2>'+
+ '<p><strong>أكاديمية آفاق التعليمية الشاملة</strong> بيئة تعليمية عمانية تفاعلية لتعليم الرياضيات للصفوف الخامس والسادس والسابع والثامن، تجمع الفهم والتطبيق والاستدلال وتساعد الطلاب على بناء المفاهيم بثقة.</p>'+
  '<p>تقدم دروس الأعداد والعمليات والقياس والهندسة والبيانات، وأوراق العمل وبنك الأسئلة والتدريب والتقويم، ومكتبة رياضية وفيديوهات تعليمية ومقاطع للاستماع، بالإضافة إلى الألعاب ومسابقات نجوم آفاق.</p>'+
  '<p>تشجع المنصة التعلم بالمشاركة والتدرج في التمارين، وتدعم التمايز بين الطلاب بأنشطة علاجية وإثرائية. يستطيع الزائر الاطلاع على الموارد العامة دون حساب، بينما تتطلب النتائج والبيانات الخاصة تسجيلًا مصرحًا به.</p>'+
  '<div class="afaq-about-fallback-art"><img src="assets/afaq-v9-shapes.svg?v=20261113-v9" alt="مجسمات هندسية من دروس الصف السادس" width="310" height="270" loading="lazy"></div>'+
- '<p class="hub-note">آفاق ماث — الرياضيات حياة وإبداع • إعداد وإشراف الأستاذ سعيد البريكي.</p></section>';
+ '<p class="hub-note">أكاديمية آفاق التعليمية الشاملة — الرياضيات حياة وإبداع • إعداد وإشراف الأستاذ سعيد البريكي.</p></section>';
 }
 /* One functional login action; legacy role tiles are deliberately removed. */
 function hubHomeEntryGuide(){
@@ -190,9 +190,9 @@ function hubHome(){
  '<span>¾</span><span>12 × 4</span><span>△</span><span>□</span><span>⅓</span><span>x ↦ 3x</span><span>∞</span>'+
  '<span>y = x + 2</span><span>▱</span><span>25%</span><span>6²</span></div>';
  return '<div class="container hub-home afaq-home-v7">'+
- '<section class="hub-banner afaq-animated-hero" aria-label="منصة آفاق ماث">'+paths+math+
+ '<section class="hub-banner afaq-animated-hero" aria-label="أكاديمية آفاق التعليمية الشاملة">'+paths+math+
  '<div class="afaq-hero-content"><span class="afaq-hero-eyebrow">منصة تعليم الرياضيات التفاعلية • سلطنة عُمان</span>'+
- '<h1><span>منصة آفاق ماث</span><small lang="en" dir="ltr">Afaq Math</small></h1>'+
+ '<h1><span>أكاديمية آفاق التعليمية الشاملة</span><small lang="en" dir="ltr">Afaq Comprehensive Educational Academy</small></h1>'+
  '<p>نتعلّم • نكتشف • نبدع — رياضيات كامبردج من المفهوم إلى التطبيق والاستدلال</p>'+
  '<button type="button" class="hub-primary" data-route="afaq_directory">اختر رحلتك الشاملة في عالم الرياضيات</button></div>'+
  '</section>'+
@@ -206,7 +206,7 @@ function hubHome(){
  hubGate('التصفح كضيف','globe','استكشف المحتوى العام دون حساب','data-route="visitor"','cyan')+
  hubGate('دخول المشرفين','graduation-cap','المشرف الرئيسي والمساعد وتقنية المعلومات','data-hub-login="supervisor"','gold')+
  '</div>'+hubEntryInstructions()+'</section>'+
- '<section class="hub-main afaq-home-sections"><div class="hub-heading"><span class="afaq-knowledge-kicker">أبواب المعرفة</span><h2>استكشف أقسام آفاق ماث</h2>'+
+ '<section class="hub-main afaq-home-sections"><div class="hub-heading"><span class="afaq-knowledge-kicker">أبواب المعرفة</span><h2>استكشف أقسام الأكاديمية</h2>'+
  '<p class="afaq-knowledge-description">نافذتك إلى المعرفة والتعلّم والاكتشاف؛ اختر القسم الذي يناسب اهتماماتك.</p></div>'+
  '<div class="hub-gate-grid">'+
  hubSectionCard('التعليم والتعلّم','graduation-cap','الدروس والمشاغل والتدريبات','learning','green')+
@@ -219,7 +219,7 @@ function hubHome(){
  (typeof afaqHomeUpdates==="function"?afaqHomeUpdates():"")+
  (typeof afaqHomeShowcase==="function"?afaqHomeShowcase():"")+
  '<div class="hub-counter"><span>عدد زوار المنصة</span><strong id="hubVisitorCount">'+
- (hub.visitorCount==null?'—':hn(hub.visitorCount))+'</strong><small class="afaq-final-counter-note">شكرًا لزيارتكم آفاق ماث؛ نتمنى لكم تصفحًا ممتعًا ومعرفةً نافعة، ونسأل الله أن يكلّل مسيرتكم بالتوفيق والنجاح والتفوّق.</small></div></div>';
+ (hub.visitorCount==null?'—':hn(hub.visitorCount))+'</strong><small class="afaq-final-counter-note">شكرًا لزيارتكم أكاديمية آفاق التعليمية الشاملة؛ نتمنى لكم تصفحًا ممتعًا ومعرفةً نافعة، ونسأل الله أن يكلّل مسيرتكم بالتوفيق والنجاح والتفوّق.</small></div></div>';
 }
 async function hubCall(action,payload={},token=''){
  const result=await fetch(HUB_API,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...payload}),cache:'no-store'});
@@ -280,7 +280,7 @@ function hubResourceGrid(categories){
 function hubVisitor(){
  const contests=hub.catalog.filter(x=>x.published&&x.category==='contest'&&x.resource_url!=='competition.html');
  return '<div class="container hub-page"><section class="hub-page-head"><span>بوابة الزوار</span>'+
- '<h1>أهلًا بك في آفاق ماث</h1>'+
+ '<h1>أهلًا بك في أكاديمية آفاق التعليمية الشاملة</h1>'+
  '<p>تصفح المكتبة والدروس والمحتوى الثقافي، وتعرف إلى نظام المسابقة الرسمية، واستمتع بثلاث مسابقات مجانية منفصلة.</p>'+
  hubIcon('globe','cyan')+'</section>'+
  '<section class="hub-main"><div class="hub-heading"><h2>استكشف بوابات المنصة</h2></div>'+
@@ -484,7 +484,7 @@ function hubTrialPage(){
 function hubSupport(){
  const last=hub.supportTickets.slice(-8).reverse();
  return '<div class="container hub-page"><section class="hub-page-head"><span>الدعم والتواصل</span><h1>نستمع إليك ونقدّر مساهمتك</h1>'+
- '<p>إرسال اقتراح أو شكوى أو رسالة إلى مشرف آفاق ماث، ثم متابعة الرد عبر رقم متابعة خاص.</p>'+
+ '<p>إرسال اقتراح أو شكوى أو رسالة إلى مشرف أكاديمية آفاق التعليمية الشاملة، ثم متابعة الرد عبر رقم متابعة خاص.</p>'+
  hubIcon('smartphone','cyan')+'</section>'+
  '<div class="hub-support-grid"><section class="hub-main"><h2>إنشاء رسالة</h2>'+
  '<form id="hubSupportForm"><label>نوع الرسالة<select name="kind"><option value="suggestion">اقتراح لتطوير المنصة</option>'+
@@ -604,7 +604,7 @@ const HUB_STAFF_BLOCKS=[
   ['الإعلانات وروابط المواقع','palette','إدارة ٤ صور إعلانية و٨ روابط في الصفحة الرئيسية','data-tab="home_promos"','gold'],
   ['لوحة شرف الطلاب','award','إدارة ٦ فئات للطلاب المتميزين وصورهم وكلماتهم','data-tab="honor_board"','gold'],
   ['المبادرات العلمية والمجتمعية','lightbulb','إدارة المبادرات والصور والتعليقات وقناة يوتيوب','data-tab="teacher_initiatives_admin"','gold'],
-  ['عنوان آفاق ماث الذهبي','type','تعديل اسم المنصة بالعربية والإنجليزية تحت العلم','data-tab="platform_title"','gold'],
+  ['عنوان أكاديمية آفاق التعليمية الشاملة الذهبي','type','تعديل اسم المنصة بالعربية والإنجليزية تحت العلم','data-tab="platform_title"','gold'],
   ['موسوعة علماء الرياضيات','landmark','إضافة وتحرير وحذف تراجم العلماء','data-tab="hub_catalog_scholars"','gold'],
   ['إدارة الألعاب والمسابقات','trophy','إضافة أو إخفاء مسابقات المنصة','data-tab="hub_catalog_contests"','gold'],
   ['بنك الأسئلة والاختبارات','file-text','نماذج سابقة وتدريبية','hub-staff="exams"','blue'],
@@ -841,7 +841,7 @@ function hubLibraryPrintCenter(){
  }
  if(group)html+='</optgroup>';
  return '<div class="hub-library-print" dir="rtl">'+
-  '<h3>🖨️ مركز طباعة آفاق ماث — من المكتبة دون مغادرتها</h3>'+
+  '<h3>🖨️ مركز طباعة الأكاديمية — من المكتبة دون مغادرتها</h3>'+
   '<p>يعرض الفهرس عناوين المواد المنشورة من جميع الأقسام، إضافة إلى مراجع المكتبة وسير العلماء والوحدات والاختبارات. اختر عنوانًا ثم عاينه واطبعه بصيغة PDF أو صدّر النص إلى Word.</p>'+
   '<div class="hub-library-print-fields"><label>اختر عنوان المادة أو القسم<select id="hubPrintSource" aria-label="جميع عناوين الطباعة">'+html+'</select></label>'+
   '<label>اتجاه الطباعة<select id="hubPrintOrientation"><option value="portrait"'+(hub.printOrientation==='portrait'?' selected':'')+'>A4 عمودي</option>'+
@@ -917,7 +917,7 @@ function hubPrintHtml(){
  if(src==='scholars_print')return hubLibraryPrintableCategory(['scholars'],'موسوعة علماء الرياضيات — التراجم الكاملة');
  if(src==='learn_units'){
   const courses=typeof course6!=='undefined'&&Array.isArray(course6)?course6:[];
-  return '<h2>الوحدات والدروس في الرياضيات</h2><p>الصف السادس: الوحدات المدرجة في آفاق ماث، والصفوف الأخرى: الموارد المنشورة.</p>'+
+  return '<h2>الوحدات والدروس في الرياضيات</h2><p>الصف السادس: الوحدات المدرجة في أكاديمية آفاق التعليمية الشاملة، والصفوف الأخرى: الموارد المنشورة.</p>'+
    courses.map(unit=>'<section><h3>'+hv(unit.name)+'</h3><p>'+unit.lessons.map(l=>hv(l)).join(' • ')+'</p></section>').join('')+
    hubLibraryPrintableCategory(['learning'],'مواد التعليم والتعلّم المنشورة');
  }
@@ -941,11 +941,11 @@ function hubPrintHtml(){
  hub.catalog.filter(x=>x.published).map(x=>'<h3>'+hv(x.title)+'</h3><p>'+hv(x.description||'')+'</p>').join('');
  if(src==='contest_guide')return '<h2>دليل مسابقة النجوم</h2><p>٤ وحدات × ١٠٠ = ٤٠٠، محاولتان رسميتان لكل وحدة، التأهل بإكمال الوحدات و٣٥٠ نقطة على الأقل.</p>'+
  '<p>جوائز المراكز: '+HUB_PRIZES.map((x,i)=>(i+1)+' ـ '+x+' ر.ع').join(' | ')+'</p>';
- return '<h2>آفاق ماث — التعريف بالمنصة</h2><p>بوابة للمعلمين والطلاب وأولياء الأمور والزوار.</p><p>أقسام: التعليم والتعلم؛ المكتبة العامة؛ المرح والتسلية؛ الألعاب والمسابقات؛ الدعم والتواصل.</p>';
+ return '<h2>أكاديمية آفاق التعليمية الشاملة — التعريف بالمنصة</h2><p>بوابة للمعلمين والطلاب وأولياء الأمور والزوار.</p><p>أقسام: التعليم والتعلم؛ المكتبة العامة؛ المرح والتسلية؛ الألعاب والمسابقات؛ الدعم والتواصل.</p>';
 }
 function hubPaper(){
  return '<article class="hub-printed-document" dir="rtl"><header><p>سلطنة عُمان • مدرسة الحسين بن علي للتعليم الأساسي</p>'+
- '<h1>منصة آفاق ماث</h1></header><main>'+hubPrintHtml()+'</main>'+
+ '<h1>أكاديمية آفاق التعليمية الشاملة</h1></header><main>'+hubPrintHtml()+'</main>'+
  '<footer>الإعداد والإشراف: الأستاذ سعيد بن جمعة بن عبدالله البريكي<br>مدير المدرسة: الأستاذ عبد الله بن علي العيسائي</footer></article>';
 }
 function hubPdfPrint(){
@@ -953,7 +953,7 @@ function hubPdfPrint(){
  const data=hubPaper(),orient=hub.printOrientation==='landscape'?'landscape':'portrait',pop=window.open('','_blank');
  if(!pop){window.alert('اسمح بفتح نافذة الطباعة الجديدة في المتصفح.');return}
  const page='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+
- '<title>طباعة آفاق ماث</title><style>@page{size:A4 '+orient+';margin:10mm}'+
+ '<title>طباعة أكاديمية آفاق التعليمية الشاملة</title><style>@page{size:A4 '+orient+';margin:10mm}'+
  'body{direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#1a436b}'+
  '.hub-printed-document{max-width:100%;line-height:1.65}'+
  '.hub-printed-document header{border-bottom:3px solid #bd9c5b;text-align:center}'+

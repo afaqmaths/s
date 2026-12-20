@@ -1,4 +1,4 @@
-/* Afaq Math — time, calendar, search, selectable city weather */
+/* Afaq Comprehensive Educational Academy — time, calendar, search, selectable city weather */
 'use strict';
 const aw={cities:null,loading:false,month:0,message:''};
 function awDates(){
@@ -89,7 +89,7 @@ function awInit(){
  const bar=document.createElement('section');bar.id='awUtility';bar.className='aw-utility';bar.dir='rtl';
  bar.innerHTML='<button type="button" id="awHome" aria-label="الرئيسية">⌂</button>'+
  '<form id="awSearchForm" class="aw-search"><button type="submit" aria-label="بحث">⌕</button>'+
- '<input id="awSearchInput" type="search" placeholder="ابحث في آفاق ماث...">'+
+ '<input id="awSearchInput" type="search" placeholder="ابحث في أكاديمية آفاق التعليمية الشاملة...">'+
  '<div id="awSearchResults" class="aw-search-results" hidden></div></form>'+
  '<div class="aw-datetime"><span>🕒 <strong id="awTime"></strong></span>'+
  '<button id="awCalendarOpen" type="button">📅 <span id="awDate"></span></button>'+

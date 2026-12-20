@@ -1,4 +1,4 @@
-/* AFAQMATHS: additive school live schedule in existing authenticated student dashboard. */
+/* Afaq Comprehensive Educational Academy: additive school live schedule in existing authenticated student dashboard. */
 (function(){
 "use strict";
 var API="https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-school-live-sessions";
@@ -36,7 +36,7 @@ function studentShell(){
  ["learning","الدروس والأنشطة"],["library","مكتبة الرياضيات"],["contests","المسابقات"],["grade","دروسي"]
  ].map(function(x){return '<button class="afaq-school-live-btn" type="button" data-afaq-schedule-route="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div></div>'+
  '<h4 style="margin-top:18px">حصصي القادمة</h4><div id="afaq-school-student-list" class="afaq-school-live-cards"><p>جارٍ تحميل المواعيد…</p></div>'+
- '<p class="afaq-school-live-footnote">خدمات الجدول المدرسي مجانية ومستقلة عن أكاديمية آفاق ماذس المدفوعة. رابط الحصة لا يظهر إلا للطالب المصرح له قرب وقت بدايتها.</p></section>';
+ '<p class="afaq-school-live-footnote">خدمات الجدول المدرسي مجانية ومستقلة عن أكاديمية آفاق التعليمية الشاملة المدفوعة. رابط الحصة لا يظهر إلا للطالب المصرح له قرب وقت بدايتها.</p></section>';
 }
 function staffShell(){
  var select='<option value="">جميع شعب الصف السادس</option>'+classes.map(function(v){return '<option value="'+safe(v)+'">'+safe(v)+'</option>'}).join("");

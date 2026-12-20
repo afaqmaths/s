@@ -1,4 +1,4 @@
-/* AFAQMATHS student club • no independent PINs or supervisor authority for members. */
+/* Afaq Comprehensive Educational Academy student club • no independent PINs or supervisor authority for members. */
 'use strict';
 const AC24_ROLES=[
  ['president','الرئيس'],['vice_president','نائب الرئيس'],
@@ -48,7 +48,7 @@ async function ac24Call(action,params={}){
  return obj;
 }
 function ac24Tile(){
- return '<button type="button" class="hub-gate hub-gate-illustrated afaq-club-entry" data-afaq-club-open="1" aria-label="دخول جماعة آفاق ماث الطلابية">'+
+ return '<button type="button" class="hub-gate hub-gate-illustrated afaq-club-entry" data-afaq-club-open="1" aria-label="دخول جماعة آفاق للرياضيات">'+
  '<span class="hub-visual ac24-icon-art" aria-hidden="true">'+
  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 80" role="img" aria-label="جماعة طلابية">'+
  '<defs><linearGradient id="ac24gold" x2="1" y2="1"><stop stop-color="#f0d48b"/><stop offset="1" stop-color="#b78a37"/></linearGradient></defs>'+
@@ -57,7 +57,7 @@ function ac24Tile(){
  '<path d="M25 67v-9c0-13 8-20 20-20s20 7 20 20v9Z" fill="#23588b"/>'+
  '<path d="M3 66v-15c0-8 6-13 15-13 7 0 12 3 15 8M87 66v-15c0-8-6-13-15-13-7 0-12 3-15 8" fill="none" stroke="#59b3b3" stroke-width="8" stroke-linecap="round"/>'+
  '<path d="M39 52l6-5 6 5-6 12Z" fill="#f6d47e"/></svg></span>'+
- '<strong>جماعة آفاق ماث الطلابية</strong>'+
+ '<strong>جماعة آفاق للرياضيات</strong>'+
  '<span>الرئيس ونائبه وأمين السر والعلاقات والإداريان والأعضاء</span>'+
  '<small>ادخل إلى رابط الجماعة ومهام العضوية</small></button>';
 }
@@ -124,8 +124,8 @@ function ac24ModalContent(){
  const authRole=auth.user?.role;
  let content='';
  if(!auth.user){
-  content='<div class="ac24-callout"><h3>دخول أعضاء جماعة آفاق ماث</h3>'+
-  '<p>يستخدم الطالب حسابه الحالي في منصة آفاق ماث؛ لا يحتاج إلى رقم سري جديد. يجب أن يعتمد المشرف عضويته أولًا.</p>'+
+  content='<div class="ac24-callout"><h3>دخول أعضاء جماعة آفاق للرياضيات</h3>'+
+  '<p>يستخدم الطالب حسابه الحالي في أكاديمية آفاق التعليمية الشاملة؛ لا يحتاج إلى رقم سري جديد. يجب أن يعتمد المشرف عضويته أولًا.</p>'+
   '<button type="button" data-ac24-login>🔐 دخول الطالب بحسابه المعتمد</button></div>';
  }else if(authRole==='supervisor'){
   content='<div class="ac24-callout"><h3>أهلًا بالمشرف الرئيسي</h3>'+
@@ -142,12 +142,12 @@ function ac24ModalContent(){
     '<p>'+ac24Safe(AC24.member.class_name)+'</p><div class="ac24-own-role">'+ac24Safe(ac24Role(AC24.member.club_role))+'</div>'+
     '<p><b>مهام منصبي:</b> '+ac24Safe(AC24.member.role_tasks||'يحدد المشرف مهام هذا المنصب قريبًا.')+'</p></section>'+
     '<h3>مهامي الفردية ومتابعة إنجازها</h3>'+ac24MemberTaskList()+
-    '<h3>مجلس جماعة آفاق ماث وأعضاؤه</h3>'+ac24MemberRoster();
+    '<h3>مجلس جماعة آفاق للرياضيات وأعضاؤه</h3>'+ac24MemberRoster();
   }
  }else content='<p class="ac24-note">هذه البوابة مخصصة لأعضاء الجماعة الطلابية المعتمدين ولمشرف المنصة الرئيسي.</p>';
  return '<div class="ac24-modal-head"><span>👥 الجماعة الطلابية</span>'+
  '<button type="button" class="ac24-close" data-ac24-close aria-label="إغلاق">×</button>'+
- '<h2>جماعة آفاق ماث الطلابية</h2><p>مسؤولية • تعاون • مبادرة • إبداع رياضي</p></div>'+
+ '<h2>جماعة آفاق للرياضيات</h2><p>مسؤولية • تعاون • مبادرة • إبداع رياضي</p></div>'+
  '<div class="ac24-modal-body">'+content+'</div>';
 }
 function ac24RedrawModal(){
@@ -188,7 +188,7 @@ function ac24GoAdmin(){
 }
 function ac24AdminShortcut(){
  return '<section class="ac24-admin-shortcut"><span class="ac24-admin-icon">👥</span>'+
- '<div><h2>جماعة آفاق ماث الطلابية</h2>'+
+ '<div><h2>جماعة آفاق للرياضيات</h2>'+
  '<p>اعتماد الأعضاء • اختيار الرئيس ونائبه • مهام أمين السر والعلاقات والإداريين • متابعة الإنجاز</p></div>'+
  '<button type="button" data-tab="afaq_student_club">إدارة الجماعة</button></section>';
 }
@@ -269,7 +269,7 @@ function ac24AdminPage(){
  }
  return '<div class="container ac24-admin" dir="rtl">'+(typeof hubStaffNav==='function'?hubStaffNav():'')+
  '<header class="ac24-admin-head"><span>👥 قسم الإشراف الطلابي</span>'+
- '<h1>إدارة جماعة آفاق ماث الطلابية</h1>'+
+ '<h1>إدارة جماعة آفاق للرياضيات</h1>'+
  '<p>تمكين الأعضاء والمناصب، توزيع مهام الفرق، متابعة الإنجاز، وتعديل أو إلغاء العضوية.</p>'+
  '<div class="ac24-actions"><button type="button" data-ac24-reload>تحديث كشف الجماعة</button>'+
  '<button type="button" data-tab="overview">العودة إلى لوحة المشرف</button></div></header>'+
@@ -315,8 +315,8 @@ personalPanel=function(profile){
  const html=ac24PreviousPersonal(profile);
  if(!ac24Student())return html;
  return html+'<section class="ac24-student-shortcut">'+
- '<span>👥</span><div><strong>جماعة آفاق ماث الطلابية</strong><p>اطّلع على عضويتك ومنصبك ومهامك، إذا اعتمدك المشرف.</p></div>'+
- '<button type="button" data-afaq-club-open="1">دخول جماعة آفاق ماث</button></section>';
+ '<span>👥</span><div><strong>جماعة آفاق للرياضيات</strong><p>اطّلع على عضويتك ومنصبك ومهامك، إذا اعتمدك المشرف.</p></div>'+
+ '<button type="button" data-afaq-club-open="1">دخول جماعة آفاق للرياضيات</button></section>';
 };
 function ac24BindEvents(){
  document.querySelectorAll('[data-afaq-club-open]').forEach(btn=>btn.addEventListener('click',ac24Open));

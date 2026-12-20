@@ -1,8 +1,8 @@
-/* AFAQ academy V5: independent subject routes with existing server-authorized content and records. */
+/* Afaq Comprehensive Educational Academy V5: independent subject routes with existing server-authorized content and records. */
 (function(){
 'use strict';
 const subjects=[
- ['math','الرياضيات','آفاق ماثس الرياضية','π','math'],
+ ['math','الرياضيات','الرياضيات التفاعلية','π','math'],
  ['islamic','التربية الإسلامية','القرآن والسيرة والحديث والقيم','📖','islamic'],
  ['arabic','اللغة العربية','القراءة والأدب والنحو والشعر','✒','poetry'],
  ['english','اللغة الإنجليزية','القراءة والكتابة والمحادثة','Aa','english'],
@@ -33,7 +33,7 @@ const themes={
  custom:['عام / مخصص','#34495e','#7b99af',['✦','معرفة','اكتشاف','إبداع']]
 };
 const sections=[['books','الكتب المدرسية'],['lessons','الدروس'],['worksheets','أوراق العمل'],['videos','الفيديوهات'],['questions','بنك الأسئلة'],['exams','الاختبارات'],['exam_models','نماذج الاختبارات'],['library','المكتبة المعرفية'],['activities','الألعاب والمسابقات'],['initiatives','المبادرات'],['young','المعلم الصغير'],['live','الحصص المباشرة'],['links','مصادر وروابط']];
-const PAGE='academy_',GROUP='بوابات مناهج أكاديمية آفاق التعليمية';
+const PAGE='academy_',GROUP='بوابات مناهج أكاديمية آفاق التعليمية الشاملة';
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const https=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}};
 const unit=(id,type)=>'afaq:portal:'+id+':'+type;
@@ -45,7 +45,7 @@ const canManage=()=>isAdmin()&&!!auth.token;
 let pub=[],admin=[],loaded=false,busy=false,adminBusy=false,notice='',error='',editId='',adminOwner='',selectedSection='all',publicError='';
 function settings(id,rows=pub){
  const original=find(id);
- const defaults={theme:original?.theme||'national',main_url:'',small_url:'',small_lines:'',interval:6,description:original?.desc||'',title:original?.title||'أكاديمية آفاق التعليمية'};
+ const defaults={theme:original?.theme||'national',main_url:'',small_url:'',small_lines:'',interval:6,description:original?.desc||'',title:original?.title||'أكاديمية آفاق التعليمية الشاملة'};
  const row=rows.find(r=>r.kind==='library'&&r.unit===unit(id,'settings'));
  if(!row)return defaults;
  try{const x=JSON.parse(row.body);return {...defaults,...x,theme:themes[x.theme]?x.theme:defaults.theme}}catch{return defaults}
@@ -178,9 +178,9 @@ function enrichHomeServices(home){
  });
  grid.insertAdjacentHTML('afterbegin',
   homeServiceCard('بوابات المناهج التعليمية','إحدى عشرة بوابة مستقلة للرياضيات والعلوم واللغات والتربية الإسلامية وغيرها، تُضاف مواردها تدريجيًا.','مناهج ومعارف','▦','blue','data-academy-service="subjects"','استعرض بوابات المناهج')+
-  homeServiceCard('آفاق ماثس الرياضية','الرياضيات التفاعلية بجميع خدماتها الأصلية في بوابة مستقلة.','رياضيات','π','cyan','data-route="academy_math"','دخول بوابة الرياضيات')
+  homeServiceCard('بوابة الرياضيات','الرياضيات التفاعلية بجميع خدماتها الأصلية في بوابة مستقلة.','رياضيات','π','cyan','data-route="academy_math"','دخول بوابة الرياضيات')
  );
- const more=document.createElement('details');more.className='academy-services-more';more.innerHTML='<summary>استكشف المزيد من خدمات الأكاديمية وآفاق ماثس الرياضية</summary><div class="afaq-final-about-cards afaq-about-rich-cards">'+
+ const more=document.createElement('details');more.className='academy-services-more';more.innerHTML='<summary>استكشف المزيد من خدمات الأكاديمية</summary><div class="afaq-final-about-cards afaq-about-rich-cards">'+
  homeServiceCard('منظومة آفاق للدروس','تحضير الدروس وLovable وأوراق العمل والطباعة، للحسابات المخوّلة.','أعمال المعلم','▤','blue','data-academy-staff="lesson_preparation"','فتح التحضير')+
  homeServiceCard('درجات الطلاب والتقويم','متابعة الدرجات المعتمدة وسجل الرصد بحسب صلاحيات الحساب.','متابعة وتقويم','✓','green','data-academy-staff="official_register"','فتح الدرجات')+
  homeServiceCard('بوابة ولي الأمر','متابعة بيانات الأبناء ونتائجهم المصرح بها والتواصل مع المشرف.','أسرة ومدرسة','♡','rose','data-route="parent"','دخول ولي الأمر')+
@@ -212,10 +212,10 @@ hubHome=function(...args){
  const hero=home.querySelector('.hub-banner.afaq-animated-hero');
  if(hero){
   hero.querySelector('.afaq-math-symbols')?.remove();
-  const eyebrow=hero.querySelector('.afaq-hero-eyebrow');if(eyebrow)eyebrow.textContent='أكاديمية آفاق التعليمية • سلطنة عُمان';
-  const heading=hero.querySelector('.afaq-hero-content h1');if(heading)heading.innerHTML='<span>أكاديمية آفاق التعليمية</span><small>وآفاق ماثس الرياضية</small>';
+  const eyebrow=hero.querySelector('.afaq-hero-eyebrow');if(eyebrow)eyebrow.textContent='أكاديمية آفاق التعليمية الشاملة • سلطنة عُمان';
+  const heading=hero.querySelector('.afaq-hero-content h1');if(heading)heading.innerHTML='<span>أكاديمية آفاق التعليمية الشاملة</span>';
   const p=hero.querySelector('.afaq-hero-content p');if(p)p.textContent='نتعلّم • نكتشف • نبدع — مناهج وعلوم ومعارف في بوابات مستقلة.';
-  const cta=hero.querySelector('.afaq-hero-content [data-route="afaq_directory"]');if(cta){cta.dataset.route=PAGE+'math';cta.textContent='دخول بوابة آفاق ماثس الرياضية';}
+  const cta=hero.querySelector('.afaq-hero-content [data-route="afaq_directory"]');if(cta){cta.dataset.route=PAGE+'math';cta.textContent='دخول بوابة الرياضيات';}
   hero.insertAdjacentHTML('afterend',directory());
  }else home.prepend(document.createRange().createContextualFragment(directory()));
  /* V91: consolidate the old knowledge shortcuts into the single services section. */
@@ -231,10 +231,10 @@ hubHome=function(...args){
  if(scientific)scientific.classList.add('init97-full-details');
  const teacher=home.querySelector('.afaq-teacher-initiatives');if(teacher&&!teacher.querySelector('[data-academy-initiatives-entry]')){const h=teacher.querySelector('.afaq-initiatives-main-heading');if(h)h.insertAdjacentHTML('beforeend','<button type="button" class="primary" data-academy-initiatives data-academy-initiatives-entry>المبادرات التعليمية في بوابة الرياضيات</button>');}
  if(teacher){const heading=teacher.querySelector('.afaq-initiatives-main-heading');if(heading&&!heading.querySelector('.init99-directory-link'))heading.insertAdjacentHTML('beforeend','<div class="init99-directory-link"><a class="outline" href="bader.html#bader-initiatives">دليل المبادرات في بادر ↗</a></div>');}
- const gallery=home.querySelector('.afaq-about-math-gallery');if(gallery){gallery.innerHTML=button(PAGE+'math','آفاق ماثس الرياضية','الرياضيات التفاعلية والمجسمات وخلاط الرياضيات','π')}
+ const gallery=home.querySelector('.afaq-about-math-gallery');if(gallery){gallery.innerHTML=button(PAGE+'math','بوابة الرياضيات','الرياضيات التفاعلية والمجسمات وخلاط الرياضيات','π')}
  const learningPath=home.querySelector('.afaq-about-learning-path');if(learningPath){learningPath.setAttribute('aria-label','مسارات المعلمين والطلاب');learningPath.innerHTML=journeyCards();}
  enrichHomeServices(home);
- const intro=home.querySelector('.afaq-final-intro-copy');if(intro){const main=intro.closest('.afaq-final-intro-main');if(main){main.querySelector('.afaq-final-intro-illustration')?.remove();main.classList.add('afaq-intro-text-only');}const h=intro.querySelector('h2');if(h)h.textContent='ما هي أكاديمية آفاق التعليمية وآفاق ماثس الرياضية؟';const paragraphs=intro.querySelectorAll(':scope > p');if(paragraphs[0]){paragraphs[0].textContent='أكاديمية آفاق التعليمية بوابة معرفية عُمانية تجمع المواد التعليمية في صفحات مستقلة، وتحافظ على خدمات آفاق ماثس الرياضية المتخصصة. تتدرج البوابات في بناء المهارات من المفاهيم الأساسية إلى الأنشطة العملية والاختبارات والمشروعات المرتبطة بالحياة اليومية، مع تطوير المواد واعتمادها تباعًا. تضم الأكاديمية مكتبة علمية وتاريخية، ومكتبة للاستماع والوسائط، وألعابًا ومسابقات تحفيزية، ومساحات للتواصل والشراكة بين الطالب وولي الأمر والمدرسة.';paragraphs[0].classList.add('afaq-intro-full-paragraph');}paragraphs[1]?.remove();paragraphs[2]?.remove();const academyEntry=intro.querySelector('.afaq-about-primary-actions [data-route="afaq_directory"]');if(academyEntry){academyEntry.removeAttribute('data-route');academyEntry.setAttribute('data-academy-service','subjects');academyEntry.textContent='دخول أكاديمية آفاق التعليمية';}const mathsEntry=intro.querySelector('.afaq-about-primary-actions [data-route="learning"]');if(mathsEntry){mathsEntry.dataset.route=PAGE+'math';mathsEntry.textContent='دخول آفاق ماثس الرياضية';}}
+ const intro=home.querySelector('.afaq-final-intro-copy');if(intro){const main=intro.closest('.afaq-final-intro-main');if(main){main.querySelector('.afaq-final-intro-illustration')?.remove();main.classList.add('afaq-intro-text-only');}const h=intro.querySelector('h2');if(h)h.textContent='ما هي أكاديمية آفاق التعليمية الشاملة؟';const paragraphs=intro.querySelectorAll(':scope > p');if(paragraphs[0]){paragraphs[0].textContent='أكاديمية آفاق التعليمية الشاملة بوابة معرفية عُمانية تجمع المواد التعليمية في صفحات مستقلة، وتحافظ على خدمات الرياضيات المتخصصة. تتدرج البوابات في بناء المهارات من المفاهيم الأساسية إلى الأنشطة العملية والاختبارات والمشروعات المرتبطة بالحياة اليومية، مع تطوير المواد واعتمادها تباعًا. تضم الأكاديمية مكتبة علمية وتاريخية، ومكتبة للاستماع والوسائط، وألعابًا ومسابقات تحفيزية، ومساحات للتواصل والشراكة بين الطالب وولي الأمر والمدرسة.';paragraphs[0].classList.add('afaq-intro-full-paragraph');}paragraphs[1]?.remove();paragraphs[2]?.remove();const academyEntry=intro.querySelector('.afaq-about-primary-actions [data-route="afaq_directory"]');if(academyEntry){academyEntry.removeAttribute('data-route');academyEntry.setAttribute('data-academy-service','subjects');academyEntry.textContent='دخول أكاديمية آفاق التعليمية الشاملة';}const mathsEntry=intro.querySelector('.afaq-about-primary-actions [data-route="learning"]');if(mathsEntry){mathsEntry.dataset.route=PAGE+'math';mathsEntry.textContent='دخول بوابة الرياضيات';}}
  const aboutHeading=home.querySelector('.afaq-about-block-heading h3');if(aboutHeading)aboutHeading.textContent='محتوى الأكاديمية التعليمية';
  const aboutSub=home.querySelector('.afaq-about-block-heading>p');if(aboutSub)aboutSub.textContent='اختر الخدمة التعليمية أو المعرفية المناسبة من البطاقات التالية، أو افتح المزيد من خدمات الأكاديمية.';
  const about=home.querySelector('.afaq-final-introduction.afaq-about-2026');
@@ -310,14 +310,14 @@ function mathOriginal(){
  const copy=root.querySelector('.afaq-final-intro-copy');if(copy){copy.querySelector('.afaq-final-eyebrow')?.remove();copy.querySelector('.afaq-final-intro-highlights')?.remove();copy.insertAdjacentHTML('beforeend',mathKnowledge());}
  const path=root.querySelector('.afaq-about-learning-path');if(path&&copy){copy.appendChild(path);}
  const heading=root.querySelector('.afaq-about-block-heading');const cards=root.querySelector('.afaq-about-rich-cards');
- if(heading&&cards){const section=document.createElement('section');section.className='math98-block math98-services';heading.before(section);section.append(heading,cards);const title=heading.querySelector('h3');if(title)title.textContent='ماذا تجد في آفاق ماث؟';heading.querySelector('span')?.remove();
+ if(heading&&cards){const section=document.createElement('section');section.className='math98-block math98-services';heading.before(section);section.append(heading,cards);const title=heading.querySelector('h3');if(title)title.textContent='ماذا تجد في أكاديمية آفاق التعليمية الشاملة؟';heading.querySelector('span')?.remove();
  const symbols=['▤','✓','↗','✦','▥','★','♫','△'];
  [...cards.children].forEach((card,i)=>{const art=card.querySelector('.afaq-final-card-art');if(art){art.textContent=symbols[i]||'✦';art.setAttribute('aria-hidden','true');}card.querySelector('.afaq-about-card-top')?.remove();});
  }
  return root.outerHTML;
 }
 function journeyCards(){
- return '<section class="academy-journeys"><h2>رحلتك التعليمية في أكاديمية آفاق وآفاق ماثس</h2><p>اختر المسار المناسب لدورك والمادة التعليمية.</p><div class="academy-journey-grid">'+
+ return '<section class="academy-journeys"><h2>رحلتك التعليمية في أكاديمية آفاق التعليمية الشاملة</h2><p>اختر المسار المناسب لدورك والمادة التعليمية.</p><div class="academy-journey-grid">'+
  button('academy_student_math','رحلة طالب الرياضيات','دروسي واختباراتي ونتائجي ومسابقاتي','∑')+
  button('academy_teacher_math','رحلة معلم الرياضيات','التحضير والتدريس والرصد والطباعة','▤')+
  button('academy_student_subjects','رحلة الطالب في المواد الأخرى','المناهج والكتب والدروس ونماذج الاختبارات','📚')+
@@ -382,8 +382,8 @@ function portal(id){
  if(id==='math'){
   const studentTools=studentSession()?'<div class="math98-account"><button type="button" class="outline" data-academy-student="account">حسابي الدراسي</button><button type="button" class="outline" data-academy-student="grades">درجاتي ونتائجي</button></div>':'';
   return '<div class="container academy-portal math98-portal ia-home-initiatives-restricted" dir="rtl"><nav class="academy-breadcrumb"><button class="outline" data-route="home">الصفحة الرئيسية</button><span>بوابة الرياضيات</span></nav>'+
-  '<header class="math98-title"><div><h1>بوابة آفاق ماثس الرياضية</h1><p>نفهم • نطبّق • نستدل</p></div>'+(canManage()?'<button class="outline" data-academy-manage="math">إدارة البوابة والمحتوى</button>':'')+'</header>'+
-  mathOriginal()+'<section class="math98-block math98-sections"><h2>أقسام آفاق ماث</h2><div class="academy-subject-grid math98-journeys">'+button('academy_student_math','رحلة طالب الرياضيات','الدروس والاختبارات والنتائج','∑')+(!studentSession()?button('academy_teacher_math','معلم الرياضيات','التحضير والتدريس والتقويم','▤'):'')+'</div>'+studentTools+mathTools()+'</section>'+resources+mathInitiatives()+'</div>';
+  '<header class="math98-title"><div><h1>بوابة الرياضيات</h1><p>نفهم • نطبّق • نستدل</p></div>'+(canManage()?'<button class="outline" data-academy-manage="math">إدارة البوابة والمحتوى</button>':'')+'</header>'+
+  mathOriginal()+'<section class="math98-block math98-sections"><h2>أقسام بوابة الرياضيات</h2><div class="academy-subject-grid math98-journeys">'+button('academy_student_math','رحلة طالب الرياضيات','الدروس والاختبارات والنتائج','∑')+(!studentSession()?button('academy_teacher_math','معلم الرياضيات','التحضير والتدريس والتقويم','▤'):'')+'</div>'+studentTools+mathTools()+'</section>'+resources+mathInitiatives()+'</div>';
  }
  return '<div class="container academy-portal" dir="rtl"><nav class="academy-breadcrumb"><button class="outline" data-route="home">الصفحة الرئيسية</button><span>'+GROUP+'</span></nav>'+themeBlock(id)+
  '<header class="academy-portal-head"><h1>بوابة '+esc(a.title||s.title)+'</h1><p>'+esc(a.description||s.desc)+'</p>'+

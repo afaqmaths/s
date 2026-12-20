@@ -1,4 +1,4 @@
-/* AFAQMATHS — unified three-column middle area.
+/* Afaq Comprehensive Educational Academy — unified three-column middle area.
    Right: vertical entry choices. Center: teacher initiatives. Left: exploration.
    Existing login and navigation actions are preserved exactly. */
 'use strict';
@@ -41,7 +41,7 @@ hubHome=function(){
  const access=accessMatch[0],sections=sectionsMatch[0],teaser=oldTeaserMatch[0];
  // Remove only the old standalone sections. News rails, hero, counter and footer stay intact.
  html=html.replace(sections,'').replace(teaser,'');
- const mid='<div class="afaq-mid-layout" dir="rtl" aria-label="طرق الدخول والمبادرات وأقسام آفاق ماث">'+
+ const mid='<div class="afaq-mid-layout" dir="rtl" aria-label="طرق الدخول والمبادرات وأقسام الأكاديمية">'+
   '<div class="afaq-mid-side afaq-mid-side--right">'+access+'</div>'+
   '<div class="afaq-mid-center">'+afaqMidTeacherPortal()+'</div>'+
   '<div class="afaq-mid-side afaq-mid-side--left">'+sections+'</div>'+

@@ -1,4 +1,4 @@
-/* Afaq Math — information technology supervisors: server-sanitized read-only review */
+/* Afaq Comprehensive Educational Academy — information technology supervisors: server-sanitized read-only review */
 'use strict';
 const IT_VIEWS=[['overview','لوحة المتابعة'],['students','الطلاب ١–٩٨'],['assessment','التقويم والدرجات'],
  ['competition','المسابقات'],['enrichment','العلاج والإثراء'],['resources','الموارد والمشاغل'],
@@ -124,7 +124,7 @@ function itPrint(rows,title){
  '</tr></thead><tbody>'+rows.map(row=>'<tr>'+columns.map(([key])=>
  '<td>'+itCell(row,key)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  win.document.open();win.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">'+
- '<title>آفاق ماث — '+itEsc(title)+'</title>'+
+ '<title>أكاديمية آفاق التعليمية الشاملة — '+itEsc(title)+'</title>'+
  '<style>@page{size:A4 landscape;margin:11mm}body{font:12px Tahoma,Arial,sans-serif;color:#183c5c}'+
  'h1{text-align:center;font-size:22px}table{width:100%;border-collapse:collapse}'+
  'th{background:#2a668d;color:white}th,td{border:1px solid #c8d9e6;padding:7px;text-align:right}'+

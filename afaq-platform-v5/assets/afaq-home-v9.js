@@ -1,4 +1,4 @@
-/* Afaq Math v9 | Math shapes, daily football, news ticker, lesson-based Math Mixer */
+/* Afaq Comprehensive Educational Academy v9 | Math shapes, daily football, news ticker, lesson-based Math Mixer */
 'use strict';
 const V9_MATCHES={date:'',data:null,loading:false,lastFetch:0,error:''};
 const V9_LESSON={selected:'times10',a:4,b:3,c:2};
@@ -34,7 +34,7 @@ hubHome=function(){
  '<div class="v9-oman-horizon" data-national-ribbon="true">'+
  afaqNationalRibbon('horizon')+'</div>'+
  '<section class="hub-banner afaq-animated-hero"');
- return html.replace(/<button[^>]*>\s*الانتقال إلى آفاق ماث\s*<\/button>/g,'');
+ return html.replace(/<button[^>]*>\s*الانتقال إلى أكاديمية آفاق التعليمية الشاملة\s*<\/button>/g,'');
 };
 const v9OriginalNews=afaqHomeNewsTicker;
 afaqHomeNewsTicker=function(){

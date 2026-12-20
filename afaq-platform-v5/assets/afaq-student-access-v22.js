@@ -1,4 +1,4 @@
-/* AFAQMATHS | 2026-11-17 | Authenticated supervised student view + gradebook behavior.
+/* Afaq Comprehensive Educational Academy | 2026-11-17 | Authenticated supervised student view + gradebook behavior.
  * NO student tokens or passwords are minted. Staff see a recorded, read-only student account view.
  */
 'use strict';
@@ -39,13 +39,13 @@ function as22StudentMirror(){
 }
 function as22DemoWindow(){
  if(!as22Allowed())return;
- const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>حساب الطالب التجريبي — آفاق ماث</title>'+
+ const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>حساب الطالب التجريبي — أكاديمية آفاق التعليمية الشاملة</title>'+
  '<style>body{margin:0;padding:27px;direction:rtl;font-family:Tahoma,Arial,sans-serif;background:#eff7fb;color:#153e68}main{max-width:850px;margin:auto;background:white;padding:29px;border:2px solid #e2c27b;border-radius:20px}h1{color:#194d80}span{background:#ffedcd;padding:7px;border-radius:8px}article{border:1px solid #cddfec;border-radius:10px;padding:14px;margin:12px 0}.blank{color:#798ea0}button{padding:11px;border-radius:8px}</style></head><body><main>'+
  '<span>حساب تجريبي للمشرف الرئيسي والمساعد فقط</span><h1>👨‍🎓 واجهة الطالب التجريبية</h1>'+
  '<p>هذا العرض تعليمي توضيحي، وليس حساب طالب حقيقيًا؛ لا يفتح جلسة باسم طالب ولا يستطيع تغيير درجات أو محاولات أو كلمات مرور.</p>'+
  '<article><h3>درجاتي من ١٠٠</h3><p class="blank">لا توجد بيانات طالب حقيقية. تُعرض الدرجات هنا عند اعتمادها والسماح بنشرها.</p></article>'+
  '<article><h3>أوراق التقييم</h3><p class="blank">تُظهر المنصة الملفات المرفوعة المصرّح للطالب بعرضها فقط.</p></article>'+
- '<article><h3>محتوى آفاق ماث</h3><p>الأعداد • القياس • الهندسة • التدريب • نجوم آفاق الرياضيات.</p></article>'+
+ '<article><h3>محتوى أكاديمية آفاق التعليمية الشاملة</h3><p>الأعداد • القياس • الهندسة • التدريب • نجوم آفاق الرياضيات.</p></article>'+
  '<button onclick="window.close()">إغلاق المعاينة</button></main></body></html>';
  const popup=window.open('','_blank','width=900,height=780');
  if(!popup){AS22.message='اسمح بفتح نافذة معاينة الطالب التجريبي من المتصفح.';render();return}

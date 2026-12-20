@@ -1,4 +1,4 @@
-/* AFAQMATHS — supervisor-approved classroom QR login tickets.
+/* Afaq Comprehensive Educational Academy — supervisor-approved classroom QR login tickets.
  * Each ticket includes full name, user name, new temporary PIN (if explicitly
  * issued), a valid URL-only QR and the URL directly underneath.
  */
@@ -45,7 +45,7 @@ function cpCard(student){
  '<div class="cp-slip-name">'+cpEsc(student.full_name||student.display_name||'طالب')+'</div>'+
  '<div><span>اسم المستخدم:</span><b dir="ltr">'+cpEsc(student.login_name)+'</b></div>'+
  '<div><span>الرقم السري:</span><b class="cp-pass" dir="ltr">'+(code?cpEsc(code):'________')+'</b></div>'+
- '</div><div class="cp-slip-qr"><img src="'+cpQR+'" alt="رمز QR لمنصة آفاق ماث">'+
+ '</div><div class="cp-slip-qr"><img src="'+cpQR+'" alt="رمز QR لأكاديمية آفاق التعليمية الشاملة">'+
  '<a href="'+cpSite+'"><span>https://afaqmaths.github.io/s/</span><span>afaq-platform-v5/</span></a>'+
  '</div></article>';
 }
@@ -56,7 +56,7 @@ function cpPanel(){
  const students=cpClassStudents(), issued=students.filter(s=>CP.pins.has(s.student_id)).length;
  return '<div class="container cp-page" dir="rtl">'+(typeof hubStaffNav==='function'?hubStaffNav():'')+
  '<header class="cp-head"><span>🪪 طباعة بيانات دخول الطلاب</span>'+
- '<h1>بطاقات دخول آفاق ماث قابلة للقص</h1>'+
+ '<h1>بطاقات دخول أكاديمية آفاق التعليمية الشاملة قابلة للقص</h1>'+
  '<p>كل بطاقة أفقية تتضمن الاسم واسم المستخدم والرقم السري، وبجانبها رمز QR وتحت الرمز رابط المنصة.</p>'+
  '<button type="button" data-tab="overview">العودة إلى لوحة المشرف</button></header>'+
  '<section class="cp-workarea"><div class="cp-inputs">'+
@@ -78,7 +78,7 @@ function cpPanel(){
 }
 function cpSheet(rows,page,total){
  return '<section class="cp-print-sheet"><header class="cp-print-head"><div>'+
- '<h1>بيانات دخول منصة آفاق ماث <small lang="en">AFAQMATHS</small></h1>'+
+ '<h1>بيانات دخول أكاديمية آفاق التعليمية الشاملة <small lang="en">Afaq Comprehensive Educational Academy</small></h1>'+
  '<p>الشعبة '+cpEsc(CP.className)+' • قص كل بطاقة على امتداد الإطار المنقّط</p></div>'+
  '<div class="cp-print-page-number">صفحة '+page+' من '+total+'</div></header>'+
  '<div class="cp-print-grid">'+rows.map(cpCard).join('')+'</div>'+
@@ -93,7 +93,7 @@ function cpPrintDocument(rows){
  const sensitive=rows.some(s=>CP.pins.has(s.student_id));
  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+
  '<meta name="viewport" content="width=device-width,initial-scale=1">'+
- '<title>كشف الدخول '+cpEsc(CP.className)+' — آفاق ماث</title>'+
+ '<title>كشف الدخول '+cpEsc(CP.className)+' — أكاديمية آفاق التعليمية الشاملة</title>'+
  '<link rel="stylesheet" href="'+cpSite+'assets/afaq-class-print-v19.css">'+
  '<style>'+pageStyle+'</style></head><body class="cp-preview-body">'+
  '<nav class="cp-print-tools"><button type="button" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>'+

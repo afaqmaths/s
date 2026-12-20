@@ -1,4 +1,4 @@
-/* Afaq Math • four editable image promotions and eight editable links on the homepage.
+/* Afaq Comprehensive Educational Academy • four editable image promotions and eight editable links on the homepage.
    All content persisted through authenticated supervisor endpoints in afaq-public-hub. */
 (function(){
  'use strict';
@@ -26,7 +26,7 @@
    '<strong>'+safe(s.title)+'</strong></a>':
    '<div class="afaq-promo-vacant" aria-label="مساحة إعلان فارغة">'+
    '<span aria-hidden="true">▧</span><strong>مساحة صورة إعلانية '+(id>2?id-2:id)+'</strong>'+
-   '<small>تُضاف من لوحة مشرف آفاق ماث</small></div>')+'</article>';
+   '<small>تُضاف من لوحة مشرف أكاديمية آفاق التعليمية الشاملة</small></div>')+'</article>';
  }
  function linksForSide(side){
   return idsForSide(side,'link').map((id,n)=>{
@@ -45,7 +45,7 @@
    '<div class="afaq-promo-links">'+linksForSide(side)+'</div></div>';
  }
  function homeMarkup(){
-  return '<section class="afaq-promo-area" dir="rtl" aria-label="إعلانات وروابط آفاق ماث">'+
+  return '<section class="afaq-promo-area" dir="rtl" aria-label="إعلانات وروابط أكاديمية آفاق التعليمية الشاملة">'+
    '<div class="afaq-promo-title"><div>'+
    '<h2>⚽🎮 اكتشف مواقع ومواد مفيدة</h2>'+
    '<p>ملاعب ونجوم كرة القدم على اليمين، وعالم الألعاب والمرح على اليسار.</p></div>'+
@@ -57,7 +57,7 @@
   const html=previousHome.apply(this,args);
   if(typeof html!=='string'||html.includes('afaq-promo-area'))return html;
   const temp=document.createElement('div');temp.innerHTML=html;
-  // Preserve the original "ما هي منصة آفاق ماث؟" introduction above the new advertisements.
+  // Preserve the original "ما هي أكاديمية آفاق التعليمية الشاملة؟" introduction above the new advertisements.
   const introduction=temp.querySelector('.afaq-final-introduction');
   const hero=temp.querySelector('.hub-banner.afaq-animated-hero');
   const anchor=introduction||hero;

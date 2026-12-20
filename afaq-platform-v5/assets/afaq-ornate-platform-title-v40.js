@@ -1,16 +1,16 @@
-/* Afaq Math — ornamental bilingual platform title between Oman flag and login access. */
+/* Afaq Comprehensive Educational Academy — ornamental bilingual platform title between Oman flag and login access. */
 (function(){
 'use strict';
 if(typeof hubHome!=='function'||typeof staffPanel!=='function'||typeof hubCall!=='function')return;
-const ST={title:{arabic_title:'أكاديمية آفاق التعليمية وآفاق ماثس الرياضية',english_title:'Afaq Educational Academy & Afaq Maths'},error:'',notice:'',busy:false,adminLoaded:false,loading:false};
+const ST={title:{arabic_title:'أكاديمية آفاق التعليمية الشاملة',english_title:'Afaq Comprehensive Educational Academy'},error:'',notice:'',busy:false,adminLoaded:false,loading:false};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isSupervisor=()=>auth.user?.role==='supervisor'&&!!auth.token;
 const arabicChars=x=>String(x??'').trim().length;
-function normalizeLegacyTitle(value){const t={...value};if(['منصة آفاق ماث','آفاق ماث','آفاق ماثس'].includes(String(t.arabic_title||'').trim()))t.arabic_title='أكاديمية آفاق التعليمية وآفاق ماثس الرياضية';if(['Afaq Math','AFAQMATHS','Afaq Maths'].includes(String(t.english_title||'').trim()))t.english_title='Afaq Educational Academy & Afaq Maths';return t;}
+function normalizeLegacyTitle(value){const t={...value};if(['منصة آفاق ماث','آفاق ماث','آفاق ماثس','أكاديمية آفاق التعليمية وآفاق ماثس الرياضية','أكاديمية آفاق التعليمية','أكاديمية آفاق','آفاق ماثس الرياضية'].includes(String(t.arabic_title||'').trim()))t.arabic_title='أكاديمية آفاق التعليمية الشاملة';if(['Afaq Math','AFAQMATHS','Afaq Maths','Afaq Educational Academy & Afaq Maths','Afaq Educational Academy','Afaq Academy'].includes(String(t.english_title||'').trim()))t.english_title='Afaq Comprehensive Educational Academy';return t;}
 function headingMarkup(){
- const titleAr=ST.title.arabic_title||'أكاديمية آفاق التعليمية وآفاق ماثس الرياضية';
- const titleEn=ST.title.english_title||'Afaq Educational Academy & Afaq Maths';
- return '<section class="afaq-gilded-platform-title afaq-gilded-collision" dir="rtl" aria-label="عنوان أكاديمية آفاق التعليمية وآفاق ماثس الرياضية">'+
+ const titleAr=ST.title.arabic_title||'أكاديمية آفاق التعليمية الشاملة';
+ const titleEn=ST.title.english_title||'Afaq Comprehensive Educational Academy';
+ return '<section class="afaq-gilded-platform-title afaq-gilded-collision" dir="rtl" aria-label="عنوان أكاديمية آفاق التعليمية الشاملة">'+
  '<div class="afaq-gilded-frame">'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--tr" aria-hidden="true">❧</span>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--tl" aria-hidden="true">❧</span>'+
@@ -95,17 +95,17 @@ function ensureTitleVisible(){
 }
 function adminPage(){
  if(!isSupervisor())return '<div class="notice">تعديل اسم المنصة متاح للمشرف الرئيسي فقط.</div>';
- const ar=ST.title.arabic_title||'أكاديمية آفاق التعليمية وآفاق ماثس الرياضية',en=ST.title.english_title||'Afaq Educational Academy & Afaq Maths';
+ const ar=ST.title.arabic_title||'أكاديمية آفاق التعليمية الشاملة',en=ST.title.english_title||'Afaq Comprehensive Educational Academy';
  return '<div class="container afaq-gilded-title-admin" dir="rtl">'+
  (typeof hubStaffNav==='function'?hubStaffNav():'')+
  '<section class="afaq-gilded-title-admin-panel">'+
- '<header><span>✦ إعدادات هوية المنصة ✦</span><h2>تعديل عنوان الأكاديمية وآفاق ماثس</h2>'+
+ '<header><span>✦ إعدادات هوية المنصة ✦</span><h2>تعديل عنوان الأكاديمية</h2>'+
  '<p>تظهر اللوحة أسفل صورة العلم العُماني مباشرة وقبل خيارات الدخول. يمكنك تغيير الاسم بالعربية والإنجليزية مستقلين، وسيتم تحديثهما في الصفحة الرئيسية دون تغيير بقية النصوص أو وظائف المنصة.</p></header>'+
  (ST.notice?'<p class="afaq-gilded-admin-success" role="status">'+esc(ST.notice)+'</p>':'')+
  (ST.error?'<p class="afaq-gilded-admin-error" role="alert">'+esc(ST.error)+'</p>':'')+
  (ST.adminLoaded?'<form id="afaqGildedTitleForm">'+
- '<label>العنوان بالعربية<input type="text" name="arabic_title" maxlength="90" minlength="2" required value="'+esc(ar)+'" placeholder="أكاديمية آفاق التعليمية وآفاق ماثس الرياضية"></label>'+
- '<label>العنوان بالإنجليزية<input type="text" name="english_title" maxlength="90" minlength="2" required dir="ltr" value="'+esc(en)+'" placeholder="Afaq Educational Academy &amp; Afaq Maths"></label>'+
+ '<label>العنوان بالعربية<input type="text" name="arabic_title" maxlength="90" minlength="2" required value="'+esc(ar)+'" placeholder="أكاديمية آفاق التعليمية الشاملة"></label>'+
+ '<label>العنوان بالإنجليزية<input type="text" name="english_title" maxlength="90" minlength="2" required dir="ltr" value="'+esc(en)+'" placeholder="Afaq Comprehensive Educational Academy"></label>'+
  '<p class="afaq-gilded-admin-hint">يُحفظ العنوانان كبيانات منفصلة. أحجام الخط والألوان والزخارف ثابتة للحفاظ على التصميم.</p>'+
  '<div class="afaq-gilded-admin-actions">'+
  '<button type="submit" class="afaq-gilded-admin-save"'+(ST.busy?' disabled':'')+'>💾 حفظ عنوان المنصة</button>'+

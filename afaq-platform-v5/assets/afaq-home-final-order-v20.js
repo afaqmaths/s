@@ -1,4 +1,4 @@
-/* AFAQMATHS 2026-11-17 — final accessible home order.
+/* Afaq Comprehensive Educational Academy 2026-11-17 — final accessible home order.
  * Removes decorative/nonworking role gates; retains the real account dialog.
  * News follows all three middle columns; football poster then visitor count close the page. */
 'use strict';
@@ -14,14 +14,14 @@ function afaqFinalAboutMarkup(){
   {title:'مكتبة الاستماع والوسائط',desc:'مواد للاستماع إلى القرآن الكريم والأحاديث والحِكَم والأناشيد، مع موارد مرئية وفيديوهات تعليمية تزيد تنوع تجربة الطالب.',route:'audio',tag:'شاهد واستمع',visual:'<div class="afaq-about-sound-art" role="img" aria-label="رسم موجات صوتية ونغمات"><span>♫</span><i></i><i></i><i></i><i></i><i></i><b>▶</b></div>',color:'teal'},
   {title:'الرياضيات في الحياة والمشروعات',desc:'أوراق عمل ومهام ومشروعات تطبيقية تربط الرياضيات بالقياس والتخطيط والبيئة والعلوم والشراء والمواقف اليومية.',route:'work',tag:'من الفكرة إلى الواقع',visual:'<img src="assets/afaq-v9-shapes.svg?v=20261113-v9" loading="lazy" decoding="async" alt="مجسمات هندسية متنوّعة للقياس وتطبيقات الحياة" width="160" height="132">',color:'green'}
  ];
- return '<section class="afaq-final-introduction afaq-about-2026" aria-label="تعرف على منصة آفاق ماث وخدماتها المتنوعة" dir="rtl">'+
+ return '<section class="afaq-final-introduction afaq-about-2026" aria-label="تعرف على أكاديمية آفاق التعليمية الشاملة وخدماتها المتنوعة" dir="rtl">'+
  '<div class="afaq-final-intro-main">'+
  '<div class="afaq-final-intro-copy">'+
  '<span class="afaq-final-eyebrow"><span aria-hidden="true">✦</span> التعليم والابتكار • سلطنة عُمان <span aria-hidden="true">✦</span></span>'+
- '<h2>ما هي منصة آفاق ماث؟ <span lang="en" dir="ltr">AFAQMATHS</span></h2>'+
- '<p class="afaq-about-lead"><strong>آفاق ماث</strong> عالم تعليمي عُماني تفاعلي يجعل الرياضيات أكثر فهمًا وتشويقًا؛ يجمع بين <strong>الشرح والاستكشاف والتطبيق والاستدلال</strong> في مكان واحد، ويفتح للطلاب أبواب المعرفة والابتكار والتحدي.</p>'+
+ '<h2>ما هي أكاديمية آفاق التعليمية الشاملة؟ <span lang="en" dir="ltr">Afaq Comprehensive Educational Academy</span></h2>'+
+ '<p class="afaq-about-lead"><strong>أكاديمية آفاق التعليمية الشاملة</strong> عالم تعليمي عُماني تفاعلي يجعل الرياضيات أكثر فهمًا وتشويقًا؛ يجمع بين <strong>الشرح والاستكشاف والتطبيق والاستدلال</strong> في مكان واحد، ويفتح للطلاب أبواب المعرفة والابتكار والتحدي.</p>'+
  '<p>تخدم المنصة مسارات الصفوف <strong>الخامس والسادس والسابع والثامن</strong>، مع اهتمام موسع بمحتوى الصف السادس، وتتدرج في بناء المهارات من المفاهيم الأساسية إلى الأنشطة العملية والاختبارات والمشروعات المرتبطة بالحياة اليومية، مع تطوير المواد واعتمادها تباعًا.</p>'+
- '<p>ولا تقتصر آفاق ماث على الدروس؛ فهي تضم <strong>مبادرات رياضية مصوّرة وتفاعلية</strong>، ومكتبة علمية وتاريخية، ومكتبة للاستماع والوسائط، وألعابًا ومسابقات تحفيزية، ومساحات للتواصل والشراكة بين الطالب وولي الأمر والمدرسة.</p>'+
+ '<p>ولا تقتصر أكاديمية آفاق التعليمية الشاملة على الدروس؛ فهي تضم <strong>مبادرات رياضية مصوّرة وتفاعلية</strong>، ومكتبة علمية وتاريخية، ومكتبة للاستماع والوسائط، وألعابًا ومسابقات تحفيزية، ومساحات للتواصل والشراكة بين الطالب وولي الأمر والمدرسة.</p>'+
  '<div class="afaq-final-intro-highlights">'+
  '<span>📘 الصفوف ٥–٨</span><span>🧠 فهم وتطبيق واستدلال</span>'+
  '<span>💡 مبادرات رياضية</span><span>🏆 نجوم آفاق</span>'+
@@ -41,11 +41,11 @@ function afaqFinalAboutMarkup(){
  '<div class="afaq-about-art-caption"><strong>نفكر بالأعداد، ونرسم بالأشكال، ونبدع بالتجربة</strong>'+
  '<small>الأعداد • الهندسة • القياس • الأنماط • التفكير الرياضي</small></div></div>'+
  '</div>'+
- '<div class="afaq-about-learning-path" aria-label="رحلة الطالب في آفاق ماث">'+
+ '<div class="afaq-about-learning-path" aria-label="رحلة الطالب في أكاديمية آفاق التعليمية الشاملة">'+
  '<span class="afaq-about-path-label">رحلتك مع الرياضيات</span>'+
  '<div class="afaq-about-path-steps"><span>🔎 أستكشف</span><span>💡 أفهم</span><span>🧩 أطبّق</span><span>🧠 أستدل</span><span>🌟 أتقدّم</span></div></div>'+
  '<div class="afaq-about-block-heading"><div><span>✦ أبواب تتكامل لتصنع تجربة متكاملة ✦</span>'+
- '<h3>ماذا تجد داخل آفاق ماث؟</h3></div><p>ثمانية مجالات تعليمية ومعرفية وترفيهية متصلة بصفحاتها وخدماتها.</p></div>'+
+ '<h3>ماذا تجد داخل أكاديمية آفاق التعليمية الشاملة؟</h3></div><p>ثمانية مجالات تعليمية ومعرفية وترفيهية متصلة بصفحاتها وخدماتها.</p></div>'+
  '<div class="afaq-final-about-cards afaq-about-rich-cards">'+
  cards.map((item,index)=>'<article class="afaq-about-rich-card afaq-about-rich-card--'+item.color+'">'+
  '<div class="afaq-about-card-top"><span class="afaq-about-card-index">'+String(index+1).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[Number(d)])+'</span>'+
@@ -109,10 +109,10 @@ hubHome=function(){
  const feedItems=[...home.querySelectorAll('.ae-notice-bar,.v13-news-rail,.v9-news-container,.ae-news-bar')];
  const news=document.createElement('section');
  news.className='afaq-final-news-block';
- news.setAttribute('aria-label','تحديثات آفاق ماث والأخبار العامة');
+ news.setAttribute('aria-label','تحديثات الأكاديمية والأخبار العامة');
  news.setAttribute('dir','rtl');
  news.innerHTML='<header class="afaq-final-news-heading"><span>🗞️ مستجدات المنصة والعالم</span>'+
- '<h2>تحديثات آفاق ماث والأخبار العامة</h2>'+
+ '<h2>تحديثات الأكاديمية والأخبار العامة</h2>'+
  '<p>آخر تنبيهات المنصة والأخبار الوطنية والعامة والرياضية والعلمية والاقتصادية من مصادرها، بعد دليل الدخول والمبادرات.</p></header>';
  const byClass=cls=>feedItems.filter(el=>el.classList.contains(cls));
  const notice=byClass('ae-notice-bar');
@@ -139,7 +139,7 @@ hubHome=function(){
   if(!explanation){
    explanation=document.createElement('small');
    explanation.className='afaq-final-counter-note';
-   explanation.textContent='شكرًا لزيارتكم آفاق ماث؛ نتمنى لكم تصفحًا ممتعًا ومعرفةً نافعة، ونسأل الله أن يكلّل مسيرتكم بالتوفيق والنجاح والتفوّق.';
+   explanation.textContent='شكرًا لزيارتكم أكاديمية آفاق التعليمية الشاملة؛ نتمنى لكم تصفحًا ممتعًا ومعرفةً نافعة، ونسأل الله أن يكلّل مسيرتكم بالتوفيق والنجاح والتفوّق.';
    count.appendChild(explanation);
   }
  }

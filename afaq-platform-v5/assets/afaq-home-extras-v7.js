@@ -1,4 +1,4 @@
-/* Afaq Math v7 • live notices, curated news, scientific news, professional workshops */
+/* Afaq Comprehensive Educational Academy v7 • live notices, curated news, scientific news, professional workshops */
 'use strict';
 const AE_API='https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-education-v7';
 const aeState={public:null,publicTried:false,publicBusy:false,staffData:null,staffTried:false,staffBusy:false,
@@ -15,7 +15,7 @@ async function aeApi(action,payload={},useSession=false){
  if(useSession){if(!auth.token)throw Error('سجل الدخول إلى المنصة.');h.Authorization='Bearer '+auth.token;}
  const response=await fetch(AE_API,{method:'POST',headers:h,cache:'no-store',body:JSON.stringify({action,...payload})});
  const data=await response.json().catch(()=>({}));
- if(!response.ok||data?.ok!==true)throw Error(data?.error||'تعذر الاتصال بخدمات آفاق ماث.');
+ if(!response.ok||data?.ok!==true)throw Error(data?.error||'تعذر الاتصال بخدمات أكاديمية آفاق التعليمية الشاملة.');
  return data;
 }
 function aeStatus(message,error=false){aeState.msg=String(message||'');aeState.noticeError=error;
@@ -50,8 +50,8 @@ function afaqHomeUpdates(){
  const notices=rows.length?rows.map(n=>
   '<span class="ae-notice-item">'+(n.url?aeExternal(n.url,n.title):aeEsc(n.title))+
   (n.description?' • '+aeEsc(n.description):'')+'</span>').join('<span class="ae-separator">✦</span>'):
-  '<span class="ae-notice-item">آخر تحديثات وأنشطة آفاق ماث ستُعرض هنا عند اعتمادها للنشر.</span>';
- return '<aside class="ae-notice-bar" aria-label="تحديثات آفاق ماث"><strong><span>🔔</span> تحديثات آفاق ماث</strong>'+
+  '<span class="ae-notice-item">آخر تحديثات وأنشطة أكاديمية آفاق التعليمية الشاملة ستُعرض هنا عند اعتمادها للنشر.</span>';
+ return '<aside class="ae-notice-bar" aria-label="تحديثات الأكاديمية"><strong><span>🔔</span> تحديثات الأكاديمية</strong>'+
  '<div class="ae-notice-track"><div class="ae-notice-motion">'+notices+'</div></div></aside>';
 }
 const AE_NEWS_CATS=[['world','🌐','الأخبار العامة'],['national','🇴🇲','أخبار وطنية'],
@@ -116,7 +116,7 @@ function aeWorkshopSlides(w){
  {heading:'التقويم وأثر التعلم',lines:['ما أثر الأداة أو الاستراتيجية على تعلم الطلاب؟',
  'كيف توثق الشواهد وتعدل النشاط وفق الاستجابة؟','سؤال ختامي: ما الذي ستطبقه في الحصة المقبلة؟']}];
  return '<div class="ae-slide-cover">'+slides.map((slide,i)=>
-  '<section class="ae-presentation-slide"><span>آفاق ماث | Afaq Math • المشغل '+(i+1)+' / '+slides.length+'</span>'+
+  '<section class="ae-presentation-slide"><span>أكاديمية آفاق التعليمية الشاملة | Afaq Comprehensive Educational Academy • المشغل '+(i+1)+' / '+slides.length+'</span>'+
   '<h1>'+aeEsc(slide.heading)+'</h1>'+slide.lines.map(line=>'<p>✦ '+aeEsc(line)+'</p>').join('')+
   '<footer>تطوير مهني لمعلمي الرياضيات • '+aeEsc(w.duration_minutes)+' دقيقة</footer></section>').join('')+'</div>';
 }

@@ -1,11 +1,11 @@
-/* AFAQMATHS — Extended initiative audience, duration, genuine/manual and automatic approvals. */
+/* Afaq Comprehensive Educational Academy — Extended initiative audience, duration, genuine/manual and automatic approvals. */
 (function(){
 'use strict';
 const POLICY_AUDIENCES=[
  ['visitor','الزوار دون حساب','🌐'],['student','الطلاب','🎒'],
  ['director','الإدارة المدرسية','🏫'],['supervisor_assistant','المشرف المساعد وتقنية المعلومات','👨‍🏫'],
  ['supervisor','المشرف الرئيسي','🛡️'],['parent','أولياء الأمور','👨‍👩‍👧'],
- ['club','أعضاء جماعة آفاق ماث','🏅'],['demo','الحسابات التجريبية','📘']
+ ['club','أعضاء جماعة آفاق للرياضيات','🏅'],['demo','الحسابات التجريبية','📘']
 ];
 const DEFAULT_AUDIENCES=POLICY_AUDIENCES.map(a=>a[0]);
 const PREF_KEY='afaq_pending_initiative_request_v46';
@@ -73,7 +73,7 @@ function policyForm(){
  '<div class="ia-policy-footer"><button type="submit" class="ia-policy-save">💾 حفظ سياسة عرض المبادرات</button>'+
  '<button type="button" data-ia-policy-refresh>↻ تحديث الإعدادات</button></div></form>'+
  '<section class="ia-delegations"><header><h3>٤. تحديد من يحق له منح الموافقات الفعلية</h3>'+
- '<p>المشرف الرئيسي مخوَّل دائمًا؛ ويمكنك منح الصلاحية لأعضاء محددين من جماعة آفاق ماث أو للمشرف المساعد. لا يتم التفويض تلقائيًا.</p></header>'+
+ '<p>المشرف الرئيسي مخوَّل دائمًا؛ ويمكنك منح الصلاحية لأعضاء محددين من جماعة آفاق للرياضيات أو للمشرف المساعد. لا يتم التفويض تلقائيًا.</p></header>'+
  (opts.delegates?'<div class="ia-delegate-grid">'+members.map(x=>'<label class="ia-delegate-item">'+
  '<input type="checkbox" data-ia-delegate="'+E(x.key)+'"'+(current.has(x.key)?' checked':'')+'>'+
  '<span>'+E(x.label)+'</span></label>').join('')+'</div>'+
@@ -216,7 +216,7 @@ iaSupervisorView=function(){
  const rows=iaState.adminRows||[];
  if(!iaState.adminRows&&!iaState.adminBusy)Promise.resolve().then(()=>iaLoadAdmin());
  return '<div class="container ia-admin ia-delegate-approval-page" dir="rtl">'+
- '<section class="ia-admin-header"><h1>🔔 الموافقات المفوّضة لمبادرات آفاق ماث</h1>'+
+ '<section class="ia-admin-header"><h1>🔔 الموافقات المفوّضة لمبادرات أكاديمية آفاق التعليمية الشاملة</h1>'+
  '<p>تظهر هنا فقط الطلبات التي أذن لك مشرف المنصة بمراجعتها. هذه الصلاحية لا تشمل تغيير الإعدادات العامة.</p>'+
  '<button type="button" id="iaAdminRefresh">تحديث الطلبات</button></section>'+
  (iaState.issued?'<div class="ia-issued"><strong>رمز الدخول الصادر لصاحب الطلب:</strong><p dir="ltr">'+E(iaState.issued.code)+'</p><button id="iaCopyCode" type="button">نسخ الرمز</button></div>':'')+

@@ -1,9 +1,9 @@
-/* Afaq Math unified home artwork — Nov 2026.
+/* Afaq Comprehensive Educational Academy unified home artwork — Nov 2026.
    One golden hero, original blue text and live light lines, fully integrated
    lesson illustrations and relocated national-value card. No added adjacent hero image. */
 'use strict';
 
-/* Two balanced working navigation columns for Afaq Math. Each item points to an existing page. */
+/* Two balanced working navigation columns for Afaq Comprehensive Educational Academy. Each item points to an existing page. */
 const afaqHomeColumns={
  right:{
   title:'التعليم والتعلّم',
@@ -11,7 +11,7 @@ const afaqHomeColumns={
   items:[
    ['📘','دروس الرياضيات','الأعداد والعمليات • القياس • الهندسة • البيانات','learning'],
    ['🎓','التعليم والتعلّم','الصفوف ٥–٨ • شرح وأنشطة • علاج وإثراء','learning'],
-   ['📚','مكتبة آفاق ماث','تاريخ الرياضيات • العلماء • الكتب • الفيديو','library'],
+   ['📚','مكتبة الأكاديمية','تاريخ الرياضيات • العلماء • الكتب • الفيديو','library'],
    ['📝','أوراق العمل والمهام','واجبات • تدريبات • نماذج إجابة','work'],
    ['🧠','بنك الأسئلة','فهم • تطبيق • استدلال • تدريبات','question_bank'],
    ['🎯','التقويم والاختبارات','تشخيصي • اختبارات • تغذية راجعة','adaptive'],

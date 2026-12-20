@@ -166,8 +166,8 @@ function stagePortrait(n,variant){
   const teacher=window.AFAQ_ENTRY_ART?.staff||'';
   if(student&&teacher){
    const duo=[
-    {name:'أنا الطالب',description:'صورة الطالب المعتمدة في منصة آفاق ماث',src:student},
-    {name:'معلمي أ. سعيد البريكي',description:'صورة المعلم العُماني المعتمدة في منصة آفاق ماث',src:teacher}
+    {name:'أنا الطالب',description:'صورة الطالب المعتمدة في أكاديمية آفاق التعليمية الشاملة',src:student},
+    {name:'معلمي أ. سعيد البريكي',description:'صورة المعلم العُماني المعتمدة في أكاديمية آفاق التعليمية الشاملة',src:teacher}
    ];
    return '<div class="contest-pair-art contest-pair-'+variant+' contest-student-teacher" aria-label="أنا ومعلمي الأستاذ سعيد البريكي">'+
     duo.map(item=>'<figure class="contest-pair-portrait">'+
@@ -946,7 +946,7 @@ function certificateMarkup(cert){
  const thanks=certificatePraise(cert,report);
  const details='<div class="ac103-small">'+classLine+serialLine+' <span>التاريخ: '+friendly(certificateDate(cert.ended_at))+'</span> '+id+'</div>'+unitTable+
  '<p><strong>المجموع: '+scoreText+' / '+stext(maximum)+' — '+pctText+'</strong></p><p><strong>'+friendly(mark)+'</strong> — '+friendly(status)+'</p>'+
- '<p class="ac103-small">هذه وثيقة نتائج من منصة آفاق ماث حسب البيانات المتاحة، وليست تصديقًا رسميًا من المدرسة أو إعلانًا نهائيًا للفائزين.</p>';
+ '<p class="ac103-small">هذه وثيقة نتائج من أكاديمية آفاق التعليمية الشاملة حسب البيانات المتاحة، وليست تصديقًا رسميًا من المدرسة أو إعلانًا نهائيًا للفائزين.</p>';
  return window.AfaqCertificate.preview({...window.AfaqCertificate.defaults(),orientation:'portrait',title,name:cert.display_name||'المتسابق',section:'الصف '+grade,activity:note,reason:thanks,detailHtml:details},'afaqPrintableCertificate');
 }
 
@@ -980,7 +980,7 @@ function result(){
 }
 function passwordChangeLock(){return '<div class="contest-lock" dir="rtl"><div class="contest-icon">🔐</div>'+
  '<h2>دخول مسابقة نجوم آفاق مغلق مؤقتًا لحسابك</h2>'+
- '<p>يجب أن تغيّر الرقم السري الأولي بنفسك من لوحة حسابك في منصة آفاق ماث؛ ثم تعود إلى المسابقة باستخدام الرقم الجديد. تبقى الدروس وبقية الأنشطة متاحة لك.</p>'+
+ '<p>يجب أن تغيّر الرقم السري الأولي بنفسك من لوحة حسابك في أكاديمية آفاق التعليمية الشاملة؛ ثم تعود إلى المسابقة باستخدام الرقم الجديد. تبقى الدروس وبقية الأنشطة متاحة لك.</p>'+
  '<a class="primary" href="index.html#dashboard">🔑 الانتقال إلى حسابي لتغيير الرقم السري</a> '+
  '<a class="outline" href="index.html">العودة إلى المنصة</a></div>';}
 function studentGateLock(){
@@ -988,7 +988,7 @@ function studentGateLock(){
  return '<div class="contest-lock" role="status"><div class="contest-icon">🔐</div>'+
  '<h2>دخول مسابقة نجوم آفاق غير متاح حاليًا</h2>'+
  '<p>'+(globallyClosed?'أوقف المشرف الرئيسي دخول جميع الطلاب إلى المسابقة مؤقتًا.':'لم يُفعّل المشرف الرئيسي السماح بدخول حسابك إلى المسابقة.')+
- ' يمكنك استخدام بقية أقسام منصة آفاق ماث، وتظل نتائجك السابقة محفوظة.</p>'+
+ ' يمكنك استخدام بقية أقسام أكاديمية آفاق التعليمية الشاملة، وتظل نتائجك السابقة محفوظة.</p>'+
  '<button class="primary" id="afaqContestGateRefresh" type="button">التحقق من تصريح الدخول مجددًا</button> '+
  '<a class="outline" href="index.html#dashboard">العودة إلى حسابي</a></div>';
 }

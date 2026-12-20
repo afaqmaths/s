@@ -1,4 +1,4 @@
-/* AFAQ MATH — supervisor-only management action beside every portal, public directory item,
+/* Afaq Comprehensive Educational Academy — supervisor-only management action beside every portal, public directory item,
    and major homepage section. Dedicated editors remain authoritative for their content. */
 (function(){
 'use strict';
@@ -36,7 +36,7 @@ function managerFor(key,label){
   section_entry:['hub_parent_codes','إدارة حسابات الدخول والأسرة'],
   section_honor_board:['honor_board','إدارة لوحة الشرف'],
   section_title:['platform_title','إدارة عنوان المنصة الذهبي'],
-  gate_student_club:['afaq_student_club','إدارة جماعة آفاق ماث الطلابية']
+  gate_student_club:['afaq_student_club','إدارة جماعة آفاق للرياضيات']
  };
  if(fixed[key])return {tab:fixed[key][0],title:fixed[key][1]};
  for(const [re,tab,title] of managerEntries)if(re.test(key+' '+label))return {tab,title};
@@ -209,7 +209,7 @@ function insertAboutCard(card){
  }
 }
 const sectionDefs=[
- ['.afaq-final-introduction','section_about','التعريف بمنصة آفاق ماث','','.afaq-final-intro-copy h2','.afaq-about-lead'],
+ ['.afaq-final-introduction','section_about','التعريف بأكاديمية آفاق التعليمية الشاملة','','.afaq-final-intro-copy h2','.afaq-about-lead'],
  ['.afaq-promo-area','section_promos','الإعلانات والروابط','','h2,h3','.afaq-promo-intro'],
  ['.afaq-home-access','section_entry','بوابات الدخول','','.hub-heading h2','.hub-heading p'],
  ['.afaq-home-sections','section_knowledge','أبواب المعرفة','','.hub-heading h2','.hub-heading p'],
@@ -425,7 +425,7 @@ const CENTER_DATA=[
  ['التواصل والدعم','route_support','hub_inbox'],['الأخبار والتحديثات','section_news','home_promos'],
  ['بوابة دليل المنصة','route_afaq_directory','hub_catalog'],['صفحة مباريات اليوم','route_matches_today','home_promos'],
  ['طلاب الصف السادس','login_student','students'],['طلاب الصفوف الأخرى','login_demo','hub_catalog'],
- ['بوابة دخول المشرفين','login_supervisor','overview'],['جماعة آفاق ماث الطلابية','gate_student_club','afaq_student_club'],
+ ['بوابة دخول المشرفين','login_supervisor','overview'],['جماعة آفاق للرياضيات','gate_student_club','afaq_student_club'],
  ['التصفح كزائر','route_visitor','hub_catalog']
 ];
 function centerMarkup(){
@@ -436,7 +436,7 @@ function centerMarkup(){
  ['حسابات المنصة والتواصل',CENTER_DATA.slice(20)]
  ];
  return '<div class="container afaq-portals-center" dir="rtl"><header class="afaq-portals-center-head">'+
- '<span>🛠️ أدوات المشرف الرئيسي</span><h1>إدارة بوابات منصة آفاق ماث</h1>'+
+ '<span>🛠️ أدوات المشرف الرئيسي</span><h1>إدارة بوابات أكاديمية آفاق التعليمية الشاملة</h1>'+
  '<p>لكل بوابة زر إدارة مستقل: يمكنك تعديل عنوان البطاقة ووصفها وحالة عرضها، ثم الانتقال إلى لوحة إدارة محتواها المتخصصة.</p>'+
  '<button type="button" data-afaq-center-back>↩ لوحة المشرف الرئيسية</button></header>'+
  grouped.map(([heading,items])=>'<section class="afaq-portals-center-group"><h2>'+esc(heading)+'</h2><div class="afaq-portals-center-cards">'+

@@ -1,4 +1,4 @@
-/* Afaq Math 8 — genuine interactive mathematics mixer, formative questions, print hub and homepage tools */
+/* Afaq Comprehensive Educational Academy 8 — genuine interactive mathematics mixer, formative questions, print hub and homepage tools */
 'use strict';
 const AFAQ_TYPES=[
  ['oral','🗣️','السؤال الشفوي'],
@@ -84,7 +84,7 @@ function afaqHomeShowcase(){
   ['adaptive','📋','التقويم والاختبارات'],['learning','🌿','الخطة العلاجية والإثرائية'],
   ['dashboard','📊','التقارير والإحصاءات'],['dashboard','🏅','التفاعل A+ وA−']
  ];
- return '<section class="afaq-home-showcase" aria-label="أدوات آفاق ماث">'+
+ return '<section class="afaq-home-showcase" aria-label="أدوات الأكاديمية">'+
  '<div class="afaq-home-side"><button type="button" class="afaq-national-card" data-route="national_values">'+
   afaqNationalRibbon('card')+
   '<span>✦ قيمة وطنية</span><strong>الانتماء للوطن مسؤولية ووفاء</strong></button>'+

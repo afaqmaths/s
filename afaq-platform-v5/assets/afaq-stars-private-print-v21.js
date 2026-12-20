@@ -38,16 +38,16 @@ function afaqPinCredentialsTable(items){
  items.map(s=>'<tr class="credential-row"><td class="student-name">'+afaqPinSafe(s.full_name)+'</td>'+
  '<td class="login" dir="ltr">'+afaqPinSafe(s.login_name)+'</td>'+
  '<td class="pin" dir="ltr">'+afaqPinSafe(afaqPinDisplay(s))+'</td>'+
- '<td class="row-qr-cell"><div class="row-qr"><img loading="eager" src="'+afaqPinSafe(afaqPinQR)+'" alt="باركود الدخول إلى منصة آفاق ماث">'+
+ '<td class="row-qr-cell"><div class="row-qr"><img loading="eager" src="'+afaqPinSafe(afaqPinQR)+'" alt="باركود الدخول إلى أكاديمية آفاق التعليمية الشاملة">'+
  '<small dir="ltr">'+afaqPinSafe(afaqPinSite.replace("https://",""))+'</small></div></td></tr>').join('')+'</tbody></table>';
 }
 function afaqPinPrintablePage(items,pageNumber,pageCount){
  const compact=afaqPinPrint.pages===1;
  const chunks=compact?[items.slice(0,Math.ceil(items.length/2)),items.slice(Math.ceil(items.length/2))]:[items];
  return '<section class="print-page '+(compact?'compact':'comfortable')+'">'+
- '<header class="print-head"><div><h1>منصة آفاق ماث | بيانات دخول الطلاب</h1>'+
+ '<header class="print-head"><div><h1>أكاديمية آفاق التعليمية الشاملة | بيانات دخول الطلاب</h1>'+
  '<h2>'+afaqPinSafe(afaqPinPrint.className)+' — '+(compact?'جميع الطلاب في صفحة أفقية واحدة':'نسخة أوضح موزعة على صفحتين')+'</h2>'+
- '<p>AFAQMATHS • الصفحة '+pageNumber+' من '+pageCount+' • كود دخول ورابط مستقل أمام كل طالب</p></div></header>'+
+ '<p>Afaq Comprehensive Educational Academy • الصفحة '+pageNumber+' من '+pageCount+' • كود دخول ورابط مستقل أمام كل طالب</p></div></header>'+
  '<div class="credential-columns">'+chunks.map(x=>afaqPinCredentialsTable(x)).join('')+'</div>'+
  '<footer>كشف خاص بالمعلم — باركود المنصة ورابطها أمام كل طالب. «غيّره الطالب» تعني أن رقمه السري الحالي خاص به.</footer>'+
  '</section>';
@@ -74,7 +74,7 @@ function afaqPinBuildPrintDocument(){
  '@page{size:A4 landscape;margin:6mm}@media print{html,body{margin:0;padding:0;background:#fff}.toolbar{display:none}.print-page{border:0;margin:0;padding:0;width:100%;height:197mm}}'
  ].join('');
  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'+
- '<title>كشف آفاق ماث '+afaqPinSafe(afaqPinPrint.className)+'</title><style>'+css+'</style></head><body>'+
+ '<title>كشف أكاديمية آفاق التعليمية الشاملة '+afaqPinSafe(afaqPinPrint.className)+'</title><style>'+css+'</style></head><body>'+
  '<div class="toolbar">مستند خاص بالمشرف — باركود مستقل أمام كل طالب. <button onclick="window.print()">طباعة / حفظ PDF</button></div>'+
  groups.map((g,i)=>afaqPinPrintablePage(g,i+1,groups.length)).join('')+'</body></html>';
 }

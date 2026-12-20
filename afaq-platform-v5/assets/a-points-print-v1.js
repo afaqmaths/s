@@ -1,4 +1,4 @@
-/* Afaq Math | Printing independent A+ / A− participation statements and class registers. */
+/* Afaq Comprehensive Educational Academy | Printing independent A+ / A− participation statements and class registers. */
 'use strict';
 const AP_CLASSES=['السادس / ٤','السادس / ٥','السادس / ٦'];
 const apState={reports:{},loading:false,requested:false,token:'',error:'',selectedClass:'all',
@@ -72,7 +72,7 @@ function apPanel(){
   scoped.map(r=>'<option value="'+apEsc(apKey(r))+'"'+(apKey(r)===apState.selectedStudent?' selected':'')+'>'+
   apEsc(r.class_name)+' — '+apNum(r.serial_no)+' — '+apEsc(r.full_name||r.display_name||'')+'</option>').join('');
  return '<section class="ap-print-center" dir="rtl"><div class="ap-header"><div>'+
-  '<span class="ap-eyebrow">آفاق ماث | Afaq Math • متابعة التفاعل</span>'+
+  '<span class="ap-eyebrow">أكاديمية آفاق التعليمية الشاملة | Afaq Comprehensive Educational Academy • متابعة التفاعل</span>'+
   '<h2>🏅 شهادات وكشوف نقاط A+ وA−</h2>'+
   '<p>طباعة شهادة الطالب، أو كشف بالأسماء لشعبة واحدة أو للشعب الثلاث. المؤشر غير رسمي ولا يُضاف تلقائيًا إلى المجموع الدراسي.</p></div>'+
   '<button type="button" class="outline" data-tab="overview">العودة إلى لوحة المشرف</button></div>'+
@@ -102,7 +102,7 @@ function apPanel(){
 function apCertificateData(row){
  const net=apBalance(row),hasPositive=row.plus!==null&&row.plus>row.minus&&row.plus>0;
  const title=hasPositive?'شهادة إشادة بالتفاعل والمشاركة':'شهادة متابعة التفاعل والمشاركة';
- const description=hasPositive?'تقديرًا لمشاركته الإيجابية ومساهمته في أنشطة الرياضيات، وفق نقاط التفاعل المرصودة في منصة آفاق ماث.':
+ const description=hasPositive?'تقديرًا لمشاركته الإيجابية ومساهمته في أنشطة الرياضيات، وفق نقاط التفاعل المرصودة في أكاديمية آفاق التعليمية الشاملة.':
   'بيان متابعة لنقاط المشاركة والتفاعل ضمن أنشطة الرياضيات، بغرض التشجيع وتطوير الأداء.';
  return {title,description,net};
 }
@@ -113,7 +113,7 @@ function apCertificateMarkup(row){
 function apRosterMarkup(rows,title){
  const totalPlus=rows.reduce((x,r)=>x+Number(r.plus||0),0),totalMinus=rows.reduce((x,r)=>x+Number(r.minus||0),0);
  return '<section class="ap-print-register" dir="rtl"><div class="ap-register-head">'+
-  '<span>آفاق ماث | Afaq Math</span><h1>'+apEsc(title)+'</h1>'+
+  '<span>أكاديمية آفاق التعليمية الشاملة | Afaq Comprehensive Educational Academy</span><h1>'+apEsc(title)+'</h1>'+
   '<p>مدرسة الحسين بن علي للتعليم الأساسي — العام الدراسي ٢٠٢٦ / ٢٠٢٧</p>'+
   '<div><span>عدد الطلاب: '+apNum(rows.length)+'</span><span>مجموع A+: '+apNum(totalPlus)+'</span>'+
   '<span>مجموع A−: '+apNum(totalMinus)+'</span><span>تاريخ الطباعة: '+apDate()+'</span></div></div>'+
@@ -132,7 +132,7 @@ function apPrintDocument(content,orientation='landscape'){
  }).join('');
  win.document.open();
  win.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+
- '<meta name="viewport" content="width=device-width,initial-scale=1"><title>آفاق ماث | طباعة A+ وA−</title>'+
+ '<meta name="viewport" content="width=device-width,initial-scale=1"><title>أكاديمية آفاق التعليمية الشاملة | طباعة A+ وA−</title>'+
  styles+'<style>@page{size:A4 '+sheet+';margin:10mm}body{margin:0;background:white!important;font-family:Tahoma,Arial,sans-serif;color:#163c58}'+
  '.ap-print-center,.ap-shortcut{display:none}@media print{body{background:white!important}}'+
  '</style></head><body class="ap-print-only">'+content+'</body></html>');
