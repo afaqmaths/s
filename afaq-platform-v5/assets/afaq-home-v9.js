@@ -221,7 +221,6 @@ function v9BindLesson(){
 if(typeof window!=='undefined'&&typeof window.setInterval==='function')window.setInterval(()=>{
  if(state.page==='home'||state.page==='matches_today'){
   if(V9_MATCHES.date!==v9Date()||Date.now()-V9_MATCHES.lastFetch>12*60*1000)v9GetMatches();
-  if(typeof aeLoadNews==='function'&&Date.now()-(v9NewsStamp||0)>12*60*1000){v9NewsStamp=Date.now();aeLoadNews(true)}
  }
 },60*1000);
-let v9NewsStamp=Date.now();
+

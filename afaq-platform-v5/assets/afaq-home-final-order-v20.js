@@ -113,7 +113,7 @@ hubHome=function(){
  news.setAttribute('dir','rtl');
  news.innerHTML='<header class="afaq-final-news-heading"><span>🗞️ مستجدات المنصة والعالم</span>'+
  '<h2>تحديثات الأكاديمية والأخبار العامة</h2>'+
- '<p>آخر تنبيهات المنصة والأخبار الوطنية والعامة والرياضية والعلمية والاقتصادية من مصادرها، بعد دليل الدخول والمبادرات.</p></header>';
+ '<p>أخبار وطنية وعامة ورياضية واقتصادية وعلمية من مصادرها الأصلية . يجري التحقق من العناوين كل ١٠ دقائق ، ويظهر وقت نشر كل خبر .</p></header>';
  const byClass=cls=>feedItems.filter(el=>el.classList.contains(cls));
  const notice=byClass('ae-notice-bar');
  if(notice.length)notice.forEach(el=>news.appendChild(el));

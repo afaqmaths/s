@@ -24,15 +24,46 @@ function aeRefresh(){if(state.page==='home'||state.page==='workshops'||state.pag
 async function aeLoadPublic(force=false){
  if(aeState.publicBusy||(!force&&aeState.publicTried))return;
  aeState.publicTried=true;aeState.publicBusy=true;
- try{aeState.public=await aeApi('public')}catch(err){aeStatus(err.message,true)}
- finally{aeState.publicBusy=false;aeRefresh()}
+ let changed=!aeState.public;
+ try{const next=await aeApi('public');changed=JSON.stringify(next)!==JSON.stringify(aeState.public);aeState.public=next}catch(err){aeStatus(err.message,true)}
+ finally{aeState.publicBusy=false;if(changed)aeRefresh()}
 }
+const AE134_NEWS_TTL=10*60*1000,AE134_NEWS_MAX_AGE=7*86400000,AE134_CACHE_KEY='afaq.news.public.v134';
+let ae134LastAttempt=0;
+function ae134MergeNews(data,old){
+ const items=[],seen=new Set(),counts={};
+ [...aeList(data?.items),...aeList(old?.items)]
+  .filter(x=>x?.title&&x?.url&&/^https:\/\/[a-z0-9.-]+(?:[/?#]|$)/i.test(x.url)&&Number.isFinite(Date.parse(x.published_at))&&Date.now()-Date.parse(x.published_at)<=AE134_NEWS_MAX_AGE&&Date.parse(x.published_at)<=Date.now()+3600000)
+  .sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at))
+  .forEach(x=>{const k=x.category+'|'+x.title.trim().toLowerCase();if(seen.has(k)||(counts[x.category]||0)>=16)return;seen.add(k);counts[x.category]=(counts[x.category]||0)+1;items.push(x)});
+ const checked={...(old?.categories_checked_at||{})};
+ for(const [k,v] of Object.entries(data?.categories_checked_at||{}))if(!checked[k]||Date.parse(v)>Date.parse(checked[k]))checked[k]=v;
+ return {...old,...data,items,categories_checked_at:checked,news_updated_at:data?.news_updated_at||old?.news_updated_at||null};
+}
+// Only public news metadata is persisted. No credentials, student data, or weather are stored.
+try{
+ const cache=JSON.parse(localStorage.getItem(AE134_CACHE_KEY)||'null');
+ if(cache)aeState.news=ae134MergeNews({},cache);
+}catch{}
 async function aeLoadNews(force=false){
- if(aeState.newsBusy||(!force&&aeState.newsTried))return;
- aeState.newsTried=true;aeState.newsBusy=true;
- try{aeState.news=await aeApi('news')}catch(err){aeStatus(err.message,true)}
- finally{aeState.newsBusy=false;if(typeof awWeather==='function')awWeather();aeRefresh()}
+ if(aeState.newsBusy||(!force&&aeState.newsTried&&Date.now()-ae134LastAttempt<AE134_NEWS_TTL))return;
+ aeState.newsTried=true;aeState.newsBusy=true;ae134LastAttempt=Date.now();
+ try{
+  const data=await aeApi('news');aeState.news=ae134MergeNews(data,aeState.news);
+  const n=aeState.news;
+  try{localStorage.setItem(AE134_CACHE_KEY,JSON.stringify({items:n.items,categories_checked_at:n.categories_checked_at,news_updated_at:n.news_updated_at}))}catch{}
+ }catch(err){aeStatus(err.message,true);if(aeState.news)aeState.news=ae134MergeNews({},aeState.news)}
+ finally{
+  aeState.newsBusy=false;if(typeof awWeather==='function')awWeather();
+  if(!(typeof v13RefreshHomeNews==='function'&&v13RefreshHomeNews()))aeRefresh();
+ }
 }
+function ae134PollNews(){
+ if(document.hidden||!['home','science_news','matches_today'].includes(state.page))return;
+ if(Date.now()-ae134LastAttempt>=AE134_NEWS_TTL&&!aeState.newsBusy){aeLoadNews(true);if(state.page==='home'&&!aeState.publicBusy)aeLoadPublic(true);}
+}
+window.setInterval(ae134PollNews,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ae134PollNews()});
 async function aeLoadStaff(force=false){
  if(!aeStaff()||aeState.staffBusy||(!force&&aeState.staffTried))return;
  aeState.staffTried=true;aeState.staffBusy=true;
@@ -40,7 +71,7 @@ async function aeLoadStaff(force=false){
  finally{aeState.staffBusy=false;aeRefresh()}
 }
 function aeEnsurePublic(){if(!aeState.publicTried)Promise.resolve().then(()=>aeLoadPublic())}
-function aeEnsureNews(){if(!aeState.newsTried)Promise.resolve().then(()=>aeLoadNews())}
+function aeEnsureNews(){if(!aeState.newsTried||Date.now()-ae134LastAttempt>=AE134_NEWS_TTL)Promise.resolve().then(()=>aeLoadNews())}
 function aeEnsureStaff(){if(!aeState.staffTried)Promise.resolve().then(()=>aeLoadStaff())}
 function afaqHomeUpdates(){
  aeEnsurePublic();
@@ -52,7 +83,7 @@ function afaqHomeUpdates(){
   (n.description?' • '+aeEsc(n.description):'')+'</span>').join('<span class="ae-separator">✦</span>'):
   '<span class="ae-notice-item">آخر تحديثات وأنشطة أكاديمية آفاق التعليمية الشاملة ستُعرض هنا عند اعتمادها للنشر.</span>';
  return '<aside class="ae-notice-bar" aria-label="تحديثات الأكاديمية"><strong><span>🔔</span> تحديثات الأكاديمية</strong>'+
- '<div class="ae-notice-track"><div class="ae-notice-motion">'+notices+'</div></div></aside>';
+ '<div class="ae-notice-track"><div class="ae-notice-motion" style="--news-duration:'+Math.max(36,Math.min(125,Math.round(notices.replace(/<[^>]+>/g,'').length*.13)))+'s"><div class="ae-notice-set">'+notices+'</div><div class="ae-notice-set" aria-hidden="true">'+notices.replaceAll('<a ','<a tabindex="-1" ')+'</div></div></div></aside>';
 }
 const AE_NEWS_CATS=[['world','🌐','الأخبار العامة'],['national','🇴🇲','أخبار وطنية'],
  ['sport','⚽','الرياضة'],['business','💼','المال والأعمال'],['science','🔬','العلوم'],
