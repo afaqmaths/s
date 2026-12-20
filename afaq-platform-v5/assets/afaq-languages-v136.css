@@ -1,0 +1,19 @@
+/* V136 language selector; existing academic table layout remains unchanged. */
+.afaq-language-picker{display:inline-flex!important;align-items:center;gap:5px;position:relative;flex:0 1 auto;min-width:0;max-width:210px;padding:4px 7px;border:1px solid #8fb5d7;border-radius:10px;background:linear-gradient(150deg,#fff,#eef5ff);color:#153c6d;box-shadow:0 2px 7px #183b5922;direction:ltr;line-height:1.2;box-sizing:border-box}
+.afaq-language-globe{font-size:17px;line-height:1;flex:none}
+.afaq-language-picker select.afaq-language-select{font:600 13px/1.3 system-ui,Tahoma,Arial,sans-serif!important;color:#153c6d!important;background:#fff!important;border:1px solid #d1e1f1!important;border-radius:6px!important;padding:5px 4px!important;margin:0!important;width:126px!important;min-width:70px!important;max-width:100%!important;height:auto!important;box-sizing:border-box!important;cursor:pointer}
+.afaq-language-select:focus-visible,.afaq-language-expand:focus-visible{outline:3px solid #d9a526;outline-offset:2px}
+.afaq-language-status{font:700 10px/1.2 system-ui,Tahoma,sans-serif;color:#45627e;white-space:nowrap;max-width:36px}
+.afaq-language-status:empty{display:none}
+.afaq-language-picker button.afaq-language-expand{margin:0!important;padding:2px 5px!important;border:1px solid #b6cde2;border-radius:5px;background:#fff;color:#245a86;font-weight:bold;font-size:14px;cursor:pointer;line-height:1.25}
+.afaq-language-expand[hidden]{display:none!important}
+.afaq-language-rail{max-width:1400px;margin:0 auto;padding:7px 12px;display:flex;justify-content:flex-start;box-sizing:border-box}
+[data-afaq-text-direction="ltr"]{direction:ltr!important;unicode-bidi:isolate}
+[data-afaq-text-direction="rtl"]{direction:rtl!important;unicode-bidi:isolate}
+/* Longer translated labels may wrap instead of clipping within narrow pre-existing gates. */
+html:not([data-afaq-language="ar"]) .v131-entry .hub-gate strong,
+html:not([data-afaq-language="ar"]) .v131-password strong,
+html:not([data-afaq-language="ar"]) .v131-heading h2,
+html:not([data-afaq-language="ar"]) .about133-card [data-afaq-text-direction] {overflow-wrap:anywhere;white-space:normal!important;font-size:clamp(12px,1.1vw,16px)!important;line-height:1.25!important}
+@media(max-width:700px){.afaq-language-picker{padding:3px 4px;gap:3px;max-width:154px}.afaq-language-picker select.afaq-language-select{width:105px!important;font-size:12px!important}.afaq-language-globe{font-size:14px}.afaq-language-status{font-size:9px}.afaq-language-rail{padding:5px 8px}}
+@media print{.afaq-language-picker,.afaq-language-rail{display:none!important}}
