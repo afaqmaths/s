@@ -6,7 +6,7 @@ const ST={title:{arabic_title:'أكاديمية آفاق التعليمية ال
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isSupervisor=()=>auth.user?.role==='supervisor'&&!!auth.token;
 const arabicChars=x=>String(x??'').trim().length;
-function normalizeLegacyTitle(value){const t={...value};if(['منصة آفاق ماث','آفاق ماث','آفاق ماثس','أكاديمية آفاق التعليمية وآفاق ماثس الرياضية','أكاديمية آفاق التعليمية','أكاديمية آفاق','آفاق ماثس الرياضية'].includes(String(t.arabic_title||'').trim()))t.arabic_title='أكاديمية آفاق التعليمية الشاملة';if(['Afaq Math','AFAQMATHS','Afaq Maths','Afaq Educational Academy & Afaq Maths','Afaq Educational Academy','Afaq Academy'].includes(String(t.english_title||'').trim()))t.english_title='Afaq Comprehensive Educational Academy';return t;}
+function normalizeLegacyTitle(value){const t={...value};if(['منصة آفاق الرياضيات','منصة آفاق ماث','آفاق ماث','آفاق ماثس','أكاديمية آفاق التعليمية وآفاق ماثس الرياضية','أكاديمية آفاق التعليمية','أكاديمية آفاق','آفاق ماثس الرياضية'].includes(String(t.arabic_title||'').trim()))t.arabic_title='أكاديمية آفاق التعليمية الشاملة';if(['Afaq Math','AFAQMATHS','Afaq Maths','Afaq Educational Academy & Afaq Maths','Afaq Educational Academy','Afaq Academy'].includes(String(t.english_title||'').trim()))t.english_title='Afaq Comprehensive Educational Academy';return t;}
 function headingMarkup(){
  const titleAr=ST.title.arabic_title||'أكاديمية آفاق التعليمية الشاملة';
  const titleEn=ST.title.english_title||'Afaq Comprehensive Educational Academy';
