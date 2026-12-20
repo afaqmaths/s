@@ -23,6 +23,7 @@ const optional=[
  {id:'dashboard',kind:'tab',target:'overview',name:'لوحة المشرف الرئيسية',desc:'مراكز الإدارة السبعة',icon:'home',color:'blue'}
 ];
 const all=[...fixed,...optional];
+const shortNames={studentPasswords:'كلمات مرور الطلاب',accounts:'إدارة الحسابات',results:'كشوف النتائج',visibility:'ظهور المبادرات',dashboard:'لوحة المشرف'};
 const paths={
  key:'<circle cx="8" cy="8" r="5"/><path d="m12 12 9 9m-4-4 3-3m-6 0 3-3"/>',
  chart:'<path d="M3 3v18h18M8 17v-5m5 5V8m5 9V4"/>',
@@ -39,9 +40,11 @@ function store(ids){volatile=clean(ids);try{localStorage.setItem(key(),JSON.stri
 function markup(){
  if(!eligible())return '';
  const active=chosen(),items=[...fixed,...active.map(id=>optional.find(x=>x.id===id))];
- return '<section class="sq77" dir="rtl" aria-labelledby="sq77-title"><header><div><span class="sq77-kicker">مساحة المشرف الرئيسي</span><h2 id="sq77-title">اختصاصات المشرف السريعة</h2><p>انتقل مباشرة إلى الأعمال الإدارية الأكثر استخدامًا.</p></div><button type="button" class="sq77-customize" data-sq77-config aria-expanded="false">＋ تخصيص الاختصارات</button></header>'+
- '<div class="sq77-grid">'+items.map(x=>'<button type="button" class="sq77-item sq77-'+x.color+'" data-sq77-go="'+esc(x.id)+'"><span class="sq77-icon">'+icon(x.icon)+'</span><span class="sq77-copy"><strong>'+esc(x.name)+'</strong><small>'+esc(x.desc)+'</small></span><span class="sq77-arrow" aria-hidden="true">‹</span></button>').join('')+'</div>'+
- '<div class="sq77-settings" hidden><h3>إضافة اختصاصات سريعة</h3><p>الأذونات والدرجات والتحضير ثابتة. اختر الاختصاصات الإضافية التي تريد ظهورها هنا.</p><form data-sq77-form><div class="sq77-choices">'+optional.map(x=>'<label><input type="checkbox" name="shortcut" value="'+esc(x.id)+'"'+(active.includes(x.id)?' checked':'')+'><span>'+esc(x.name)+'</span></label>').join('')+'</div><div class="sq77-actions"><button type="submit" class="primary">حفظ الاختصارات</button><button type="button" class="outline" data-sq77-reset>استعادة الاختصارات الأساسية</button><button type="button" class="outline" data-sq77-config>إغلاق</button></div><small>تُحفظ الاختصارات لهذا الحساب على هذا المتصفح. لا يغيّر التخصيص صلاحيات الوصول.</small></form></div></section>';
+ return '<section class="sq77 sq132" dir="rtl" aria-labelledby="sq77-title"><div class="sq77-grid sq132-row" style="--sq132-count:'+items.length+'">'+
+ '<header class="sq132-heading"><h2 id="sq77-title">اختصاصات المشرف السريعة</h2><span class="sq132-arrow" aria-hidden="true">←</span></header>'+
+ items.map((x,i)=>'<button type="button" class="sq77-item sq77-'+x.color+'" style="--sq132-i:'+i+'" data-sq77-go="'+esc(x.id)+'" title="'+esc(x.name+' — '+x.desc)+'" aria-label="'+esc(x.name+' — '+x.desc)+'"><span class="sq77-icon">'+icon(x.icon)+'</span><span class="sq77-copy"><strong>'+esc(shortNames[x.id]||x.name)+'</strong></span></button>').join('')+
+ '<button type="button" class="sq77-customize sq132-customize" data-sq77-config aria-expanded="false" aria-controls="sq77-settings"><span class="sq132-control-icon" aria-hidden="true">⚙</span><strong>تخصيص الاختصارات</strong></button></div>'+
+ '<div class="sq77-settings" id="sq77-settings" hidden><h3>إضافة اختصاصات سريعة</h3><p>الأذونات والدرجات والتحضير ثابتة. اختر الاختصاصات الإضافية التي تريد ظهورها هنا.</p><form data-sq77-form><div class="sq77-choices">'+optional.map(x=>'<label><input type="checkbox" name="shortcut" value="'+esc(x.id)+'"'+(active.includes(x.id)?' checked':'')+'><span>'+esc(x.name)+'</span></label>').join('')+'</div><div class="sq77-actions"><button type="submit" class="primary">حفظ الاختصارات</button><button type="button" class="outline" data-sq77-reset>استعادة الاختصارات الأساسية</button><button type="button" class="outline" data-sq77-config>إغلاق</button></div><small>تُحفظ الاختصارات لهذا الحساب على هذا المتصفح. لا يغيّر التخصيص صلاحيات الوصول.</small></form></div></section>';
 }
 const oldHome=hubHome;
 hubHome=function(...args){
@@ -64,7 +67,7 @@ document.addEventListener('click',ev=>{
  if(!eligible()||state.page!=='home')return;
  const root=ev.target.closest('.sq77');if(!root)return;
  const go=ev.target.closest('[data-sq77-go]');if(go){open(go.dataset.sq77Go);return}
- if(ev.target.closest('[data-sq77-config]')){const p=root.querySelector('.sq77-settings');p.hidden=!p.hidden;root.querySelector('header [data-sq77-config]').setAttribute('aria-expanded',String(!p.hidden));return}
+ if(ev.target.closest('[data-sq77-config]')){const p=root.querySelector('.sq77-settings');p.hidden=!p.hidden;root.querySelector('.sq132-customize[data-sq77-config]').setAttribute('aria-expanded',String(!p.hidden));return}
  if(ev.target.closest('[data-sq77-reset]')){store([]);render()}
 });
 document.addEventListener('submit',ev=>{
