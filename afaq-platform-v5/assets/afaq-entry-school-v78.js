@@ -25,7 +25,7 @@ function markup(){
  action('06','التصفح كزائر','🌐','استكشف المحتوى العام','data-route="visitor"'),
  action('07','دخول ولي الأمر','🤝','متابعة نتائج الأبناء','data-route="parent"')
  ];
- return '<div class="v78-entry v83-entry" dir="rtl"><div class="v121-entry-tools"><p class="v78-intro">اختر البوابة، ثم المدرسة أو الفئة المناسبة لحسابك.</p><button class="v121-home-link" type="button" data-v121-open>إدارة كلمات مرور الطلاب <small>للمشرف الرئيسي</small></button></div><div class="v83-strip">'+entries.map((entry,i)=>'<div class="v83-slot v83-slot-'+(i+1)+'">'+entry+'</div>').join('')+'</div></div>';
+ return '<div class="v78-entry v83-entry v131-entry" dir="rtl"><div class="v83-strip v131-strip" aria-label="خيارات الدخول"><div class="v131-heading hub-heading" title="اختر البوابة، ثم المدرسة أو الفئة المناسبة لحسابك."><h2>اختر طريقة الدخول</h2><span class="v131-arrow" aria-hidden="true">←</span></div>'+entries.map((entry,i)=>'<div class="v83-slot v83-slot-'+(i+1)+'">'+entry+'</div>').join('')+'<div class="v131-password"><button class="v121-home-link" type="button" data-v121-open><span class="v131-password-icon" aria-hidden="true">🔐</span><strong>إدارة كلمات مرور الطلاب</strong><small>للمشرف الرئيسي</small></button></div></div></div>';
 }
 const previous=hubHome;
 hubHome=function(...args){
@@ -35,7 +35,11 @@ hubHome=function(...args){
  const access=mount.querySelector('.afaq-entry-between-flag-hero')||mount.querySelector('.afaq-home-access');
  const grid=access?.querySelector('.hub-gate-grid');
  if(!grid||access.querySelector('.v78-entry'))return html;
+ const oldHeading=access.querySelector(':scope > .hub-heading')||access.querySelector('.hub-heading');
+ const oldTitle=oldHeading?.querySelector('h2')?.textContent?.trim();
  grid.outerHTML=markup();
+ if(oldTitle)access.querySelector('.v131-heading h2').textContent=oldTitle;
+ if(oldHeading&&!oldHeading.closest('.v131-entry'))oldHeading.remove();
  return mount.innerHTML;
 };
 function refresh(root){
