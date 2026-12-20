@@ -31,9 +31,9 @@ function headingMarkup(){
  '<div class="afaq-gilded-impact" aria-hidden="true"></div>'+
  '<div class="afaq-gilded-motion" aria-label="'+esc(titleAr)+' — '+esc(titleEn)+'">'+
  '<h2 class="afaq-gilded-ar">'+esc(titleAr)+'</h2>'+
- '<span class="afaq-gilded-english" lang="en" dir="ltr">'+esc(titleEn)+'</span>'+
+ '<span class="afaq-gilded-english acea-animated-mark" lang="en" dir="ltr" title="'+esc(titleEn)+'">ACEA</span>'+
  '</div>'+
- '<div class="afaq-gilded-bottom-label" aria-hidden="true">✦ '+esc(titleAr)+' • '+esc(titleEn)+' ✦</div>'+
+ '<div class="afaq-gilded-bottom-label" aria-hidden="true">✦ '+esc(titleAr)+' • ACEA — '+esc(titleEn)+' ✦</div>'+
  '</div>'+
  (isSupervisor()?'<button type="button" class="afaq-gilded-edit-shortcut" data-afaq-platform-title-manage>⚙️ تعديل العنوان من حساب المشرف</button>':'')+
  '</section>';

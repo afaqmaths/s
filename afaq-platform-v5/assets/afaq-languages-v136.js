@@ -26,7 +26,18 @@ function local(raw,lang){
  return p.before+entry[i]+p.after;
 }
 // Only locale is persisted. All original/translated text stays in the current tab in memory.
-function savedLanguage(){try{const v=localStorage.getItem(key);return supported.has(v)?v:'ar'}catch{return'ar'}}
+function localeCode(raw){const s=String(raw||'').trim().toLowerCase().replace(/_/g,'-');if(supported.has(s))return s;const primary=s.split('-')[0];return supported.has(primary)?primary:null}
+function isArabicGuide(){return /\/about\.html$/i.test(location.pathname)}
+function savedLanguage(){
+ // The Arabic introduction is a stable, independently indexable version. Its language switch opens a real translated guide.
+ if(isArabicGuide())return 'ar';
+ try{const direct=localeCode(new URL(location.href).searchParams.get('lang'));if(direct){try{localStorage.setItem(key,direct)}catch{}return direct}}catch{}
+ try{const user=localeCode(localStorage.getItem(key));if(user)return user}catch{}
+ // Browser language selection only, not country/IP lookup or forced redirects.
+ const hints=typeof navigator!=='undefined'?(navigator.languages?.length?[...navigator.languages]:[navigator.language]):[];
+ for(const hint of hints){const choice=localeCode(hint);if(choice)return choice}
+ return 'ar';
+}
 let lang=savedLanguage(),picker,select,hint,expand,epoch=0,nativeModel=null,nativeLanguage=null,modelState='none',modelAttempt=0,frame=0;
 const textRecords=new Map(),attrRecords=new Map(),pending=new Set(),jobSet=new Set(),jobs=[],cache=new Map();
 let running=false;
@@ -176,18 +187,37 @@ async function enableNative(){
  }catch{if(attempt===modelAttempt)modelState='none'}
  finally{if(attempt===modelAttempt)setStatus()}
 }
+function updateGuideLinks(){
+ if(isArabicGuide())return;
+ // Keep the main application URL and navigation intact; direct about links go to the matching public introduction.
+ for(const a of document.querySelectorAll('a.afaq-about-link,footer a[href="about.html"],footer a[data-acea-guide]')){
+  if(!a.dataset.aceaGuide)a.dataset.aceaGuide='1';
+  const target=lang==='ar'?'about.html':'lang/'+lang+'/';
+  a.setAttribute('href',target);
+ }
+}
 function choose(next,fromGesture=false){
  if(!supported.has(next))return;
+ if(isArabicGuide()){
+  if(fromGesture&&next!=='ar'){
+   try{localStorage.setItem(key,next)}catch{}
+   location.assign(new URL('lang/'+next+'/',location.href).href);return;
+  }
+  next='ar';
+ }
+ if(fromGesture){
+  try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',next);history.replaceState(history.state,'',u.href)}}catch{}
+ }
  if(next!==lang){
   epoch++;resetModel();restore();pending.clear();lang=next;
   try{localStorage.setItem(key,next)}catch{}
  }
- document.documentElement.lang=lang;
+ document.documentElement.lang=lang==='zh'?'zh-Hans':lang;
  document.documentElement.dataset.afaqLanguage=lang;
  // Keep the app's RTL layout and table column order intact. Individual translated text gets its reading direction.
  if(select){select.value=lang;select.setAttribute('aria-label',lang==='ar'?'اختر اللغة':(local('اختر اللغة',lang)||'Language'))}
  if(lang!=='ar')schedule(document.body);
- setStatus();
+ updateGuideLinks();setStatus();
  if(fromGesture)enableNative();
 }
 function mount(){
@@ -235,6 +265,6 @@ function start(){
  window.addEventListener('storage',e=>{if(e.key===key)choose(supported.has(e.newValue)?e.newValue:'ar')});
 }
 // Exposing only locale options and the pure lookup helps future packs and regression tests.
-window.AfaqLanguages=Object.freeze({languages:languages.map(x=>Object.freeze([...x])),translateLabel:(raw,locale)=>local(raw,locale)||raw});
+window.AfaqLanguages=Object.freeze({languages:languages.map(x=>Object.freeze([...x])),preferredLanguage:()=>lang,translateLabel:(raw,locale)=>local(raw,locale)||raw});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

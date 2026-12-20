@@ -1,0 +1,15 @@
+/* ACEA short identity and compact international guide links. */
+.hub-home .afaq-gilded-collision .afaq-gilded-english.acea-animated-mark{
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-size:clamp(30px,5.1vw,65px)!important;font-weight:950!important;letter-spacing:.075em!important;
+ color:#ffe5a1!important;text-shadow:0 2px 2px #815e2a,0 0 15px #f5d68d55!important
+}
+.acea-shortmark,.acea-footer-mark{font-weight:900;letter-spacing:.06em;color:inherit;white-space:nowrap;direction:ltr}
+.acea-international-links{max-width:1100px;margin:5px auto 0;text-align:center}
+.acea-international-links summary{width:max-content;max-width:100%;margin:0 auto;padding:5px 10px;cursor:pointer;font-weight:700;font-size:12px;border:1px solid #b4c8dc;border-radius:7px}
+.acea-language-links{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:6px!important;padding:9px 2px;margin:0 auto}
+.acea-language-links a{display:inline-block;font:500 13px/1.4 system-ui,Tahoma,Arial,sans-serif!important;padding:5px 9px;border:1px solid #bdcedd;border-radius:7px;color:#1c4c73!important;background:#f4f8fb;text-decoration:none!important;white-space:nowrap}
+.acea-language-links a[aria-current=page]{background:#183f65!important;color:#fff!important;border-color:#183f65}
+.acea-language-links a:hover{border-color:#bd962d;background:#fff6d7;color:#27445c!important}
+@media(max-width:480px){.hub-home .afaq-gilded-collision .afaq-gilded-english.acea-animated-mark{font-size:clamp(21px,6vw,29px)!important}}
+@media print{.acea-international-links{display:none!important}}
