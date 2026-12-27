@@ -119,7 +119,7 @@
 .hub-home .honor-fold-arrow{font-size:20px;color:#38688c}
 .hub-home .honor-category[open]>summary{border-bottom:1px solid #d5c49a}
 .hub-home .honor-category[open] .honor-fold-arrow{transform:rotate(180deg)}
-.hub-home .honor-category:not([open])>:not(summary){display:none!important}
+.hub-home details.honor-category:not([open])>:not(summary){display:none!important}
 .hub-home .honor-closed{padding:10px 14px;color:#6a583c;font-size:13px!important;line-height:1.65}
 .hub-home .honor-people:empty{display:none}
 .honor-period{margin:12px 0;padding:16px;border:1px solid #c5d9e8;border-radius:12px;background:#f7fbff}
@@ -150,3 +150,113 @@
 .honor-basis-dialog table{width:100%;border-collapse:collapse;text-align:center}
 .honor-basis-dialog td,.honor-basis-dialog th{border:1px solid #d7e3ed;padding:6px;font-size:12px}
 .honor-basis-dialog th{background:#e9f2fa}
+
+/* V158: compact category previews. Expanded cards use the full board width,
+   not an oversized cell that forces empty space in adjacent columns. */
+.hub-home .afaq-honor-board.honor-layout-v158{
+ padding:clamp(12px,1.4vw,22px)!important;margin:14px 0 18px!important;border-radius:20px
+}
+.hub-home .honor-layout-v158 .honor-head{
+ padding:12px 16px!important;gap:12px!important;margin:0 0 10px!important;
+ min-height:0!important
+}
+.hub-home .honor-layout-v158 .honor-head-image{
+ flex-basis:clamp(60px,4.8vw,90px);width:clamp(60px,4.8vw,90px);height:clamp(60px,4.8vw,90px)
+}
+.hub-home .honor-layout-v158 .honor-head>div:nth-child(2)>span{font-size:17px!important;line-height:1.4}
+.hub-home .honor-layout-v158 .honor-head h2{font-size:clamp(24px,2vw,34px)!important;margin:2px 0!important;line-height:1.35!important}
+.hub-home .honor-layout-v158 .honor-head p{font-size:18px!important;line-height:1.55!important}
+.hub-home .honor-layout-v158 .honor-head button{font-size:15px!important}
+.hub-home .honor-layout-v158 .honor-controls{margin:6px 0 9px!important;gap:6px!important}
+.hub-home .honor-layout-v158 .honor-controls button{font-size:15px!important;font-weight:800;padding:6px 12px}
+.hub-home .honor-layout-v158 .honor-controls small{font-size:15px!important}
+.hub-home .honor-layout-v158 .honor-board-status{
+ margin:0 0 10px!important;padding:7px 10px!important;border:1px solid #e1cfaa;border-radius:9px;
+ background:#fff8e7;color:#765411!important;font-size:16px!important;line-height:1.55!important
+}
+.hub-home .honor-layout-v158 .honor-six{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px!important;align-items:stretch!important
+}
+.hub-home .honor-layout-v158 .honor-theme-1{--honor-bg:#fff7de;--honor-rim:#d4b569;--honor-ink:#765019}
+.hub-home .honor-layout-v158 .honor-theme-2{--honor-bg:#eaf5ff;--honor-rim:#a6c6e0;--honor-ink:#215885}
+.hub-home .honor-layout-v158 .honor-theme-3{--honor-bg:#e8f6ee;--honor-rim:#9fcab0;--honor-ink:#226242}
+.hub-home .honor-layout-v158 .honor-theme-4{--honor-bg:#f2ecff;--honor-rim:#c1afe1;--honor-ink:#5a427f}
+.hub-home .honor-layout-v158 .honor-theme-5{--honor-bg:#e8f6fa;--honor-rim:#a4cfd7;--honor-ink:#236873}
+.hub-home .honor-layout-v158 .honor-theme-6{--honor-bg:#fff0e7;--honor-rim:#e0b89c;--honor-ink:#875233}
+.hub-home .honor-layout-v158 .honor-preview-tile{
+ display:flex!important;flex-direction:column;min-width:0;gap:6px;padding:10px!important;
+ border:1px solid var(--honor-rim,#d5c49a)!important;border-radius:13px!important;background:linear-gradient(135deg,var(--honor-bg,#fff8e3),#fff 85%)!important;
+ box-shadow:0 2px 7px #23456b12!important
+}
+.hub-home .honor-layout-v158 .honor-preview-tile>.honor-tile-head{
+ display:flex!important;align-items:flex-start!important;min-height:0!important;gap:9px!important;
+ padding:0!important;background:transparent!important;border:0!important;margin:0!important
+}
+.hub-home .honor-layout-v158 .honor-tile-head .honor-fold-icon{
+ display:grid!important;place-items:center;width:42px;height:42px;flex:0 0 42px;
+ font-size:26px!important;border-radius:10px;background:var(--honor-bg)!important;border:1px solid var(--honor-rim)
+}
+.hub-home .honor-layout-v158 .honor-tile-head>div{flex:1;min-width:0}
+.hub-home .honor-layout-v158 .honor-tile-head h3{
+ color:var(--honor-ink,#164b75)!important;font:900 clamp(18px,1.35vw,23px)/1.35 Tahoma,Arial,sans-serif!important;
+ margin:0 0 3px!important;overflow-wrap:anywhere
+}
+.hub-home .honor-layout-v158 .honor-tile-head p{
+ color:#3c5667!important;font:600 17px/1.55 Tahoma,Arial,sans-serif!important;margin:0!important
+}
+.hub-home .honor-layout-v158 .honor-preview-names{
+ display:grid!important;grid-template-columns:1fr 1fr;align-content:start;gap:4px;
+ list-style:none!important;padding:0!important;margin:2px 0 0!important;min-width:0
+}
+.hub-home .honor-layout-v158 .honor-preview-names li{
+ display:flex;align-items:center;gap:5px;min-width:0;margin:0!important;padding:5px 5px;
+ background:#fff;border:1px solid var(--honor-rim);border-radius:7px;line-height:1.35
+}
+.hub-home .honor-layout-v158 .honor-preview-rank{
+ flex:none;min-width:24px;height:24px;display:grid;place-items:center;border-radius:6px;
+ background:var(--honor-bg);color:var(--honor-ink);font:800 15px/1 Tahoma,Arial,sans-serif
+}
+.hub-home .honor-layout-v158 .honor-preview-names li>strong{
+ display:block;min-width:0;color:#1d405a!important;font:800 18px/1.45 Tahoma,Arial,sans-serif!important;overflow-wrap:anywhere
+}
+.hub-home .honor-layout-v158 .honor-preview-toggle{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;
+ margin:auto 0 0!important;padding:7px 10px;border:1px solid var(--honor-rim);border-radius:8px;
+ background:var(--honor-bg);color:var(--honor-ink);font:800 16px/1.45 Tahoma,Arial,sans-serif;text-align:start;cursor:pointer
+}
+.hub-home .honor-layout-v158 .honor-preview-toggle:hover{box-shadow:inset 0 0 0 1px var(--honor-rim)}
+.hub-home .honor-layout-v158 .honor-preview-toggle:focus-visible,.hub-home .honor-layout-v158 .honor-expanded-head button:focus-visible{outline:3px solid #28618e;outline-offset:2px}
+.hub-home .honor-layout-v158 .honor-preview-toggle[aria-expanded="true"] .honor-fold-arrow{transform:rotate(180deg)}
+.hub-home .honor-layout-v158 .honor-category-empty{
+ font-size:15px!important;color:#62727d!important;margin:4px 0 0!important;line-height:1.55
+}
+.hub-home .honor-layout-v158 .honor-expanded-list{display:flex;flex-direction:column;gap:9px}
+.hub-home .honor-layout-v158 .honor-expanded-panel{
+ min-width:0;margin:9px 0 0;border:1px solid var(--honor-rim);border-radius:13px;background:var(--honor-bg);
+ scroll-margin-top:12px
+}
+.hub-home .honor-layout-v158 .honor-expanded-panel[hidden]{display:none!important}
+.hub-home .honor-layout-v158 .honor-expanded-head{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 11px;border-bottom:1px solid var(--honor-rim)
+}
+.hub-home .honor-layout-v158 .honor-expanded-head h3{font-size:20px!important;margin:0!important;color:var(--honor-ink)!important}
+.hub-home .honor-layout-v158 .honor-expanded-head button{padding:6px 10px;background:#fff;border:1px solid var(--honor-rim);border-radius:8px;color:var(--honor-ink);font:800 15px/1.4 Tahoma,Arial,sans-serif;cursor:pointer}
+.hub-home .honor-layout-v158 .honor-people{grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))!important;gap:7px;padding:9px;align-items:start}
+.hub-home .honor-layout-v158 .honor-person{gap:5px;padding:8px;min-height:0}
+.hub-home .honor-layout-v158 .honor-person>strong{font-size:18px!important;line-height:1.5!important}
+.hub-home .honor-layout-v158 .honor-person>p,.hub-home .honor-layout-v158 .honor-quote span{font-size:15px!important;line-height:1.55!important}
+.hub-home .honor-layout-v158 .honor-quote{min-height:0;padding:6px;gap:2px}
+.hub-home .honor-layout-v158 .honor-quote b{font-size:14px!important}
+.hub-home .honor-layout-v158 .honor-avatar-caption{font-size:12px!important}
+.hub-home .honor-layout-v158 .honor-card-actions button{font-size:14px!important}
+.hub-home .honor-layout-v158 .honor-consent-public{font-size:15px!important;line-height:1.55!important;margin:9px 0 0!important}
+@media(max-width:1050px){
+ .hub-home .honor-layout-v158 .honor-six{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hub-home .honor-layout-v158 .honor-preview-names{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+ .hub-home .honor-layout-v158 .honor-six{grid-template-columns:1fr}
+ .hub-home .honor-layout-v158 .honor-preview-names{grid-template-columns:1fr 1fr}
+ .hub-home .honor-layout-v158 .honor-head{flex-wrap:wrap}
+}
+@media(max-width:420px){.hub-home .honor-layout-v158 .honor-preview-names{grid-template-columns:1fr}}
