@@ -43,18 +43,30 @@ body[data-afaq-width-page="index"]>header.topbar .header-actions{align-items:cen
 .hub-home .academy-home-slide>.academy-theme-pair[data-academy-home-pair] .academy-theme-large:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(140deg,var(--ac-a),var(--ac-b));opacity:.28;z-index:-1}
 .hub-home .academy-home-slide>.academy-theme-pair[data-academy-home-pair] img{filter:brightness(.58) saturate(.75)}
 .hub-home .academy-home-slide>.academy-theme-pair[data-academy-home-pair] .academy-theme-large h2{font-size:clamp(18px,2.6vw,38px)!important}
+/* V145 • educational photo, white national colour field and authentic academy mark. */
 .academy-oman-intro{--oman-delay:0ms}
-.academy-oman-intro .academy-oman-art{border:2px solid #cfb26a;background:#213748;box-shadow:0 3px 10px #19334922}
-.academy-oman-intro .academy-oman-art img{filter:none;object-fit:cover;z-index:0}
-.academy-oman-intro .academy-oman-vortex{background:radial-gradient(ellipse at center,#24463e 0%,#102338 56%,#101c2b 100%);border:2px solid #dcb86d;isolation:isolate;overflow:hidden;position:relative}
+.hub-home .academy-oman-intro .academy-oman-art{border:2px solid #cfb26a;background:#fff!important;box-shadow:0 3px 10px #19334922}
+.hub-home .academy-oman-intro .academy-oman-art img{filter:none!important;object-fit:cover;object-position:50% 48%;z-index:0}
+.hub-home .academy-oman-intro .academy-oman-vortex{background:#fff!important;border:2px solid #dcb86d;isolation:isolate;overflow:hidden;position:relative}
 .academy-oman-orbit{position:absolute;width:clamp(190px,33vw,410px);aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none}
-.academy-oman-orbit>i,.academy-oman-orbit>b{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#bf1d34 0 24%,#faf6ea 32% 52%,#087840 62% 84%,#bf1d34 94% 100%);mask:radial-gradient(circle,transparent 0 24%,#000 39% 59%,transparent 72%);-webkit-mask:radial-gradient(circle,transparent 0 24%,#000 39% 59%,transparent 72%);filter:blur(7px);opacity:.8;animation:oman143-swirl 5s cubic-bezier(.45,.05,.55,.95) var(--oman-delay) both}
-.academy-oman-orbit>b{inset:12%;background:conic-gradient(from 235deg,#d09a3c,#f8f1d2,#bf2033,#0d8644,#d09a3c);filter:blur(3px);opacity:.72;animation:oman143-swirl-reverse 5s ease-in-out var(--oman-delay) both}
-.academy-oman-gold{position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(120deg,transparent 24%,#f6ce7630 42%,#fff5c4aa 48%,#ffdb7d32 54%,transparent 72%);background-size:250% 100%;animation:oman143-gold 5s ease-in-out var(--oman-delay) both;mix-blend-mode:screen}
-.academy-oman-vortex h2{z-index:2!important;color:#fff3c4!important;text-shadow:0 2px 8px #071421,0 0 12px #d6a34b!important;background:#132435b0;border:1px solid #f5cf7a88;border-radius:13px;padding:8px 15px!important;font-size:clamp(20px,3vw,42px)!important}
+.academy-oman-orbit>i,.academy-oman-orbit>b{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#cf2640 0 24%,#fff 32% 52%,#008143 62% 84%,#cf2640 94% 100%);mask:radial-gradient(circle,transparent 0 24%,#000 39% 59%,transparent 72%);-webkit-mask:radial-gradient(circle,transparent 0 24%,#000 39% 59%,transparent 72%);filter:blur(6px);opacity:.66;animation:oman143-swirl 5s cubic-bezier(.45,.05,.55,.95) var(--oman-delay) both}
+.academy-oman-orbit>b{inset:12%;background:conic-gradient(from 235deg,#d9a027,#fff6d5,#ce263b,#12814b,#d9a027);filter:blur(3px);opacity:.53;animation:oman143-swirl-reverse 5s ease-in-out var(--oman-delay) both}
+.academy-oman-gold{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(120deg,transparent 25%,#d7a11e00 36%,#d9a82c50 43%,#ffde8170 48%,#fff5cf90 50%,#cf9a3050 53%,#e2b13b00 63%,transparent 75%);background-size:250% 100%;animation:oman143-gold 5s ease-in-out var(--oman-delay) both;mix-blend-mode:normal}
+.academy-oman-logo{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;max-width:100%;max-height:100%;padding:8px 12px;box-sizing:border-box;background:#ffffffd9;border-radius:16px;box-shadow:0 1px 18px #d4a02c1a}
+.hub-home .academy-oman-intro .academy-oman-logo img{position:static!important;inset:auto!important;width:clamp(54px,7vw,100px)!important;height:auto!important;max-width:100%;object-fit:contain!important;filter:none!important;z-index:auto!important;flex-shrink:1}
+.academy-oman-logo span{color:#19547e;font:900 clamp(13px,1.25vw,18px)/1.2 Tahoma,Arial,sans-serif;letter-spacing:.045em;white-space:nowrap}
+.academy-intro-preview{display:block;max-width:min(100%,360px);width:100%;aspect-ratio:2/1;object-fit:cover;border:1px solid #d6bd7c;border-radius:10px;margin:8px 0}
+.academy-intro-settings{min-width:0;border:1px solid #d5c08a;border-radius:12px;padding:12px;margin:10px 0}
+.academy-intro-settings legend{color:#254f73;font-weight:800}
+.academy-home-controls .academy-intro-manage{border-color:#cfb364;background:#fff9e7;color:#654c12;font-weight:800}
+.hub-home .academy-home-tabs .academy-intro-tab,.hub-home .academy-home-tabs .academy-intro-tab[aria-pressed="true"]{position:relative;isolation:isolate;overflow:hidden;border:1px solid #d7b35c!important;color:#ffdb7a!important;background:linear-gradient(130deg,#243c63,#18304d 60%,#2d4870)!important;text-shadow:0 0 7px #f5be5280;font-weight:900}
+.hub-home .academy-home-tabs .academy-intro-tab[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #f8d47d70}
+.academy-intro-tab:after{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(105deg,transparent 22%,#fff2b540 47%,#fff0bc80 50%,transparent 72%);background-size:240% 100%;animation:afaq145-tab-shine 5s ease-in-out infinite;z-index:-1}
+@keyframes afaq145-tab-shine{0%,38%{background-position:120% 0}75%,100%{background-position:-110% 0}}
+@media(max-width:540px){.academy-oman-logo{padding:5px 7px;gap:3px}.academy-oman-logo span{font-size:12px}}
 @keyframes oman143-swirl{0%{transform:rotate(0deg) scale(1.12)}60%{transform:rotate(240deg) scale(.88)}100%{transform:rotate(390deg) scale(1.08)}}
 @keyframes oman143-swirl-reverse{0%{transform:rotate(0deg) scale(.85)}60%{transform:rotate(-190deg) scale(1.12)}100%{transform:rotate(-320deg) scale(.95)}}
 @keyframes oman143-gold{0%{background-position:120% 0;opacity:.35}48%{opacity:.85}100%{background-position:-40% 0;opacity:.65}}
 .academy-motion-paused .academy-oman-intro .academy-oman-orbit>*,
 .academy-motion-paused .academy-oman-gold{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.academy-oman-orbit>i,.academy-oman-orbit>b,.academy-oman-gold{animation:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.academy-oman-orbit>i,.academy-oman-orbit>b,.academy-oman-gold,.academy-intro-tab:after{animation:none!important;transform:none!important}.academy-oman-gold{opacity:.35;background-position:50% 0}}

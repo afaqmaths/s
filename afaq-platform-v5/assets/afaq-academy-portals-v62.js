@@ -64,8 +64,14 @@ function themeBlock(id,override=null){
  '<div class="academy-theme-large">'+(main?'<img referrerpolicy="no-referrer" src="'+esc(main)+'" alt="'+esc(t[0])+'">':'<div class="academy-theme-symbols" aria-hidden="true">'+t[3].map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>')+'<h2>'+esc(t[0])+'</h2></div></section>';
 }
 
-/* Two synchronized images on the academy homepage; preserve the original Oman artwork. */
+/* Two synchronized images on the academy homepage; educational photo and the academy mark for the national introduction. */
 Object.assign(themes,{arabic:['اللغة العربية','#60415e','#b07991',['القراءة','النحو','الأدب','البلاغة']],social:['الدراسات الاجتماعية','#20594c','#549d7b',['التاريخ','الجغرافيا','المواطنة']],life:['المهارات الحياتية','#315d45','#70a274',['الصحة','البيئة','المهارات الشخصية']],music:['المهارات الموسيقية','#68457a','#ad85bd',['♫','الإيقاع','الأناشيد']],sport:['الرياضة المدرسية','#215b75','#55a1a9',['اللياقة','الألعاب الرياضية']]});
+const HOME_INTRO_DEFAULT='assets/afaq-classroom-intro-v145.webp';
+const HOME_INTRO_MARK='assets/afaq-math-mark.svg?v=20261220-brand-v129';
+const HOME_INTRO_TITLE='أكاديمية آفاق التعليمية الشاملة';
+const HOME_INTRO_FULL_TITLE='أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي';
+const homeIntroCustom=cfg=>https(cfg.home_intro_image_v145);
+const homeIntroImage=cfg=>homeIntroCustom(cfg)||HOME_INTRO_DEFAULT;
 const HOME_ORDER=['islamic','arabic','english','math','science','social','technology','life','arts','music','sport'];
 const HOME_BRANCHES={math:['الأعداد','الجبر','الهندسة','القياس','الإحصاء والاحتمالات'],islamic:['القرآن الكريم','الحديث الشريف','العقيدة','الفقه','السيرة النبوية'],arabic:['القراءة','النحو والصرف','الشعر','الأدب','البلاغة','الإملاء'],english:['القراءة','الكتابة','المحادثة','القواعد','المفردات'],science:['الفيزياء','الكيمياء','الأحياء','الكون','العلماء'],social:['التاريخ','الجغرافيا','القيم الوطنية','التاريخ الجاهلي','التاريخ الإسلامي','التاريخ المعاصر'],technology:['الحاسوب','البرمجة','الذكاء الاصطناعي','الأمن الرقمي'],life:['الصحة','البيئة','الأخلاقيات','المهارات الشخصية'],arts:['الرسم','التصميم','الزخرفة'],music:['الإيقاع','الأناشيد','الثقافة الموسيقية'],sport:['اللياقة البدنية','الألعاب الرياضية']};
 let homeExpanded=false;
@@ -74,7 +80,7 @@ let homeIndex=0,homeDue=0,homeTimer=0,homePaused=window.matchMedia?.('(prefers-r
 function homeSlides(cfg=settings('home')){
  const keys=[...HOME_ORDER];
 
- return [{theme:'national'},...keys.map(key=>{
+ return [{theme:'national',intro_image:homeIntroImage(cfg)},...keys.map(key=>{
   const subject=HOME_SUBJECT[key],base=subject?settings(subject):{};
   const shared=base.theme===key||({arabic:'poetry',social:'geography',life:'ethics'}[key]===base.theme)?base:{};
   const own=cfg.theme===key?cfg:{};
@@ -83,17 +89,25 @@ function homeSlides(cfg=settings('home')){
 }
 function homeRate(cfg=settings('home')){return Math.max(1,Math.min(3,Math.round(Number(cfg.home_subject_rate_v143)||3)))}
 function homeDuration(slide,cfg=settings('home')){return slide.theme==='national'?5000:1000/homeRate(cfg)}
-function omanIntro(){
- return '<section class="academy-theme-pair academy-oman-intro" aria-label="ألوان علم سلطنة عُمان">'+
-  '<div class="academy-theme-small academy-oman-art"><img src="assets/afaq-national-value.svg" alt="سلطنة عُمان" width="560" height="250"></div>'+
-  '<div class="academy-theme-large academy-oman-vortex"><div class="academy-oman-orbit" aria-hidden="true"><i></i><b></b></div><div class="academy-oman-gold" aria-hidden="true"></div><h2>سلطنة عُمان</h2></div></section>';
+function omanIntro(slide){
+ return '<section class="academy-theme-pair academy-oman-intro" aria-label="مشهد افتتاحي تعليمي بهوية عُمانية">'+
+  '<div class="academy-theme-small academy-oman-art"><img src="'+esc(slide.intro_image||HOME_INTRO_DEFAULT)+'" alt="صورة تعليمية لغرفة صف" width="1120" height="560" referrerpolicy="no-referrer" data-academy-intro-photo></div>'+
+  '<div class="academy-theme-large academy-oman-vortex"><div class="academy-oman-orbit" aria-hidden="true"><i></i><b></b></div><div class="academy-oman-gold" aria-hidden="true"></div><div class="academy-oman-logo"><img src="'+HOME_INTRO_MARK+'" alt="شعار أكاديمية آفاق التعليمية الشاملة" width="128" height="128"><span lang="en" dir="ltr" translate="no">ACEA-DESE</span></div></div></section>';
 }
 function populateHomeFrames(alt,slides,key){
  if(alt._academyFramesKey===key)return;
- alt.innerHTML=slides.map(s=>s.theme==='national'?omanIntro():themeBlock('home',s)).join('');
+ alt.innerHTML=slides.map(s=>s.theme==='national'?omanIntro(s):themeBlock('home',s)).join('');
  Array.from(alt.children).forEach((pair,i)=>{
   pair.dataset.academyFrame=String(i);pair.dataset.academyTheme=slides[i].theme;pair.hidden=true;
-  if(i===0)return;
+  if(i===0){
+   const photo=pair.querySelector('[data-academy-intro-photo]');
+   if(photo&&slides[i].intro_image!==HOME_INTRO_DEFAULT){
+    const fallback=()=>{photo.src=HOME_INTRO_DEFAULT;};
+    photo.addEventListener('error',fallback,{once:true});
+    if(photo.complete&&!photo.naturalWidth)fallback();
+   }
+   return;
+  }
   pair.dataset.academyHomePair='1';
   for(const el of pair.querySelectorAll('.academy-theme-small,.academy-theme-large')){el.dataset.academyExpand='1';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','عرض فروع '+themes[slides[i].theme][0]);el.style.cursor='pointer';}
  });
@@ -139,7 +153,7 @@ function makeHomeCarousel(home,row){
  row.classList.add('academy-four-cards');
 
  const controls=document.createElement('div');controls.className='academy-home-controls';
- controls.innerHTML='<div class="academy-home-controls-main"><button type="button" data-academy-cycle="prev" aria-label="الموضوع السابق">‹</button><strong data-academy-cycle-title></strong><button type="button" data-academy-cycle="next" aria-label="الموضوع التالي">›</button><button type="button" data-academy-cycle="pause"></button></div><div class="academy-home-tabs" role="group" aria-label="أقسام الصور التعليمية">'+slides.map((s,i)=>'<button type="button" data-academy-slide-index="'+i+'">'+esc(s.theme==='national'?'سلطنة عُمان':themes[s.theme][0])+'</button>').join('')+'</div>';
+ controls.innerHTML='<div class="academy-home-controls-main"><button type="button" data-academy-cycle="prev" aria-label="الموضوع السابق">‹</button><strong data-academy-cycle-title></strong><button type="button" data-academy-cycle="next" aria-label="الموضوع التالي">›</button><button type="button" data-academy-cycle="pause"></button>'+(canManage()?'<button type="button" data-academy-manage="home" class="academy-intro-manage">تغيير صورة الافتتاح</button>':'')+'</div><div class="academy-home-tabs" role="group" aria-label="أقسام الصور التعليمية">'+slides.map((s,i)=>'<button type="button" data-academy-slide-index="'+i+'"'+(s.theme==='national'?' class="academy-intro-tab" title="'+esc(HOME_INTRO_FULL_TITLE)+'"':'')+'>'+esc(s.theme==='national'?HOME_INTRO_TITLE:themes[s.theme][0])+'</button>').join('')+'</div>';
  row.appendChild(controls);
  const branches=document.createElement('div');branches.className='academy-home-branches';branches.style.cssText='grid-column:1/-1;width:100%;padding:12px;box-sizing:border-box';branches.hidden=true;row.appendChild(branches);
  return row;
@@ -162,7 +176,7 @@ function paintHomeSlide(row,reset=false,started=performance.now()){
    frame.hidden=!selected;
   }
  }
- row.querySelector('[data-academy-cycle-title]').textContent=(national?'سلطنة عُمان':themes[current.theme][0])+' · '+(homeIndex+1)+' / '+slides.length;
+ row.querySelector('[data-academy-cycle-title]').textContent=(national?'أكاديمية آفاق':themes[current.theme][0])+' · '+(homeIndex+1)+' / '+slides.length;
  row.querySelectorAll('[data-academy-slide-index]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.academySlideIndex)===homeIndex)));
  const branches=row.querySelector('.academy-home-branches');if(branches){
   branches.hidden=!homeExpanded||national;
@@ -533,7 +547,7 @@ function adminPage(){
  (notice?'<p role="status">'+esc(notice)+'</p>':'')+(error?'<p role="alert" class="notice">'+esc(error)+'</p>':'')+
  (adminBusy?'<p>جارٍ تحميل الإعدادات المحفوظة…</p>':'<form id="academy-theme-form" class="panel"><h2>الصور والثيمة</h2>'+
  (manageId==='home'?'':'<label>اسم البوابة<input name="title" required maxlength="100" value="'+esc(a.title)+'"></label><label>الوصف<textarea name="description" maxlength="500">'+esc(a.description)+'</textarea></label>')+
- (manageId==='home'?'<p>تبدأ دورة العرض بألوان عُمان لمدة ٥ ثوانٍ، ثم تنتقل بين المواد التعليمية. يمكن تخصيص صور المواد من بواباتها.</p><label>عدد المواد المعروضة في الثانية<input type="number" name="home_subject_rate_v143" min="1" max="3" step="1" value="'+esc(homeRate(a))+'"></label><fieldset><legend>بطاقة جديدنا</legend><label>العنوان<input name="urgent_title" maxlength="80" value="'+esc(!a.urgent_title||a.urgent_title==='المستجد'?'جديدنا':a.urgent_title)+'"></label>'+newsAdmin(a)+'</fieldset>':'')+
+ (manageId==='home'?'<p>تبدأ دورة العرض بصورة تعليمية وشعار الأكاديمية بألوان عُمان لمدة ٥ ثوانٍ، ثم تنتقل بين المواد التعليمية. يمكن تخصيص صور المواد من بواباتها.</p><fieldset class="academy-intro-settings"><legend>الصورة التعليمية الافتتاحية</legend><img class="academy-intro-preview" src="'+esc(homeIntroImage(a))+'" alt="معاينة الصورة الافتتاحية" referrerpolicy="no-referrer"><label>رابط الصورة التعليمية (HTTPS)<input type="url" name="home_intro_image_v145" value="'+esc(homeIntroCustom(a))+'" placeholder="https://..."></label><p>اترك الرابط فارغًا لاستعادة الصورة التعليمية الافتراضية، ثم اضغط حفظ الثيمة ونشرها. استخدم صورة مسموحًا بنشرها.</p></fieldset><label>عدد المواد المعروضة في الثانية<input type="number" name="home_subject_rate_v143" min="1" max="3" step="1" value="'+esc(homeRate(a))+'"></label><fieldset><legend>بطاقة جديدنا</legend><label>العنوان<input name="urgent_title" maxlength="80" value="'+esc(!a.urgent_title||a.urgent_title==='المستجد'?'جديدنا':a.urgent_title)+'"></label>'+newsAdmin(a)+'</fieldset>':'')+
  '<label>الثيمة<select name="theme">'+opts(Object.entries(themes).map(([k,v])=>[k,v[0]]),a.theme)+'</select></label>'+
  '<label>رابط الصورة الكبيرة (HTTPS)<input name="main_url" type="url" value="'+esc(a.main_url)+'"></label><label>رابط الصورة الصغيرة (HTTPS)<input name="small_url" type="url" value="'+esc(a.small_url)+'"></label>'+
  '<a href="https://images.google.com/" target="_blank" rel="noopener noreferrer">البحث عن صور مناسبة (تحقق من حق استخدامها)</a>'+
@@ -599,7 +613,7 @@ document.addEventListener('submit',async ev=>{
  ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f)),token=auth.token,id=manageId,isTheme=f.id==='academy-theme-form';
  let payload;
  try{
-  if(isTheme){for(const k of ['main_url','small_url','news_image_v125','news_url_1','news_url_2','news_url_3'])if(d[k]&&!https(d[k]))throw Error('روابط الصور يجب أن تكون HTTPS.');const old=admin.find(r=>r.unit===unit(id,'settings')&&r.kind==='library');payload={id:old?.id,kind:'library',unit:unit(id,'settings'),title:'إعدادات بوابة '+(find(id)?.title||'الرئيسية'),body:JSON.stringify({...d,interval:Number(d.interval)||6}),published:true};}
+  if(isTheme){for(const k of ['main_url','small_url','home_intro_image_v145','news_image_v125','news_url_1','news_url_2','news_url_3'])if(d[k]&&!https(d[k]))throw Error('روابط الصور يجب أن تكون HTTPS.');const old=admin.find(r=>r.unit===unit(id,'settings')&&r.kind==='library');payload={id:old?.id,kind:'library',unit:unit(id,'settings'),title:'إعدادات بوابة '+(find(id)?.title||'الرئيسية'),body:JSON.stringify({...settings(id,admin),...d,interval:Number(d.interval)||6}),published:true};}
   else{if(d.resource_url&&!https(d.resource_url))throw Error('رابط المورد يجب أن يكون HTTPS.');const old=resourceRows(id,admin).find(r=>String(r.id)===editId);payload={id:old?.id,kind:'library',unit:unit(id,'resources'),title:d.title,grade:d.grade||null,body:JSON.stringify({section:d.section,description:d.description}),resource_url:d.resource_url,published:!!d.published};}
   const submit=f.querySelector('[type="submit"]');if(submit)submit.disabled=true;
   await api('save_content',payload);if(auth.token!==token)return;notice='حُفظ المحتوى في قاعدة البيانات.';error='';editId='';await loadAdmin();await loadPublic();
