@@ -10,13 +10,18 @@ function normalizeLegacyTitle(value){const t={...value};if(['أكاديمية آ
 function headingMarkup(){
  const titleAr=ST.title.arabic_title||'أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي';
  const titleEn=ST.title.english_title||'Afaq Comprehensive Educational Academy for Digital Excellence and Smart Education';
- const animatedTitle=titleAr==='أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي'?'أكاديمية آفاق التعليمية الشاملة':titleAr;
- return '<section class="afaq-gilded-platform-title afaq-gilded-collision" dir="rtl" aria-label="عنوان أكاديمية آفاق التعليمية الشاملة">'+
+ const mottoAr='تعليم شامل، ابتكار مستدام، مستقبل ذكي';
+ const mottoEn='Comprehensive Education, Sustainable Innovation, Smart Future';
+ return '<section class="afaq-gilded-platform-title afaq-gilded-collision acea-layout-v147" dir="rtl" aria-label="عنوان أكاديمية آفاق التعليمية الشاملة">'+
  '<div class="afaq-gilded-frame">'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--tr" aria-hidden="true">❧</span>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--tl" aria-hidden="true">❧</span>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--br" aria-hidden="true">❧</span>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--bl" aria-hidden="true">❧</span>'+
+ '<div class="acea-banner-top" translate="no">'+
+ '<img class="acea-banner-emblem" src="assets/afaq-math-mark.svg?v=147" alt="شعار أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي" width="112" height="112">'+
+ '<div class="acea-banner-primary"><h1 class="acea-full-title acea-banner-title" lang="ar" dir="rtl">'+esc(titleAr)+'</h1><p class="acea-banner-motto" lang="ar" dir="rtl">'+esc(mottoAr)+'</p></div></div>'+
+ '<div class="afaq-gilded-motion" aria-hidden="true" translate="no">'+
  '<div class="afaq-gilded-celestial" aria-hidden="true">'+
  '<svg viewBox="0 0 1200 230" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'+
  '<path d="M0 55 C270 12 408 152 600 115 S955 12 1200 55"/>'+
@@ -30,11 +35,11 @@ function headingMarkup(){
  '</div>'+
  '<div class="afaq-gilded-blackhole" aria-hidden="true"><span></span></div>'+
  '<div class="afaq-gilded-impact" aria-hidden="true"></div>'+
- '<div class="afaq-gilded-motion" aria-label="'+esc(titleAr)+' — '+esc(titleEn)+'">'+
- '<h2 class="afaq-gilded-ar">'+esc(animatedTitle)+'</h2>'+
- '<span class="afaq-gilded-english acea-animated-mark" lang="en" dir="ltr" title="'+esc(titleEn)+'">ACEA-DESE</span>'+
+ '<div class="afaq-gilded-ar" lang="ar" dir="rtl">'+esc(titleAr)+'</div>'+
+ '<div class="afaq-gilded-english acea-animated-mark" lang="en" dir="ltr">'+esc(titleEn)+'</div>'+
  '</div>'+
- '<div class="afaq-gilded-bottom-label acea-full-identity'+(titleAr==='أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي'?' acea-official-identity':'')+'"><span class="acea-identity-mark" lang="en" dir="ltr" translate="no"><img class="acea-identity-logo" src="assets/afaq-math-mark.svg?v=146" alt="شعار أكاديمية آفاق التعليمية الشاملة" width="48" height="48"><span>ACEA-DESE</span></span><h1 class="acea-full-title">'+esc(titleAr)+'</h1><span class="acea-original-ar" lang="ar" dir="rtl" translate="no">'+esc(titleAr)+'</span><span class="acea-full-english" lang="en" dir="ltr" translate="no">'+esc(titleEn)+'</span><p class="acea-motto">تعليم شامل، ابتكار مستدام، مستقبل ذكي</p><p class="acea-motto-original-ar" lang="ar" dir="rtl" translate="no">تعليم شامل، ابتكار مستدام، مستقبل ذكي</p><p class="acea-motto-en" lang="en" dir="ltr" translate="no">Comprehensive Education, Sustainable Innovation, Smart Future</p></div>'+
+ '<div class="acea-banner-localized"><p class="acea-banner-title">'+esc(titleAr)+'</p><p class="acea-banner-motto">'+esc(mottoAr)+'</p></div>'+
+ '<div class="acea-banner-english" lang="en" dir="ltr" translate="no"><p class="acea-banner-title acea-full-english">'+esc(titleEn)+'</p><p class="acea-banner-motto">'+esc(mottoEn)+'</p></div>'+
  '</div>'+
  (isSupervisor()?'<button type="button" class="afaq-gilded-edit-shortcut" data-afaq-platform-title-manage>⚙️ تعديل العنوان من حساب المشرف</button>':'')+
  '</section>';

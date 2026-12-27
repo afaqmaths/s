@@ -41,3 +41,98 @@ html[data-afaq-language="en"] .acea-official-identity .acea-full-english,html[da
 .acea-full-identity .acea-identity-mark{display:inline-flex;align-items:center;justify-content:center;gap:9px;vertical-align:middle;padding:4px 11px 4px 5px}
 .acea-full-identity .acea-identity-mark .acea-identity-logo{display:block;width:48px;height:48px;flex:none;object-fit:contain;border-radius:10px;box-shadow:0 2px 9px #071b3f60}
 @media(max-width:480px){.acea-full-identity .acea-identity-mark{gap:6px;padding:3px 8px 3px 4px}.acea-full-identity .acea-identity-mark .acea-identity-logo{width:36px;height:36px}}
+
+/* V147 • Arabic heading and motto above, full bilingual collision in the middle, English below. */
+.hub-home .afaq-gilded-collision.acea-layout-v147{
+ --acea-title-size:clamp(18px,2.05vw,32px);
+ --acea-motto-size:clamp(13px,1.4vw,22px);
+ --acea-motion-size:clamp(15px,1.7vw,30px);
+}
+.hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-frame{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;
+ height:auto!important;min-height:0!important;padding:12px clamp(20px,2.4vw,38px) 15px!important;gap:5px!important
+}
+.acea-layout-v147 .acea-banner-top{
+ position:relative;z-index:5;display:grid;grid-template-columns:clamp(78px,8vw,112px) minmax(0,1fr) clamp(78px,8vw,112px);
+ grid-template-areas:"emblem wording spare";align-items:center;gap:12px;min-width:0
+}
+.acea-layout-v147 .acea-banner-emblem{
+ grid-area:emblem;display:block;justify-self:center;width:100%;max-width:112px;height:auto;aspect-ratio:1;object-fit:contain;
+ border-radius:14px;box-shadow:0 3px 14px #07192775
+}
+.acea-layout-v147 .acea-banner-primary{grid-area:wording;min-width:0;text-align:center}
+.acea-layout-v147 .acea-banner-title{
+ font:800 var(--acea-title-size)/1.38 Tahoma,Arial,sans-serif!important;color:#fff0c0!important;text-align:center!important;
+ margin:0 auto 5px!important;padding:0!important;letter-spacing:0!important;overflow-wrap:anywhere;max-width:100%;
+ text-shadow:0 1px 4px #071e38
+}
+.acea-layout-v147 .acea-banner-motto{
+ font:700 var(--acea-motto-size)/1.4 Tahoma,Arial,sans-serif!important;color:#fbeed7!important;text-align:center!important;
+ margin:0 auto!important;padding:0!important;letter-spacing:0!important;overflow-wrap:anywhere
+}
+.acea-layout-v147 .acea-banner-english{
+ position:relative;z-index:5;text-align:center;width:100%;box-sizing:border-box;
+ border-top:1px solid #e4bf6b3b;padding:10px 6px 0;margin:0
+}
+.acea-layout-v147 .acea-banner-localized{display:none;position:relative;z-index:5;border-top:1px solid #e4bf6b3b;padding-top:7px;text-align:center}
+html[data-afaq-language]:not([data-afaq-language="ar"]):not([data-afaq-language="en"]) .acea-layout-v147 .acea-banner-localized{display:block}
+.hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-motion{
+ position:relative!important;inset:auto!important;width:100%;height:clamp(132px,10vw,172px)!important;margin:0!important;
+ border-top:1px solid #e4bf6b31;overflow:hidden;isolation:isolate
+}
+.hub-home .acea-layout-v147 .afaq-gilded-motion .afaq-gilded-blackhole,
+.hub-home .acea-layout-v147 .afaq-gilded-motion .afaq-gilded-impact{top:50%}
+.hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-ar,
+.hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-english.acea-animated-mark{
+ position:absolute!important;top:50%!important;bottom:auto!important;
+ display:flex!important;justify-content:center!important;align-items:center!important;box-sizing:border-box;
+ width:calc(50% - 25px)!important;max-width:48%!important;
+ font:900 var(--acea-motion-size)/1.36 Tahoma,Arial,sans-serif!important;letter-spacing:0!important;
+ line-height:1.36!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;
+ padding:4px 6px!important;margin:0!important;z-index:4!important;
+ color:#ffdc83!important;background:linear-gradient(112deg,#c99743 0%,#ffe5a1 24%,#fff8d7 42%,#e6ad43 54%,#ffebaf 67%,#a7722f 82%,#ffe0a0 100%);
+ background-size:260% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+ text-shadow:none!important;filter:drop-shadow(0 0 5px #ffd06f78);
+}
+.hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-ar{
+ right:calc(50% + 19px)!important;left:auto!important;
+ animation:acea147-meet-ar 6.2s cubic-bezier(.52,.12,.4,.96) infinite,acea147-gold-sheen 3.1s ease-in-out infinite!important
+}
+.hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-english.acea-animated-mark{
+ left:calc(50% + 19px)!important;right:auto!important;
+ animation:acea147-meet-en 6.2s cubic-bezier(.52,.12,.4,.96) infinite,acea147-gold-sheen 3.1s ease-in-out infinite!important
+}
+@keyframes acea147-meet-ar{
+ 0%{transform:translate(105%,-50%) scale(.91);opacity:0}
+ 16%,52%{transform:translate(0,-50%) scale(1);opacity:1}
+ 64%{transform:translate(-88%,-50%) scale(.18);opacity:0}
+ 68%,100%{transform:translate(105%,-50%) scale(.91);opacity:0}
+}
+@keyframes acea147-meet-en{
+ 0%{transform:translate(-105%,-50%) scale(.91);opacity:0}
+ 16%,52%{transform:translate(0,-50%) scale(1);opacity:1}
+ 64%{transform:translate(88%,-50%) scale(.18);opacity:0}
+ 68%,100%{transform:translate(-105%,-50%) scale(.91);opacity:0}
+}
+@keyframes acea147-gold-sheen{0%,100%{background-position:100% 50%}50%{background-position:0 50%}}
+@media(max-width:850px){
+ .hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-motion{height:156px!important}
+ .acea-layout-v147 .acea-banner-top{gap:8px;grid-template-columns:76px minmax(0,1fr) 76px}
+}
+@media(max-width:600px){
+ .hub-home .afaq-gilded-collision.acea-layout-v147{--acea-title-size:18px;--acea-motto-size:13px;--acea-motion-size:14px}
+ .hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-frame{padding:10px 13px 12px!important}
+ .acea-layout-v147 .acea-banner-top{grid-template-columns:minmax(0,1fr) 68px;grid-template-areas:"wording emblem";gap:7px}
+ .acea-layout-v147 .acea-banner-emblem{max-width:68px;border-radius:8px}
+ .hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-motion{height:188px!important}
+ .hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-ar,
+ .hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-english.acea-animated-mark{width:calc(50% - 12px)!important;padding:3px 2px!important}
+ .hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-ar{right:calc(50% + 7px)!important}
+ .hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-english.acea-animated-mark{left:calc(50% + 7px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-ar,
+ .hub-home .afaq-gilded-collision.acea-layout-v147 .afaq-gilded-english.acea-animated-mark{
+  transform:translateY(-50%)!important;opacity:1!important;animation:none!important;background-position:40% 50%;filter:none!important
+ }
+}
