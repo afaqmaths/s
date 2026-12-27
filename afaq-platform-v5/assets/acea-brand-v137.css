@@ -232,79 +232,142 @@ html[data-afaq-language]:not([data-afaq-language="ar"]):not([data-afaq-language=
  .acea-layout-v150 .acea150-scene-logo{animation:none!important;left:var(--acea150-final-x);opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
 
-/* V154: a full-size seal grows out of the vortex, flanked by two rotating seals.
-   20s total: reveal 0–5s; three stationary seals 5–15s; outward rolling exit 15–19s; reset 19–20s. */
-.hub-home .afaq-gilded-collision.acea-layout-v154{
- --acea150-duration:20s;
+
+/* V155: vortex → one growing seal → burst → two rolling seals → merged seal
+   with the national colour orbit for exactly 10s → contracting vortex.
+   Total 25s; burst 4s; flanking seals 7–9.5s; collide 12s;
+   merged seal and orbit fully visible 12.5–22.5s; reset 25s. */
+.hub-home .afaq-gilded-collision.acea-layout-v155{
+ --acea150-duration:25s;
  --acea150-height:clamp(140px,29vw,360px);
+ --acea155-diameter:min(78%,calc(var(--acea150-height) - 10px));
 }
-.hub-home .afaq-gilded-collision.acea-layout-v154 .afaq-gilded-motion{height:var(--acea150-height)!important;min-height:var(--acea150-height)!important}
-.hub-home .afaq-gilded-collision.acea-layout-v154 .afaq-gilded-frame{animation-name:acea154-foreground}
-.acea-layout-v154 .acea150-white-field{animation-name:acea154-white}
-.hub-home .acea-layout-v154 .afaq-gilded-celestial{animation-name:acea154-celestial}
-.hub-home .acea-layout-v154 .afaq-gilded-blackhole{
- width:min(36%,calc(var(--acea150-height) - 10px));height:auto;aspect-ratio:1;
- animation:acea154-vortex var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both;
+.hub-home .afaq-gilded-collision.acea-layout-v155 .afaq-gilded-motion{height:var(--acea150-height)!important;min-height:var(--acea150-height)!important}
+.hub-home .afaq-gilded-collision.acea-layout-v155 .afaq-gilded-frame{animation-name:acea155-foreground}
+.acea-layout-v155 .acea150-white-field{animation-name:acea155-white}
+.hub-home .acea-layout-v155 .afaq-gilded-celestial{animation-name:acea155-celestial}
+.hub-home .acea-layout-v155 .afaq-gilded-blackhole{
+ width:var(--acea155-diameter);height:auto;aspect-ratio:1;z-index:2;
+ animation:acea155-vortex var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both
 }
-.hub-home .acea-layout-v154 .afaq-gilded-impact{animation:acea154-impact var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both}
-.hub-home .acea-layout-v154 .acea150-scene-logo{
- width:min(30%,calc(var(--acea150-height) - 10px));height:auto;aspect-ratio:1;
- animation:acea154-side-roll var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both;
+.hub-home .acea-layout-v155 .afaq-gilded-impact{
+ z-index:7;animation:acea155-impact var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both
 }
-.hub-home .acea-layout-v154 .acea150-scene-logo--right{
- --acea150-final-x:83.5%;--acea154-exit-x:120%;--acea154-turn:360deg;--acea154-exit-turn:720deg
+.hub-home .acea-layout-v155 .acea150-scene-logo{
+ width:min(46%,calc(var(--acea150-height) - 10px));height:auto;aspect-ratio:1;
+ animation:acea155-side-roll var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both
 }
-.hub-home .acea-layout-v154 .acea150-scene-logo--left{
- --acea150-final-x:16.5%;--acea154-exit-x:-20%;--acea154-turn:-360deg;--acea154-exit-turn:-720deg
+.hub-home .acea-layout-v155 .acea150-scene-logo--right{
+ --acea150-final-x:77%;--acea155-mid-x:63.5%;--acea155-turn:360deg;--acea155-half-turn:180deg
 }
-.hub-home .acea-layout-v154 .acea154-scene-logo--center{
- width:min(36%,calc(var(--acea150-height) - 10px));z-index:5;left:50%;--acea150-final-x:50%;
- animation:acea154-central-seal var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both
+.hub-home .acea-layout-v155 .acea150-scene-logo--left{
+ --acea150-final-x:23%;--acea155-mid-x:36.5%;--acea155-turn:-360deg;--acea155-half-turn:-180deg
 }
-@keyframes acea154-vortex{
- 0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.15)}
- 6%{opacity:.92;transform:translate(-50%,-50%) scale(.45)}
- 13%{opacity:1;transform:translate(-50%,-50%) scale(.85)}
- 17%{opacity:.52;transform:translate(-50%,-50%) scale(1)}
- 22%,95%{opacity:0;transform:translate(-50%,-50%) scale(1.02)}
- 98%{opacity:.35;transform:translate(-50%,-50%) scale(.15)}
+.hub-home .acea-layout-v155 .acea155-scene-logo--center{
+ width:var(--acea155-diameter);z-index:5;left:50%;--acea150-final-x:50%;
+ animation:acea155-central-seal var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both
 }
-@keyframes acea154-central-seal{
- 0%,7%{opacity:0;transform:translate(-50%,-50%) scale(.2)}
- 13%{opacity:.38;transform:translate(-50%,-50%) scale(.66)}
- 18%{opacity:.94;transform:translate(-50%,-50%) scale(.88)}
- 25%,86%{opacity:1;transform:translate(-50%,-50%) scale(1)}
- 93%{opacity:.72;transform:translate(-50%,-50%) scale(.65)}
- 97%,100%{opacity:0;transform:translate(-50%,-50%) scale(.01)}
+/* The two layers are based on the national orbit in the subject carousel:
+   interlaced red, white and green, with a gold edge and opposed rotation. */
+.acea-layout-v155 .acea155-national-orbit{
+ position:absolute;top:50%;left:50%;width:min(90%,calc(var(--acea150-height) - 4px));aspect-ratio:1;
+ z-index:3;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.1);
+ animation:acea155-orbit-life var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both
 }
-@keyframes acea154-side-roll{
- 0%,10%{left:50%;opacity:0;transform:translate(-50%,-50%) scale(.05) rotate(0deg)}
- 13%{left:50%;opacity:.7;transform:translate(-50%,-50%) scale(.32) rotate(0deg)}
- 25%,75%{left:var(--acea150-final-x);opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--acea154-turn))}
- 94%{left:var(--acea154-exit-x);opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--acea154-exit-turn))}
- 95%,100%{left:var(--acea154-exit-x);opacity:0;transform:translate(-50%,-50%) scale(1) rotate(var(--acea154-exit-turn))}
+.acea155-national-orbit>i,.acea155-national-orbit>b{
+ position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from 20deg,#cf2640 0 24%,#fff 32% 52%,#008143 62% 84%,#cf2640 94% 100%);
+ mask:radial-gradient(circle closest-side,transparent 0 72%,#000 79% 94%,transparent 100%);
+ -webkit-mask:radial-gradient(circle closest-side,transparent 0 72%,#000 79% 94%,transparent 100%);
+ filter:blur(1.6px);opacity:.98;animation:acea155-national-spin 6s linear var(--acea150-delay,0ms) infinite
 }
-@keyframes acea154-white{
- 0%,12%,100%{opacity:0}
- 25%,90%{opacity:1}
+.acea155-national-orbit>b{
+ inset:2.7%;background:conic-gradient(from 230deg,#d9a027,#fff6d5,#ce263b,#fff,#12814b,#d9a027);
+ mask:radial-gradient(circle closest-side,transparent 0 76%,#000 82% 96%,transparent 100%);
+ -webkit-mask:radial-gradient(circle closest-side,transparent 0 76%,#000 82% 96%,transparent 100%);
+ opacity:.86;filter:blur(1px);animation:acea155-national-spin 8s linear var(--acea150-delay,0ms) infinite reverse
+}
+.acea155-national-orbit:after{
+ content:"";position:absolute;inset:1%;border-radius:50%;border:1.5px solid #dab057;
+ box-shadow:0 0 10px #dfba6ba0,inset 0 0 6px #d8aa4b50;pointer-events:none
+}
+.acea-layout-v155 .acea155-flare{
+ position:absolute;top:50%;left:50%;width:min(90%,calc(var(--acea150-height) + 120px));height:auto;aspect-ratio:1;
+ z-index:6;pointer-events:none;border-radius:50%;opacity:0;
+ background:radial-gradient(circle,rgba(255,255,255,.96) 0%,rgba(255,241,181,.76) 16%,rgba(255,209,99,.3) 37%,transparent 68%);
+ transform:translate(-50%,-50%) scale(.1);
+ animation:acea155-flare var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both
+}
+@keyframes acea155-vortex{
+ 0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(.10)}
+ 4%{opacity:.95;transform:translate(-50%,-50%) scale(.34)}
+ 7%{opacity:1;transform:translate(-50%,-50%) scale(.67)}
+ 10%{opacity:.85;transform:translate(-50%,-50%) scale(.94)}
+ 14%{opacity:0;transform:translate(-50%,-50%) scale(1)}
+ 92%{opacity:0;transform:translate(-50%,-50%) scale(.36)}
+ 96%{opacity:.78;transform:translate(-50%,-50%) scale(.18)}
+}
+@keyframes acea155-central-seal{
+ 0%,5%{opacity:0;transform:translate(-50%,-50%) scale(.05)}
+ 9%{opacity:.52;transform:translate(-50%,-50%) scale(.66)}
+ 16%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 17.6%{opacity:0;transform:translate(-50%,-50%) scale(1.10)}
+ 47.8%{opacity:0;transform:translate(-50%,-50%) scale(.66)}
+ 50%,90%{opacity:1;transform:translate(-50%,-50%) scale(.80)}
+ 94%{opacity:1;transform:translate(-50%,-50%) scale(.40)}
+ 97.5%,100%{opacity:0;transform:translate(-50%,-50%) scale(.03)}
+}
+@keyframes acea155-side-roll{
+ 0%,16%{left:50%;opacity:0;transform:translate(-50%,-50%) scale(.36) rotate(0deg)}
+ 17.6%{left:50%;opacity:1;transform:translate(-50%,-50%) scale(.60) rotate(0deg)}
+ 28%,38%{left:var(--acea150-final-x);opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--acea155-turn))}
+ 44%{left:var(--acea155-mid-x);opacity:1;transform:translate(-50%,-50%) scale(.86) rotate(var(--acea155-half-turn))}
+ 48%{left:50%;opacity:1;transform:translate(-50%,-50%) scale(.70) rotate(0deg)}
+ 50%,100%{left:50%;opacity:0;transform:translate(-50%,-50%) scale(.65) rotate(0deg)}
+}
+@keyframes acea155-orbit-life{
+ 0%,47.8%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+ 50%,90%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 94%{opacity:.65;transform:translate(-50%,-50%) scale(.48)}
+ 98%,100%{opacity:0;transform:translate(-50%,-50%) scale(.02)}
+}
+@keyframes acea155-national-spin{to{transform:rotate(360deg)}}
+@keyframes acea155-white{
+ 0%,15%,100%{opacity:0}
+ 24%,90%{opacity:1}
  98%{opacity:0}
 }
-@keyframes acea154-foreground{
- 0%,12%,98%,100%{--acea150-title-color:#fff0c0;--acea150-motto-color:#fbeed7}
- 25%,90%{--acea150-title-color:#173f61;--acea150-motto-color:#244f65}
+@keyframes acea155-foreground{
+ 0%,15%,98%,100%{--acea150-title-color:#fff0c0;--acea150-motto-color:#fbeed7}
+ 24%,90%{--acea150-title-color:#173f61;--acea150-motto-color:#244f65}
 }
-@keyframes acea154-celestial{
- 0%,12%,98%,100%{opacity:1}
- 25%,90%{opacity:0}
+@keyframes acea155-celestial{
+ 0%,16%,98%,100%{opacity:1}
+ 24%,90%{opacity:0}
 }
-@keyframes acea154-impact{
- 0%,12%,100%{opacity:0;transform:translate(-50%,-50%) scale(.15)}
- 15%{opacity:.6;transform:translate(-50%,-50%) scale(2)}
- 25%,95%{opacity:0;transform:translate(-50%,-50%) scale(14)}
+@keyframes acea155-impact{
+ 0%,15.5%,100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}
+ 16.8%{opacity:.85;transform:translate(-50%,-50%) scale(2)}
+ 23%{opacity:0;transform:translate(-50%,-50%) scale(14)}
+ 47.4%{opacity:0;transform:translate(-50%,-50%) scale(.2)}
+ 48.5%{opacity:.82;transform:translate(-50%,-50%) scale(2)}
+ 54%{opacity:0;transform:translate(-50%,-50%) scale(13)}
+}
+@keyframes acea155-flare{
+ 0%,15.5%,100%{opacity:0;transform:translate(-50%,-50%) scale(.1)}
+ 16.6%{opacity:.9;transform:translate(-50%,-50%) scale(.58)}
+ 21%{opacity:0;transform:translate(-50%,-50%) scale(1)}
+ 47.4%{opacity:0;transform:translate(-50%,-50%) scale(.1)}
+ 48.5%{opacity:.86;transform:translate(-50%,-50%) scale(.62)}
+ 53%{opacity:0;transform:translate(-50%,-50%) scale(1)}
 }
 @media(max-width:600px){
- .hub-home .afaq-gilded-collision.acea-layout-v154{--acea150-height:clamp(128px,31vw,180px)}
+ .hub-home .afaq-gilded-collision.acea-layout-v155{--acea150-height:clamp(128px,31vw,180px)}
 }
 @media(prefers-reduced-motion:reduce),print{
- .hub-home .acea-layout-v154 .acea150-scene-logo{animation:none!important;left:var(--acea150-final-x);opacity:1;transform:translate(-50%,-50%) scale(1)}
+ .hub-home .acea-layout-v155 .acea150-scene-logo{animation:none!important;opacity:0!important}
+ .hub-home .acea-layout-v155 .acea155-scene-logo--center{animation:none!important;left:50%;opacity:1!important;transform:translate(-50%,-50%) scale(.8)}
+ .acea-layout-v155 .acea155-national-orbit{animation:none!important;opacity:1;transform:translate(-50%,-50%) scale(1)}
+ .acea-layout-v155 .acea155-national-orbit>i,.acea-layout-v155 .acea155-national-orbit>b,.acea-layout-v155 .acea155-flare{animation:none!important}
+ .acea-layout-v155 .acea155-flare{opacity:0}
 }

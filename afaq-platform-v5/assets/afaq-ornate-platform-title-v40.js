@@ -8,7 +8,7 @@ const isSupervisor=()=>auth.user?.role==='supervisor'&&!!auth.token;
 const arabicChars=x=>String(x??'').trim().length;
 // The scene's clock survives ordinary homepage redraws; a new visit starts a new cycle.
 let sceneEpoch=null;
-const SCENE_DURATION=20000;
+const SCENE_DURATION=25000;
 function normalizeLegacyTitle(value){const t={...value};if(['أكاديمية آفاق التعليمية الشاملة','منصة آفاق الرياضيات','منصة آفاق ماث','آفاق ماث','آفاق ماثس','أكاديمية آفاق التعليمية وآفاق ماثس الرياضية','أكاديمية آفاق التعليمية','أكاديمية آفاق','آفاق ماثس الرياضية'].includes(String(t.arabic_title||'').trim()))t.arabic_title='أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي';if(['Afaq Comprehensive Educational Academy','Afaq Comprehensive Education Academy','Afaq Math','AFAQMATHS','Afaq Maths','Afaq Educational Academy & Afaq Maths','Afaq Educational Academy','Afaq Academy'].includes(String(t.english_title||'').trim()))t.english_title='Afaq Comprehensive Educational Academy for Digital Excellence and Smart Education';return t;}
 function headingMarkup(){
  const titleAr=ST.title.arabic_title||'أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي';
@@ -17,7 +17,7 @@ function headingMarkup(){
  const mottoEn='Comprehensive Education, Sustainable Innovation, Smart Future';
  if(sceneEpoch===null)sceneEpoch=performance.now();
  const elapsed=Math.max(0,(performance.now()-sceneEpoch)%SCENE_DURATION);
- return '<section class="afaq-gilded-platform-title afaq-gilded-collision acea-layout-v147 acea-layout-v150 acea-layout-v154" dir="rtl" aria-label="عنوان أكاديمية آفاق التعليمية الشاملة" style="--acea150-delay:-'+Math.round(elapsed)+'ms">'+
+ return '<section class="afaq-gilded-platform-title afaq-gilded-collision acea-layout-v147 acea-layout-v150 acea-layout-v155" dir="rtl" aria-label="عنوان أكاديمية آفاق التعليمية الشاملة" style="--acea150-delay:-'+Math.round(elapsed)+'ms">'+
  '<div class="afaq-gilded-frame"><div class="acea150-white-field" aria-hidden="true"></div>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--tr" aria-hidden="true">❧</span>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--tl" aria-hidden="true">❧</span>'+
@@ -38,8 +38,10 @@ function headingMarkup(){
  '<span class="afaq-gilded-star star-four">✦</span>'+
  '</div>'+
  '<div class="afaq-gilded-blackhole" aria-hidden="true"><span></span></div>'+
+ '<div class="acea155-national-orbit" aria-hidden="true"><i></i><b></b></div>'+
  '<div class="afaq-gilded-impact" aria-hidden="true"></div>'+
- '<img class="acea150-scene-logo acea154-scene-logo--center" src="assets/afaq-math-mark.svg?v=153" alt="" width="360" height="360" draggable="false">'+
+ '<div class="acea155-flare" aria-hidden="true"></div>'+
+ '<img class="acea150-scene-logo acea155-scene-logo--center" src="assets/afaq-math-mark.svg?v=153" alt="" width="360" height="360" draggable="false">'+
  '<img class="acea150-scene-logo acea150-scene-logo--right" src="assets/afaq-math-mark.svg?v=153" alt="" width="360" height="360" draggable="false">'+
  '<img class="acea150-scene-logo acea150-scene-logo--left" src="assets/afaq-math-mark.svg?v=153" alt="" width="360" height="360" draggable="false">'+
  '</div>'+
