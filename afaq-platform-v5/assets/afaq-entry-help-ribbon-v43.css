@@ -143,3 +143,68 @@
 @media(prefers-reduced-motion:reduce){
  .hub-home .afaq-entry-instructions--ribbon .afaq-entry-help-option{transition:none!important}
 }
+
+/* V156: each navigation gate and its same-icon, same-colour help form one column.
+   Stretch all nine columns across the available page width, preserving a scrollable single row on compact screens. */
+.hub-home .v83-entry.v131-entry.v156-entry{
+ width:100%!important;max-width:none!important;min-width:0!important
+}
+.hub-home .v83-entry.v131-entry.v156-entry .v83-strip.v131-strip{
+ grid-template-columns:minmax(111px,.88fr) repeat(7,minmax(128px,1fr)) minmax(134px,1fr)!important;
+ justify-content:stretch!important;align-items:start!important;
+ width:100%!important;max-width:none!important;min-width:0!important;
+ overflow-x:auto!important;overflow-y:auto!important
+}
+.hub-home .v156-entry .v131-password{
+ --afaq124-bg:#173f70;--afaq124-bg2:#215f91;--afaq124-rim:#91b6d3;--afaq124-ink:#fff
+}
+.hub-home .v156-entry .v156-entry-guide{
+ display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
+ position:relative;margin:5px 0 0!important;padding:0!important;background:transparent!important;border:0!important;
+ color:var(--afaq124-ink,#164b7c)!important
+}
+.hub-home .v156-entry .v156-entry-guide>summary{
+ position:relative;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:44px!important;
+ margin:0!important;padding:5px 4px!important;border:1px solid var(--afaq124-rim,#669ed0)!important;border-radius:10px!important;
+ background:linear-gradient(145deg,var(--afaq124-bg,#c5e2fa),var(--afaq124-bg2,#edf7ff))!important;
+ color:var(--afaq124-ink,#164b7c)!important;cursor:pointer;list-style:none!important;
+ box-shadow:0 2px 6px #23456b16,inset 0 1px 0 #ffffff66!important;
+ text-align:center!important;white-space:normal!important;line-height:1.4!important
+}
+.hub-home .v156-entry .v156-entry-guide>summary::-webkit-details-marker{display:none}
+.hub-home .v156-entry .v156-entry-guide>summary::marker{content:""}
+.hub-home .v156-entry .v156-entry-guide>summary>strong{
+ flex:0 1 auto;min-width:0;margin:0!important;padding:0!important;
+ font:850 clamp(12px,1vw,15px)/1.4 Tahoma,Arial,sans-serif!important;color:inherit!important
+}
+.hub-home .v156-entry .v156-guide-icon{
+ display:inline-block!important;flex:none;font-size:clamp(17px,1.4vw,22px)!important;line-height:1!important;color:inherit!important
+}
+.hub-home .v156-entry .v156-guide-arrow{font-size:17px;line-height:1;flex:none;color:inherit;transition:transform .18s ease}
+.hub-home .v156-entry .v156-entry-guide>summary:hover,
+.hub-home .v156-entry .v156-entry-guide[open]>summary{
+ border-color:var(--afaq124-ink,#275583)!important;box-shadow:0 0 0 1px var(--afaq124-rim,#669ed0),inset 0 0 8px #ffffff60!important
+}
+.hub-home .v156-entry .v156-entry-guide[open]>.v156-guide-body{display:block!important}
+.hub-home .v156-entry .v156-entry-guide[open]>summary .v156-guide-arrow{transform:rotate(180deg)}
+.hub-home .v156-entry .v156-entry-guide>summary:focus-visible{
+ outline:3px solid #2473a7!important;outline-offset:2px!important
+}
+.hub-home .v156-entry .v156-guide-body{
+ display:none!important;box-sizing:border-box!important;min-width:0!important;width:100%!important;
+ margin:4px 0 0!important;padding:9px 7px!important;border:1px solid var(--afaq124-rim,#669ed0)!important;border-radius:9px!important;
+ color:#20374d!important;background:#fff!important;overflow-wrap:anywhere;text-align:start!important
+}
+.hub-home .v156-entry .v156-guide-body p{
+ color:#20374d!important;font:600 clamp(12px,1vw,14px)/1.75 Tahoma,Arial,sans-serif!important;
+ margin:0!important;padding:0!important;white-space:normal!important
+}
+.hub-home .v156-entry .v83-slot:has(>.afaq-portal-hidden)>.v156-entry-guide{display:none!important}
+@media(max-width:850px){
+ .hub-home .v83-entry.v131-entry.v156-entry .v83-strip.v131-strip{
+  grid-template-columns:111px repeat(7,minmax(146px,1fr)) minmax(145px,1fr)!important;justify-content:start!important
+ }
+ .hub-home .v156-entry .v156-entry-guide>summary{min-height:44px!important}
+}
+@media(prefers-reduced-motion:reduce){.hub-home .v156-entry .v156-guide-arrow{transition:none}}
