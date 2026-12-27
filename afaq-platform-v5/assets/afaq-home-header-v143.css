@@ -75,3 +75,7 @@ body[data-afaq-width-page="index"]>header.topbar .header-actions{align-items:cen
 .hub-home .academy-oman-intro .academy-oman-logo{padding:4px;gap:0;background:#ffffffb0;border-radius:12px}
 .hub-home .academy-oman-intro .academy-oman-logo img{width:clamp(70px,9vw,132px)!important;height:auto!important;max-height:calc(var(--national-row-height,155px) - 14px);max-width:100%;object-fit:contain!important;flex:none}
 @media(max-width:540px){.hub-home .academy-oman-intro .academy-oman-logo{padding:3px}}
+
+/* V148: preserve the circular shape of the academy seal over the white national colour field. */
+.hub-home .academy-oman-intro .academy-oman-logo{border-radius:50%;background:transparent;box-shadow:none}
+.hub-home .academy-oman-intro .academy-oman-logo img{border-radius:50%;filter:drop-shadow(0 3px 7px #b589332e)!important}

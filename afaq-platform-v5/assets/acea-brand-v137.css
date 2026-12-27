@@ -136,3 +136,8 @@ html[data-afaq-language]:not([data-afaq-language="ar"]):not([data-afaq-language=
   transform:translateY(-50%)!important;opacity:1!important;animation:none!important;background-position:40% 50%;filter:none!important
  }
 }
+
+/* V148: circular academy book-and-pen seal, with the border kept circular in each placement. */
+.acea-layout-v147 .acea-banner-emblem{border-radius:50%;box-shadow:none;filter:drop-shadow(0 3px 8px #07192785)}
+.brand-symbol:has(>img[src*="afaq-math-mark.svg"]){border-radius:50%;background:transparent!important;box-shadow:none!important}
+.brand-symbol>img[src*="afaq-math-mark.svg"]{border-radius:50%;object-fit:contain}

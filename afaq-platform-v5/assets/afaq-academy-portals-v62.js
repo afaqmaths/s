@@ -67,7 +67,7 @@ function themeBlock(id,override=null){
 /* Two synchronized images on the academy homepage; educational photo and the academy mark for the national introduction. */
 Object.assign(themes,{arabic:['اللغة العربية','#60415e','#b07991',['القراءة','النحو','الأدب','البلاغة']],social:['الدراسات الاجتماعية','#20594c','#549d7b',['التاريخ','الجغرافيا','المواطنة']],life:['المهارات الحياتية','#315d45','#70a274',['الصحة','البيئة','المهارات الشخصية']],music:['المهارات الموسيقية','#68457a','#ad85bd',['♫','الإيقاع','الأناشيد']],sport:['الرياضة المدرسية','#215b75','#55a1a9',['اللياقة','الألعاب الرياضية']]});
 const HOME_INTRO_DEFAULT='assets/afaq-classroom-intro-v145.webp';
-const HOME_INTRO_MARK='assets/afaq-math-mark.svg?v=147';
+const HOME_INTRO_MARK='assets/afaq-math-mark.svg?v=148';
 const HOME_INTRO_TITLE='أكاديمية آفاق التعليمية الشاملة';
 const HOME_INTRO_FULL_TITLE='أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي';
 const homeIntroCustom=cfg=>https(cfg.home_intro_image_v145);
@@ -92,7 +92,7 @@ function homeDuration(slide,cfg=settings('home')){return slide.theme==='national
 function omanIntro(slide){
  return '<section class="academy-theme-pair academy-oman-intro" aria-label="مشهد افتتاحي تعليمي بهوية عُمانية">'+
   '<div class="academy-theme-small academy-oman-art"><img src="'+esc(slide.intro_image||HOME_INTRO_DEFAULT)+'" alt="صورة تعليمية لغرفة صف" width="1120" height="560" referrerpolicy="no-referrer" data-academy-intro-photo></div>'+
-  '<div class="academy-theme-large academy-oman-vortex"><div class="academy-oman-orbit" aria-hidden="true"><i></i><b></b></div><div class="academy-oman-gold" aria-hidden="true"></div><div class="academy-oman-logo"><img src="'+HOME_INTRO_MARK+'" alt="شعار أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي — ACEA-DESE" width="320" height="320"></div></div></section>';
+  '<div class="academy-theme-large academy-oman-vortex"><div class="academy-oman-orbit" aria-hidden="true"><i></i><b></b></div><div class="academy-oman-gold" aria-hidden="true"></div><div class="academy-oman-logo"><img src="'+HOME_INTRO_MARK+'" alt="شعار أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي — ACEA-DESE" width="360" height="360"></div></div></section>';
 }
 function populateHomeFrames(alt,slides,key){
  if(alt._academyFramesKey===key)return;
