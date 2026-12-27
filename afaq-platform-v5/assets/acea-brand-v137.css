@@ -141,3 +141,93 @@ html[data-afaq-language]:not([data-afaq-language="ar"]):not([data-afaq-language=
 .acea-layout-v147 .acea-banner-emblem{border-radius:50%;box-shadow:none;filter:drop-shadow(0 3px 8px #07192785)}
 .brand-symbol:has(>img[src*="afaq-math-mark.svg"]){border-radius:50%;background:transparent!important;box-shadow:none!important}
 .brand-symbol>img[src*="afaq-math-mark.svg"]{border-radius:50%;object-fit:contain}
+
+/* V150: two academy seals emerge from the vortex, reveal a white field,
+   then remain fixed for five seconds (30% through 80% of the 10s cycle). */
+@property --acea150-title-color{syntax:"<color>";inherits:true;initial-value:#fff0c0}
+@property --acea150-motto-color{syntax:"<color>";inherits:true;initial-value:#fbeed7}
+.hub-home .afaq-gilded-collision.acea-layout-v150{
+ --acea150-duration:10s;
+ --acea150-height:clamp(166px,13vw,228px);
+}
+.hub-home .afaq-gilded-collision.acea-layout-v150 .afaq-gilded-frame{
+ animation:acea150-foreground var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both;
+}
+.acea-layout-v150 .acea150-white-field{
+ position:absolute;inset:0;z-index:0;background:#fff;pointer-events:none;opacity:0;
+ animation:acea150-white-reveal var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both
+}
+.acea-layout-v150 .acea-banner-top{display:flex;align-items:center;justify-content:center;gap:0;min-height:0;padding:4px 8px}
+.acea-layout-v150 .acea-banner-primary{width:100%;min-width:0}
+.acea-layout-v150 .acea-banner-title{color:var(--acea150-title-color,#fff0c0)!important;text-shadow:none!important}
+.acea-layout-v150 .acea-banner-motto{color:var(--acea150-motto-color,#fbeed7)!important;text-shadow:none!important}
+.hub-home .afaq-gilded-collision.acea-layout-v150 .afaq-gilded-motion{
+ height:var(--acea150-height)!important;min-height:var(--acea150-height)!important;
+ margin:0!important;overflow:hidden!important;isolation:isolate
+}
+.hub-home .acea-layout-v150 .afaq-gilded-celestial{
+ animation:acea150-celestial-fade var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both
+}
+.hub-home .acea-layout-v150 .afaq-gilded-blackhole{
+ top:50%;left:50%;width:clamp(52px,8vw,104px);height:clamp(52px,8vw,104px);
+ animation:acea150-vortex var(--acea150-duration) ease-in-out var(--acea150-delay,0ms) infinite both
+}
+.hub-home .acea-layout-v150 .afaq-gilded-impact{
+ left:50%;top:50%;z-index:3;border-color:#ddbc69;box-shadow:0 0 24px #ffe8a5,0 0 35px #93e5ff;
+ animation:acea150-impact var(--acea150-duration) ease-out var(--acea150-delay,0ms) infinite both
+}
+.acea-layout-v150 .acea150-scene-logo{
+ position:absolute;top:50%;left:50%;z-index:4;display:block;
+ width:min(38%,calc(var(--acea150-height) - 16px),204px);height:auto;aspect-ratio:1;object-fit:contain;
+ border-radius:50%;filter:drop-shadow(0 4px 10px #815c2929);pointer-events:none;user-select:none;opacity:0;
+ transform:translate(-50%,-50%) scale(.015);transform-origin:center;
+ animation:acea150-seal-emerge var(--acea150-duration) linear var(--acea150-delay,0ms) infinite both
+}
+.acea-layout-v150 .acea150-scene-logo--right{--acea150-final-x:75%}
+.acea-layout-v150 .acea150-scene-logo--left{--acea150-final-x:25%}
+@keyframes acea150-seal-emerge{
+ 0%,5%{left:50%;opacity:0;transform:translate(-50%,-50%) scale(.015)}
+ 9%{left:50%;opacity:.5;transform:translate(-50%,-50%) scale(.07)}
+ 20%{left:var(--acea150-final-x);opacity:1;transform:translate(-50%,-50%) scale(.72)}
+ 30%,80%{left:var(--acea150-final-x);opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 90%{left:var(--acea150-final-x);opacity:.65;transform:translate(-50%,-50%) scale(.8)}
+ 100%{left:50%;opacity:0;transform:translate(-50%,-50%) scale(.015)}
+}
+@keyframes acea150-white-reveal{
+ 0%,20%,100%{opacity:0}
+ 30%,80%{opacity:1}
+ 96%{opacity:0}
+}
+@keyframes acea150-foreground{
+ 0%,20%,96%,100%{--acea150-title-color:#fff0c0;--acea150-motto-color:#fbeed7}
+ 30%,80%{--acea150-title-color:#173f61;--acea150-motto-color:#244f65}
+}
+@keyframes acea150-celestial-fade{
+ 0%,20%,96%,100%{opacity:1}
+ 30%,80%{opacity:0}
+}
+@keyframes acea150-vortex{
+ 0%,5%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.3)}
+ 15%{opacity:1;transform:translate(-50%,-50%) scale(.85)}
+ 22%{opacity:1;transform:translate(-50%,-50%) scale(1.55)}
+ 30%,80%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}
+ 94%{opacity:.55;transform:translate(-50%,-50%) scale(.45)}
+}
+@keyframes acea150-impact{
+ 0%,19%,100%{opacity:0;transform:translate(-50%,-50%) scale(.15)}
+ 22%{opacity:.85;transform:translate(-50%,-50%) scale(1)}
+ 30%,80%{opacity:0;transform:translate(-50%,-50%) scale(13)}
+ 90%{opacity:0;transform:translate(-50%,-50%) scale(.15)}
+}
+@media(max-width:600px){
+ .hub-home .afaq-gilded-collision.acea-layout-v150{--acea150-height:154px}
+ .acea-layout-v150 .acea-banner-top{padding:3px 0}
+}
+@media(prefers-reduced-motion:reduce),print{
+ .hub-home .afaq-gilded-collision.acea-layout-v150 .afaq-gilded-frame{
+  animation:none!important;--acea150-title-color:#173f61;--acea150-motto-color:#244f65
+ }
+ .acea-layout-v150 .acea150-white-field{animation:none!important;opacity:1}
+ .hub-home .acea-layout-v150 .afaq-gilded-celestial,.hub-home .acea-layout-v150 .afaq-gilded-blackhole,.hub-home .acea-layout-v150 .afaq-gilded-impact{animation:none!important;opacity:0}
+ .acea-layout-v150 .acea150-scene-logo{animation:none!important;left:var(--acea150-final-x);opacity:1;transform:translate(-50%,-50%) scale(1)}
+}

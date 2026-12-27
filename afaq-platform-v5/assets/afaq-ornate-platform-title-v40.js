@@ -6,20 +6,24 @@ const ST={title:{arabic_title:'أكاديمية آفاق التعليمية ال
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isSupervisor=()=>auth.user?.role==='supervisor'&&!!auth.token;
 const arabicChars=x=>String(x??'').trim().length;
+// The scene's clock survives ordinary homepage redraws; a new visit starts a new cycle.
+let sceneEpoch=null;
+const SCENE_DURATION=10000;
 function normalizeLegacyTitle(value){const t={...value};if(['أكاديمية آفاق التعليمية الشاملة','منصة آفاق الرياضيات','منصة آفاق ماث','آفاق ماث','آفاق ماثس','أكاديمية آفاق التعليمية وآفاق ماثس الرياضية','أكاديمية آفاق التعليمية','أكاديمية آفاق','آفاق ماثس الرياضية'].includes(String(t.arabic_title||'').trim()))t.arabic_title='أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي';if(['Afaq Comprehensive Educational Academy','Afaq Comprehensive Education Academy','Afaq Math','AFAQMATHS','Afaq Maths','Afaq Educational Academy & Afaq Maths','Afaq Educational Academy','Afaq Academy'].includes(String(t.english_title||'').trim()))t.english_title='Afaq Comprehensive Educational Academy for Digital Excellence and Smart Education';return t;}
 function headingMarkup(){
  const titleAr=ST.title.arabic_title||'أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي';
  const titleEn=ST.title.english_title||'Afaq Comprehensive Educational Academy for Digital Excellence and Smart Education';
  const mottoAr='تعليم شامل، ابتكار مستدام، مستقبل ذكي';
  const mottoEn='Comprehensive Education, Sustainable Innovation, Smart Future';
- return '<section class="afaq-gilded-platform-title afaq-gilded-collision acea-layout-v147" dir="rtl" aria-label="عنوان أكاديمية آفاق التعليمية الشاملة">'+
- '<div class="afaq-gilded-frame">'+
+ if(sceneEpoch===null)sceneEpoch=performance.now();
+ const elapsed=Math.max(0,(performance.now()-sceneEpoch)%SCENE_DURATION);
+ return '<section class="afaq-gilded-platform-title afaq-gilded-collision acea-layout-v147 acea-layout-v150" dir="rtl" aria-label="عنوان أكاديمية آفاق التعليمية الشاملة" style="--acea150-delay:-'+Math.round(elapsed)+'ms">'+
+ '<div class="afaq-gilded-frame"><div class="acea150-white-field" aria-hidden="true"></div>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--tr" aria-hidden="true">❧</span>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--tl" aria-hidden="true">❧</span>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--br" aria-hidden="true">❧</span>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--bl" aria-hidden="true">❧</span>'+
  '<div class="acea-banner-top" translate="no">'+
- '<img class="acea-banner-emblem" src="assets/afaq-math-mark.svg?v=149" alt="شعار أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي" width="112" height="112">'+
  '<div class="acea-banner-primary"><h1 class="acea-full-title acea-banner-title" lang="ar" dir="rtl">'+esc(titleAr)+'</h1><p class="acea-banner-motto" lang="ar" dir="rtl">'+esc(mottoAr)+'</p></div></div>'+
  '<div class="afaq-gilded-motion" aria-hidden="true" translate="no">'+
  '<div class="afaq-gilded-celestial" aria-hidden="true">'+
@@ -35,8 +39,8 @@ function headingMarkup(){
  '</div>'+
  '<div class="afaq-gilded-blackhole" aria-hidden="true"><span></span></div>'+
  '<div class="afaq-gilded-impact" aria-hidden="true"></div>'+
- '<div class="afaq-gilded-ar" lang="ar" dir="rtl">'+esc(titleAr)+'</div>'+
- '<div class="afaq-gilded-english acea-animated-mark" lang="en" dir="ltr">'+esc(titleEn)+'</div>'+
+ '<img class="acea150-scene-logo acea150-scene-logo--right" src="assets/afaq-math-mark.svg?v=149" alt="" width="360" height="360" draggable="false">'+
+ '<img class="acea150-scene-logo acea150-scene-logo--left" src="assets/afaq-math-mark.svg?v=149" alt="" width="360" height="360" draggable="false">'+
  '</div>'+
  '<div class="acea-banner-localized"><p class="acea-banner-title">'+esc(titleAr)+'</p><p class="acea-banner-motto">'+esc(mottoAr)+'</p></div>'+
  '<div class="acea-banner-english" lang="en" dir="ltr" translate="no"><p class="acea-banner-title acea-full-english">'+esc(titleEn)+'</p><p class="acea-banner-motto">'+esc(mottoEn)+'</p></div>'+
@@ -61,7 +65,7 @@ hubHome=function(...args){
 };
 function ensureTitleVisible(){
  const home=document.querySelector('#app .hub-home');
- if(!home)return;
+ if(!home){sceneEpoch=null;return;}
 
  let title=home.querySelector('.afaq-gilded-platform-title');
  if(!title){
