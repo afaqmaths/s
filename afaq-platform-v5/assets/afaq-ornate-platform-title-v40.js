@@ -2,14 +2,15 @@
 (function(){
 'use strict';
 if(typeof hubHome!=='function'||typeof staffPanel!=='function'||typeof hubCall!=='function')return;
-const ST={title:{arabic_title:'أكاديمية آفاق التعليمية الشاملة',english_title:'Afaq Comprehensive Educational Academy'},error:'',notice:'',busy:false,adminLoaded:false,loading:false};
+const ST={title:{arabic_title:'أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي',english_title:'Afaq Comprehensive Educational Academy for Digital Excellence and Smart Education'},error:'',notice:'',busy:false,adminLoaded:false,loading:false};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isSupervisor=()=>auth.user?.role==='supervisor'&&!!auth.token;
 const arabicChars=x=>String(x??'').trim().length;
-function normalizeLegacyTitle(value){const t={...value};if(['منصة آفاق الرياضيات','منصة آفاق ماث','آفاق ماث','آفاق ماثس','أكاديمية آفاق التعليمية وآفاق ماثس الرياضية','أكاديمية آفاق التعليمية','أكاديمية آفاق','آفاق ماثس الرياضية'].includes(String(t.arabic_title||'').trim()))t.arabic_title='أكاديمية آفاق التعليمية الشاملة';if(['Afaq Math','AFAQMATHS','Afaq Maths','Afaq Educational Academy & Afaq Maths','Afaq Educational Academy','Afaq Academy'].includes(String(t.english_title||'').trim()))t.english_title='Afaq Comprehensive Educational Academy';return t;}
+function normalizeLegacyTitle(value){const t={...value};if(['أكاديمية آفاق التعليمية الشاملة','منصة آفاق الرياضيات','منصة آفاق ماث','آفاق ماث','آفاق ماثس','أكاديمية آفاق التعليمية وآفاق ماثس الرياضية','أكاديمية آفاق التعليمية','أكاديمية آفاق','آفاق ماثس الرياضية'].includes(String(t.arabic_title||'').trim()))t.arabic_title='أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي';if(['Afaq Comprehensive Educational Academy','Afaq Comprehensive Education Academy','Afaq Math','AFAQMATHS','Afaq Maths','Afaq Educational Academy & Afaq Maths','Afaq Educational Academy','Afaq Academy'].includes(String(t.english_title||'').trim()))t.english_title='Afaq Comprehensive Educational Academy for Digital Excellence and Smart Education';return t;}
 function headingMarkup(){
- const titleAr=ST.title.arabic_title||'أكاديمية آفاق التعليمية الشاملة';
- const titleEn=ST.title.english_title||'Afaq Comprehensive Educational Academy';
+ const titleAr=ST.title.arabic_title||'أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي';
+ const titleEn=ST.title.english_title||'Afaq Comprehensive Educational Academy for Digital Excellence and Smart Education';
+ const animatedTitle=titleAr==='أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي'?'أكاديمية آفاق التعليمية الشاملة':titleAr;
  return '<section class="afaq-gilded-platform-title afaq-gilded-collision" dir="rtl" aria-label="عنوان أكاديمية آفاق التعليمية الشاملة">'+
  '<div class="afaq-gilded-frame">'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--tr" aria-hidden="true">❧</span>'+
@@ -30,10 +31,10 @@ function headingMarkup(){
  '<div class="afaq-gilded-blackhole" aria-hidden="true"><span></span></div>'+
  '<div class="afaq-gilded-impact" aria-hidden="true"></div>'+
  '<div class="afaq-gilded-motion" aria-label="'+esc(titleAr)+' — '+esc(titleEn)+'">'+
- '<h2 class="afaq-gilded-ar">'+esc(titleAr)+'</h2>'+
+ '<h2 class="afaq-gilded-ar">'+esc(animatedTitle)+'</h2>'+
  '<span class="afaq-gilded-english acea-animated-mark" lang="en" dir="ltr" title="'+esc(titleEn)+'">ACEA</span>'+
  '</div>'+
- '<div class="afaq-gilded-bottom-label" aria-hidden="true">✦ '+esc(titleAr)+' • ACEA — '+esc(titleEn)+' ✦</div>'+
+ '<div class="afaq-gilded-bottom-label acea-full-identity"><h1 class="acea-full-title">'+esc(titleAr)+'</h1><span class="acea-full-english" lang="en" dir="ltr" translate="no">'+esc(titleEn)+'</span><p class="acea-motto">تعليم شامل، ابتكار مستدام، مستقبل ذكي</p></div>'+
  '</div>'+
  (isSupervisor()?'<button type="button" class="afaq-gilded-edit-shortcut" data-afaq-platform-title-manage>⚙️ تعديل العنوان من حساب المشرف</button>':'')+
  '</section>';
@@ -95,7 +96,7 @@ function ensureTitleVisible(){
 }
 function adminPage(){
  if(!isSupervisor())return '<div class="notice">تعديل اسم المنصة متاح للمشرف الرئيسي فقط.</div>';
- const ar=ST.title.arabic_title||'أكاديمية آفاق التعليمية الشاملة',en=ST.title.english_title||'Afaq Comprehensive Educational Academy';
+ const ar=ST.title.arabic_title||'أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي',en=ST.title.english_title||'Afaq Comprehensive Educational Academy for Digital Excellence and Smart Education';
  return '<div class="container afaq-gilded-title-admin" dir="rtl">'+
  (typeof hubStaffNav==='function'?hubStaffNav():'')+
  '<section class="afaq-gilded-title-admin-panel">'+
@@ -104,8 +105,8 @@ function adminPage(){
  (ST.notice?'<p class="afaq-gilded-admin-success" role="status">'+esc(ST.notice)+'</p>':'')+
  (ST.error?'<p class="afaq-gilded-admin-error" role="alert">'+esc(ST.error)+'</p>':'')+
  (ST.adminLoaded?'<form id="afaqGildedTitleForm">'+
- '<label>العنوان بالعربية<input type="text" name="arabic_title" maxlength="90" minlength="2" required value="'+esc(ar)+'" placeholder="أكاديمية آفاق التعليمية الشاملة"></label>'+
- '<label>العنوان بالإنجليزية<input type="text" name="english_title" maxlength="90" minlength="2" required dir="ltr" value="'+esc(en)+'" placeholder="Afaq Comprehensive Educational Academy"></label>'+
+ '<label>العنوان بالعربية<input type="text" name="arabic_title" maxlength="90" minlength="2" required value="'+esc(ar)+'" placeholder="أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي"></label>'+
+ '<label>العنوان بالإنجليزية<input type="text" name="english_title" maxlength="90" minlength="2" required dir="ltr" value="'+esc(en)+'" placeholder="Afaq Comprehensive Educational Academy for Digital Excellence and Smart Education"></label>'+
  '<p class="afaq-gilded-admin-hint">يُحفظ العنوانان كبيانات منفصلة. أحجام الخط والألوان والزخارف ثابتة للحفاظ على التصميم.</p>'+
  '<div class="afaq-gilded-admin-actions">'+
  '<button type="submit" class="afaq-gilded-admin-save"'+(ST.busy?' disabled':'')+'>💾 حفظ عنوان المنصة</button>'+
