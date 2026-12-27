@@ -239,7 +239,7 @@ function mount(){
  expand=document.createElement('button');expand.type='button';expand.className='afaq-language-expand';expand.textContent='＋';expand.title='Translate more public content on this device';expand.setAttribute('aria-label',expand.title);expand.hidden=true;
  expand.addEventListener('click',enableNative);select.addEventListener('change',()=>choose(select.value,true));
  picker.append(icon,select,hint,expand);
- const actions=document.querySelector('header .header-actions,header .contest-header-actions,header nav');
+ const actions=document.getElementById('awLanguageSlot')||document.querySelector('header .header-actions,header .contest-header-actions,header nav');
  if(actions)actions.prepend(picker);
  else{
   const rail=document.createElement('div');rail.className='afaq-language-rail';rail.append(picker);

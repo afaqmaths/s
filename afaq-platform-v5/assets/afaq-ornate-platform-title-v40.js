@@ -1,4 +1,4 @@
-/* Afaq Comprehensive Educational Academy — ornamental bilingual platform title between Oman flag and login access. */
+/* Afaq Comprehensive Educational Academy — ornamental bilingual platform title before the homepage carousel. */
 (function(){
 'use strict';
 if(typeof hubHome!=='function'||typeof staffPanel!=='function'||typeof hubCall!=='function')return;
@@ -45,49 +45,25 @@ hubHome=function(...args){
  if(typeof html!=='string')return html;
  const temp=document.createElement('div');temp.innerHTML=html;
  const home=temp.querySelector('.hub-home');if(!home)return html;
- // Explicitly place the bilingual collision panel between the EXISTING Oman flag and
- // the functioning login gates. Do not replace or duplicate either of those.
- const flag=home.querySelector('.v9-oman-horizon[data-national-ribbon="true"]');
- const nationalRow=home.querySelector('.afaq-national-top-row');
- const access=home.querySelector('.afaq-home-access.afaq-entry-between-flag-hero')||
-              home.querySelector('.afaq-home-access');
+ // Lead with the academy identity, before the subject carousel, news and initiatives.
  let title=home.querySelector('.afaq-gilded-platform-title');
  if(!title){
   const fragment=document.createElement('div');
   fragment.innerHTML=headingMarkup();title=fragment.firstElementChild;
  }
- // Place the title after BOTH national pictures, not inside the flag grid column.
- if(nationalRow)nationalRow.insertAdjacentElement('afterend',title);
- else if(flag)flag.insertAdjacentElement('afterend',title);
- else if(access)access.insertAdjacentElement('beforebegin',title);
- else {
-  const first=home.querySelector('.hub-banner.afaq-animated-hero');
-  if(first)first.insertAdjacentElement('beforebegin',title);
-  else home.prepend(title);
- }
+ if(home.firstElementChild!==title)home.prepend(title);
  return temp.innerHTML;
 };
 function ensureTitleVisible(){
  const home=document.querySelector('#app .hub-home');
  if(!home)return;
- const flag=home.querySelector('.v9-oman-horizon[data-national-ribbon="true"]');
- const nationalRow=home.querySelector('.afaq-national-top-row');
- const access=home.querySelector('.afaq-home-access.afaq-entry-between-flag-hero')||
-              home.querySelector('.afaq-home-access');
+
  let title=home.querySelector('.afaq-gilded-platform-title');
  if(!title){
   const wrap=document.createElement('div');wrap.innerHTML=headingMarkup();title=wrap.firstElementChild;
  }
- // Extra post-render safeguard: ensure the title spans BELOW BOTH national pictures,
- // instead of becoming a third cell of the shared two-image row.
- if(nationalRow&&nationalRow.nextElementSibling!==title)
-  nationalRow.insertAdjacentElement('afterend',title);
- else if(!nationalRow&&flag&&flag.nextElementSibling!==title)
-  flag.insertAdjacentElement('afterend',title);
- else if(!nationalRow&&!flag&&access&&access.previousElementSibling!==title)
-  access.insertAdjacentElement('beforebegin',title);
- else if(!nationalRow&&!flag&&!access&&title.parentElement!==home)
-  home.prepend(title);
+ // Keep the identity first after a render, including page-width and role changes.
+ if(home.firstElementChild!==title)home.prepend(title);
  const edit=title.querySelector('[data-afaq-platform-title-manage]');
  if(edit&&!edit.dataset.afaqBound){
   edit.dataset.afaqBound='1';
@@ -101,7 +77,7 @@ function adminPage(){
  (typeof hubStaffNav==='function'?hubStaffNav():'')+
  '<section class="afaq-gilded-title-admin-panel">'+
  '<header><span>✦ إعدادات هوية المنصة ✦</span><h2>تعديل عنوان الأكاديمية</h2>'+
- '<p>تظهر اللوحة أسفل صورة العلم العُماني مباشرة وقبل خيارات الدخول. يمكنك تغيير الاسم بالعربية والإنجليزية مستقلين، وسيتم تحديثهما في الصفحة الرئيسية دون تغيير بقية النصوص أو وظائف المنصة.</p></header>'+
+ '<p>تظهر لوحة هوية الأكاديمية أولًا، قبل معرض المواد وجديدنا ومبادراتي وخيارات الدخول. يمكنك تغيير الاسم بالعربية والإنجليزية مستقلين، وسيتم تحديثهما في الصفحة الرئيسية دون تغيير بقية النصوص أو وظائف المنصة.</p></header>'+
  (ST.notice?'<p class="afaq-gilded-admin-success" role="status">'+esc(ST.notice)+'</p>':'')+
  (ST.error?'<p class="afaq-gilded-admin-error" role="alert">'+esc(ST.error)+'</p>':'')+
  (ST.adminLoaded?'<form id="afaqGildedTitleForm">'+

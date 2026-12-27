@@ -27,10 +27,10 @@ function supervisorPage(){
  !(typeof window.afaqTeacherNavigationView==='function'&&window.afaqTeacherNavigationView());
 }
 function badge(){
- let el=document.getElementById('afaq130-online-bar');if(el)return el;
+ let el=document.getElementById('afaq130-online-bar');const slot=document.getElementById('awPresenceSlot');if(el){if(slot&&el.parentElement!==slot)slot.append(el);return el;}
  el=document.createElement('div');el.id='afaq130-online-bar';el.className='afaq130-online-bar';el.dir='rtl';
  el.innerHTML='<span class="afaq130-badge"><span class="afaq130-dot" aria-hidden="true"></span><span>المتصلون حاليًا</span><strong id="afaq130-online-number" aria-live="polite">—</strong><small id="afaq130-online-status">جارٍ التحديث</small></span>';
- const utility=document.getElementById('awUtility');if(utility)utility.after(el);else document.body.prepend(el);
+ const utility=document.getElementById('awUtility');if(slot)slot.append(el);else if(utility)utility.after(el);else document.body.prepend(el);
  return el;
 }
 function put(el,value){if(el&&el.textContent!==String(value))el.textContent=String(value)}

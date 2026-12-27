@@ -70,18 +70,35 @@ const HOME_ORDER=['islamic','arabic','english','math','science','social','techno
 const HOME_BRANCHES={math:['الأعداد','الجبر','الهندسة','القياس','الإحصاء والاحتمالات'],islamic:['القرآن الكريم','الحديث الشريف','العقيدة','الفقه','السيرة النبوية'],arabic:['القراءة','النحو والصرف','الشعر','الأدب','البلاغة','الإملاء'],english:['القراءة','الكتابة','المحادثة','القواعد','المفردات'],science:['الفيزياء','الكيمياء','الأحياء','الكون','العلماء'],social:['التاريخ','الجغرافيا','القيم الوطنية','التاريخ الجاهلي','التاريخ الإسلامي','التاريخ المعاصر'],technology:['الحاسوب','البرمجة','الذكاء الاصطناعي','الأمن الرقمي'],life:['الصحة','البيئة','الأخلاقيات','المهارات الشخصية'],arts:['الرسم','التصميم','الزخرفة'],music:['الإيقاع','الأناشيد','الثقافة الموسيقية'],sport:['اللياقة البدنية','الألعاب الرياضية']};
 let homeExpanded=false;
 const HOME_SUBJECT={math:'math',islamic:'islamic',arabic:'arabic',english:'english',science:'science',social:'social',technology:'technology',arts:'arts',life:'life',music:'music',sport:'sport'};
-let homeIndex=0,homeDue=0,homePaused=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true,homeCycleKey='';
+let homeIndex=0,homeDue=0,homeTimer=0,homePaused=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true,homeCycleKey='';
 function homeSlides(cfg=settings('home')){
  const keys=[...HOME_ORDER];
 
- return keys.map(key=>{
+ return [{theme:'national'},...keys.map(key=>{
   const subject=HOME_SUBJECT[key],base=subject?settings(subject):{};
   const shared=base.theme===key||({arabic:'poetry',social:'geography',life:'ethics'}[key]===base.theme)?base:{};
   const own=cfg.theme===key?cfg:{};
   return {...shared,...own,theme:key,main_url:own.main_url||shared.main_url||'',small_url:own.small_url||shared.small_url||'',small_lines:own.small_lines||shared.small_lines||'',interval:own.interval||shared.interval||6};
- });
+ })];
 }
-function homeDuration(cfg=settings('home')){return Math.max(3,Math.min(60,Number(cfg.home_cycle_seconds_v83)||3))*1000}
+function homeRate(cfg=settings('home')){return Math.max(1,Math.min(3,Math.round(Number(cfg.home_subject_rate_v143)||3)))}
+function homeDuration(slide,cfg=settings('home')){return slide.theme==='national'?5000:1000/homeRate(cfg)}
+function omanIntro(){
+ return '<section class="academy-theme-pair academy-oman-intro" aria-label="ألوان علم سلطنة عُمان">'+
+  '<div class="academy-theme-small academy-oman-art"><img src="assets/afaq-national-value.svg" alt="سلطنة عُمان" width="560" height="250"></div>'+
+  '<div class="academy-theme-large academy-oman-vortex"><div class="academy-oman-orbit" aria-hidden="true"><i></i><b></b></div><div class="academy-oman-gold" aria-hidden="true"></div><h2>سلطنة عُمان</h2></div></section>';
+}
+function populateHomeFrames(alt,slides,key){
+ if(alt._academyFramesKey===key)return;
+ alt.innerHTML=slides.map(s=>s.theme==='national'?omanIntro():themeBlock('home',s)).join('');
+ Array.from(alt.children).forEach((pair,i)=>{
+  pair.dataset.academyFrame=String(i);pair.dataset.academyTheme=slides[i].theme;pair.hidden=true;
+  if(i===0)return;
+  pair.dataset.academyHomePair='1';
+  for(const el of pair.querySelectorAll('.academy-theme-small,.academy-theme-large')){el.dataset.academyExpand='1';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','عرض فروع '+themes[slides[i].theme][0]);el.style.cursor='pointer';}
+ });
+ alt._academyFramesKey=key;
+}
 /* V125: independently editable public links and an exam photo. */
 const NEWS_BASE='https://afaqmaths.github.io/s/afaq-platform-v5/';
 const NEWS_DEFAULTS=[
@@ -122,31 +139,57 @@ function makeHomeCarousel(home,row){
  row.classList.add('academy-four-cards');
 
  const controls=document.createElement('div');controls.className='academy-home-controls';
- controls.innerHTML='<div class="academy-home-controls-main"><button type="button" data-academy-cycle="prev" aria-label="الموضوع السابق">‹</button><strong data-academy-cycle-title></strong><button type="button" data-academy-cycle="next" aria-label="الموضوع التالي">›</button><button type="button" data-academy-cycle="pause"></button></div><div class="academy-home-tabs" role="group" aria-label="أقسام الصور التعليمية">'+slides.map((s,i)=>'<button type="button" data-academy-slide-index="'+i+'">'+esc(themes[s.theme][0])+'</button>').join('')+'</div>';
+ controls.innerHTML='<div class="academy-home-controls-main"><button type="button" data-academy-cycle="prev" aria-label="الموضوع السابق">‹</button><strong data-academy-cycle-title></strong><button type="button" data-academy-cycle="next" aria-label="الموضوع التالي">›</button><button type="button" data-academy-cycle="pause"></button></div><div class="academy-home-tabs" role="group" aria-label="أقسام الصور التعليمية">'+slides.map((s,i)=>'<button type="button" data-academy-slide-index="'+i+'">'+esc(s.theme==='national'?'سلطنة عُمان':themes[s.theme][0])+'</button>').join('')+'</div>';
  row.appendChild(controls);
  const branches=document.createElement('div');branches.className='academy-home-branches';branches.style.cssText='grid-column:1/-1;width:100%;padding:12px;box-sizing:border-box';branches.hidden=true;row.appendChild(branches);
  return row;
 }
-function paintHomeSlide(row,reset=false){
+function paintHomeSlide(row,reset=false,started=performance.now()){
  if(!row)return;
- const slides=homeSlides(),cfg=settings('home'),key=JSON.stringify([slides,homeDuration(cfg)]);
- if(homeCycleKey!==key){homeCycleKey=key;homeIndex=0;homeDue=0;reset=true;}
+ const slides=homeSlides(),cfg=settings('home'),key=JSON.stringify(slides);
+ if(homeCycleKey!==key){homeCycleKey=key;homeIndex=Math.min(homeIndex,slides.length-1);}
  homeIndex=((homeIndex%slides.length)+slides.length)%slides.length;
- const current=slides[homeIndex],national=current.theme==='national'&&!https(current.main_url)&&!https(current.small_url)&&!String(current.small_lines||'').trim()&&!!row.querySelector(':scope > .v9-oman-horizon');
+ const current=slides[homeIndex],national=current.theme==='national',duration=homeDuration(current,cfg);
+ if(reset||!homeDue)homeDue=started+duration;
  const alt=row.querySelector('.academy-home-slide');
- row.classList.toggle('academy-home-other',!national);
- if(alt){alt.hidden=national;if(!national){alt.innerHTML=themeBlock('home',current);const pair=alt.firstElementChild;if(pair){pair.dataset.academyHomePair='1';for(const el of pair.querySelectorAll('.academy-theme-small,.academy-theme-large')){el.dataset.academyExpand='1';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','عرض فروع '+themes[current.theme][0]);el.style.cursor='pointer';}}}}
- row.querySelector('[data-academy-cycle-title]').textContent=themes[current.theme][0]+' · '+(homeIndex+1)+' / '+slides.length;
+ row.classList.add('academy-home-other');
+ row.classList.toggle('academy-home-national-intro',national);
+ if(alt){
+  alt.hidden=false;populateHomeFrames(alt,slides,key);
+  for(const frame of alt.children){
+   const selected=Number(frame.dataset.academyFrame)===homeIndex;
+   if(selected&&frame.hidden&&national){frame.style.setProperty('--oman-delay',Math.min(0,homeDue-performance.now()-duration)+'ms');}
+   frame.hidden=!selected;
+  }
+ }
+ row.querySelector('[data-academy-cycle-title]').textContent=(national?'سلطنة عُمان':themes[current.theme][0])+' · '+(homeIndex+1)+' / '+slides.length;
  row.querySelectorAll('[data-academy-slide-index]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.academySlideIndex)===homeIndex)));
- const branches=row.querySelector('.academy-home-branches');if(branches){branches.hidden=!homeExpanded;branches.innerHTML='<strong>فروع '+esc(themes[current.theme][0])+'</strong><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+(HOME_BRANCHES[current.theme]||[]).map(v=>'<span style="padding:8px 12px;border:1px solid #7893ab;border-radius:8px">'+esc(v)+'</span>').join('')+'</div>'+(HOME_SUBJECT[current.theme]?'<button type="button" class="outline" style="margin-top:10px" data-route="academy_'+HOME_SUBJECT[current.theme]+'">فتح بوابة المادة</button>':'');}
+ const branches=row.querySelector('.academy-home-branches');if(branches){
+  branches.hidden=!homeExpanded||national;
+  if(!branches.hidden)branches.innerHTML='<strong>فروع '+esc(themes[current.theme][0])+'</strong><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+(HOME_BRANCHES[current.theme]||[]).map(v=>'<span style="padding:8px 12px;border:1px solid #7893ab;border-radius:8px">'+esc(v)+'</span>').join('')+'</div>'+(HOME_SUBJECT[current.theme]?'<button type="button" class="outline" style="margin-top:10px" data-route="academy_'+HOME_SUBJECT[current.theme]+'">فتح بوابة المادة</button>':'');
+ }
  row.classList.toggle('academy-motion-paused',homePaused);
  const pause=row.querySelector('[data-academy-cycle="pause"]');pause.textContent=homePaused?'تشغيل التتابع':'إيقاف مؤقت';pause.setAttribute('aria-pressed',String(homePaused));
- if(reset||!homeDue)homeDue=Date.now()+homeDuration(cfg);
+ scheduleHome();
+}
+function scheduleHome(){
+ clearTimeout(homeTimer);homeTimer=0;
+ if(state.page!=='home'||document.hidden||homePaused||!homeDue||!document.querySelector('#app [data-academy-home-carousel]'))return;
+ homeTimer=setTimeout(tickHome,Math.max(0,homeDue-performance.now()));
 }
 function tickHome(){
- const row=document.querySelector('#app [data-academy-home-carousel]');if(!row||state.page!=='home'||document.hidden||homePaused)return;
- if(Date.now()>=homeDue){homeIndex++;paintHomeSlide(row,true);}
+ const row=document.querySelector('#app [data-academy-home-carousel]');
+ if(!row||state.page!=='home'||document.hidden||homePaused)return;
+ const now=performance.now();
+ if(now<homeDue){scheduleHome();return;}
+ const start=Math.max(homeDue,now-45);
+ homeIndex++;homeExpanded=false;
+ paintHomeSlide(row,true,start);
 }
+document.addEventListener('visibilitychange',()=>{
+ clearTimeout(homeTimer);homeTimer=0;
+ if(!document.hidden&&state.page==='home'&&!homePaused){const row=document.querySelector('#app [data-academy-home-carousel]');if(row)paintHomeSlide(row,true);}
+});
 
 const button=(route,title,desc,icon='✦')=>'<button class="academy-link-card" type="button" data-route="'+esc(route)+'"><span class="academy-card-icon">'+esc(icon)+'</span><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></button>';
 function directory(){
@@ -490,7 +533,7 @@ function adminPage(){
  (notice?'<p role="status">'+esc(notice)+'</p>':'')+(error?'<p role="alert" class="notice">'+esc(error)+'</p>':'')+
  (adminBusy?'<p>جارٍ تحميل الإعدادات المحفوظة…</p>':'<form id="academy-theme-form" class="panel"><h2>الصور والثيمة</h2>'+
  (manageId==='home'?'':'<label>اسم البوابة<input name="title" required maxlength="100" value="'+esc(a.title)+'"></label><label>الوصف<textarea name="description" maxlength="500">'+esc(a.description)+'</textarea></label>')+
- (manageId==='home'?'<p>تبدأ الرئيسية بألوان عُمان، ثم تنتقل تلقائيًا بين جميع الثيمات التعليمية. اختر هنا ثيمة لتخصيص صورها، أو خصص ثيمة المادة من بوابتها.</p><label>مدة عرض كل موضوع (بالثواني)<input type="number" name="home_cycle_seconds_v83" min="3" max="60" value="'+esc(a.home_cycle_seconds_v83||3)+'"></label><fieldset><legend>بطاقة جديدنا</legend><label>العنوان<input name="urgent_title" maxlength="80" value="'+esc(!a.urgent_title||a.urgent_title==='المستجد'?'جديدنا':a.urgent_title)+'"></label>'+newsAdmin(a)+'</fieldset>':'')+
+ (manageId==='home'?'<p>تبدأ دورة العرض بألوان عُمان لمدة ٥ ثوانٍ، ثم تنتقل بين المواد التعليمية. يمكن تخصيص صور المواد من بواباتها.</p><label>عدد المواد المعروضة في الثانية<input type="number" name="home_subject_rate_v143" min="1" max="3" step="1" value="'+esc(homeRate(a))+'"></label><fieldset><legend>بطاقة جديدنا</legend><label>العنوان<input name="urgent_title" maxlength="80" value="'+esc(!a.urgent_title||a.urgent_title==='المستجد'?'جديدنا':a.urgent_title)+'"></label>'+newsAdmin(a)+'</fieldset>':'')+
  '<label>الثيمة<select name="theme">'+opts(Object.entries(themes).map(([k,v])=>[k,v[0]]),a.theme)+'</select></label>'+
  '<label>رابط الصورة الكبيرة (HTTPS)<input name="main_url" type="url" value="'+esc(a.main_url)+'"></label><label>رابط الصورة الصغيرة (HTTPS)<input name="small_url" type="url" value="'+esc(a.small_url)+'"></label>'+
  '<a href="https://images.google.com/" target="_blank" rel="noopener noreferrer">البحث عن صور مناسبة (تحقق من حق استخدامها)</a>'+
@@ -508,13 +551,13 @@ window.afaqAcademyNavigationView=()=>isSubjectPage(state.page)?selectedSection:n
 window.afaqRestoreAcademyNavigation=value=>{restoreSection=sections.some(([key])=>key===value)?value:'all'};
 const prevRender=render;let ticker=null,lastPage='';
 render=function(...args){
- if(lastPage!==state.page){lastPage=state.page;selectedSection='all';if(state.page==='home'){homeIndex=0;homeDue=0;}}
+ if(lastPage!==state.page){lastPage=state.page;selectedSection='all';clearTimeout(homeTimer);homeTimer=0;if(state.page==='home'){homeIndex=0;homeDue=0;homeExpanded=false;}}
  if(restoreSection!==null){selectedSection=restoreSection;restoreSection=null;}
  if(adminOwner&&adminOwner!==auth.token){admin=[];adminOwner='';editId='';notice='';error=''}
  if(isPage(state.page)){document.getElementById('app').innerHTML=JOURNEYS.includes(state.page)?journeyPage(state.page):portal(state.page.slice(PAGE.length));attach();if(typeof attachPortal==='function')attachPortal();}
  else{prevRender.apply(this,args);if(state.page==='dashboard'&&studentSession()){const app=document.getElementById('app');if(app&&!app.querySelector('.academy-student-shortcuts'))app.insertAdjacentHTML('afterbegin','<section class="container academy-student-shortcuts"><h2>عالمي التعليمي</h2><div class="academy-subject-grid">'+'<button type="button" class="academy-link-card" data-academy-journey="academy_student_math"><strong>عالمي في الرياضيات</strong><small>دروسي واختباراتي ونتائجي</small></button><button type="button" class="academy-link-card" data-academy-journey="academy_student_subjects"><strong>بوابات المواد الأخرى</strong><small>الدروس والكتب والاختبارات</small></button>'+'</div></section>');}if(state.page==='dashboard'&&['lesson_preparation','official_register'].includes(auth.section)){const app=document.getElementById('app');if(app&&!app.querySelector('.academy-return'))app.insertAdjacentHTML('afterbegin','<div class="container academy-return"><button type="button" class="outline" data-academy-back-math>العودة إلى بوابة الرياضيات</button></div>')}}
- const rotor=document.querySelector('#app [data-academy-home-carousel]');if(rotor)paintHomeSlide(rotor);
- if(ticker)clearInterval(ticker);if(rotor||document.querySelector('.academy-theme-pair'))ticker=setInterval(()=>{tickHome();for(const b of document.querySelectorAll('.academy-theme-pair')){if(!b.isConnected||document.hidden||(b.dataset.academyHomePair&&homePaused))continue;const label=b.querySelector('[data-academy-slide]'),spans=[...label.children];if(spans.length<2)continue;const now=Date.now(),ms=Number(b.dataset.academySeq)*1000;if(!b._academyNext)b._academyNext=now+ms;if(now<b._academyNext)continue;b._academyNext=now+ms;const idx=(Number(label.dataset.academySlide)+1)%spans.length;label.dataset.academySlide=idx;spans.forEach((x,i)=>x.hidden=i!==idx);const sym=b.querySelector('.academy-theme-mini-symbol');if(sym)sym.textContent=spans[idx].textContent;}},250);
+ const rotor=document.querySelector('#app [data-academy-home-carousel]');if(rotor){const home=rotor.closest('.hub-home'),title=home?.querySelector('.afaq-gilded-platform-title');if(title&&home.firstElementChild!==title)home.prepend(title);paintHomeSlide(rotor);}else{clearTimeout(homeTimer);homeTimer=0;}
+ if(ticker)clearInterval(ticker);if(rotor||document.querySelector('.academy-theme-pair'))ticker=setInterval(()=>{for(const b of document.querySelectorAll('.academy-theme-pair')){if(!b.isConnected||b.hidden||document.hidden||(b.dataset.academyHomePair&&homePaused))continue;const label=b.querySelector('[data-academy-slide]');if(!label)continue;const spans=[...label.children];if(spans.length<2)continue;const now=Date.now(),ms=Number(b.dataset.academySeq)*1000;if(!b._academyNext)b._academyNext=now+ms;if(now<b._academyNext)continue;b._academyNext=now+ms;const idx=(Number(label.dataset.academySlide)+1)%spans.length;label.dataset.academySlide=idx;spans.forEach((x,i)=>x.hidden=i!==idx);const sym=b.querySelector('.academy-theme-mini-symbol');if(sym)sym.textContent=spans[idx].textContent;}},250);
 };
 function openStaff(tab){
  if(tab==='lesson_preparation'&&canEdit()&&auth.token||tab==='official_register'&&typeof ofRead==='function'&&ofRead()&&auth.token){auth.section=tab;route('dashboard');if(typeof hubLoadForTab==='function')hubLoadForTab(tab);return}
@@ -535,10 +578,10 @@ document.addEventListener('click',ev=>{
  const expand=ev.target.closest('[data-academy-expand]');if(expand&&state.page==='home'){homeExpanded=!homeExpanded;homePaused=true;paintHomeSlide(expand.closest('[data-academy-home-carousel]'),true);return}
  const changeSlide=ev.target.closest('[data-academy-slide-index],[data-academy-cycle]');if(changeSlide&&state.page==='home'){
   const row=changeSlide.closest('[data-academy-home-carousel]');if(!row)return;
-  if(changeSlide.hasAttribute('data-academy-slide-index')){homeIndex=Number(changeSlide.dataset.academySlideIndex);homeExpanded=true;homePaused=true;}
+  if(changeSlide.hasAttribute('data-academy-slide-index')){homeIndex=Number(changeSlide.dataset.academySlideIndex);homeExpanded=homeIndex!==0;homePaused=true;}
   else if(changeSlide.dataset.academyCycle==='prev')homeIndex--;
   else if(changeSlide.dataset.academyCycle==='next')homeIndex++;
-  else if(changeSlide.dataset.academyCycle==='pause')homePaused=!homePaused;
+  else if(changeSlide.dataset.academyCycle==='pause'){homePaused=!homePaused;if(!homePaused)homeExpanded=false;}
   paintHomeSlide(row,true);return;
  }
  const service=ev.target.closest('[data-academy-service]');if(service&&state.page==='home'){const target={subjects:'#academy-subject-directory',family:'#academy-family-fold',honor:'.afaq-honor-board',news:'.afaq-final-news-block'}[service.dataset.academyService];if(target){const node=document.querySelector('#app '+target);const fold=node?.closest('details');if(fold)fold.open=true;node?.scrollIntoView({behavior:'smooth',block:'start'});}return}

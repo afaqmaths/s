@@ -7,7 +7,7 @@
  root.classList.toggle('afaq-wide-v60',wide);
  function mount(){
   if(document.getElementById('afaqPageWidthToggle'))return;
-  const host=document.querySelector('.header-actions,.contest-header-actions')||document.querySelector('header.topbar,header.toolbar,header nav,.jana-top');
+  const host=document.getElementById('awWidthSlot')||document.querySelector('.header-actions,.contest-header-actions')||document.querySelector('header.topbar,header.toolbar,header nav,.jana-top');
   if(!host)return;
   const button=document.createElement('button');
   button.type='button';button.id='afaqPageWidthToggle';

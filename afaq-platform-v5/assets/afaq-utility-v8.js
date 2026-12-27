@@ -2,11 +2,12 @@
 'use strict';
 const aw={cities:null,loading:false,month:0,message:''};
 function awDates(){
- const fmt=o=>new Intl.DateTimeFormat('ar-OM',{timeZone:'Asia/Muscat',...o}).format(new Date());
+ const now=new Date(),fmt=o=>new Intl.DateTimeFormat('ar-OM',{timeZone:'Asia/Muscat',...o}).format(now);
  const time=document.getElementById('awTime'),date=document.getElementById('awDate'),h=document.getElementById('awHijri');
- if(time)time.textContent=fmt({hour:'2-digit',minute:'2-digit',hour12:true});
- if(date)date.textContent=fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'});
- if(h)try{h.textContent=new Intl.DateTimeFormat('ar-OM-u-ca-islamic-umalqura',{timeZone:'Asia/Muscat',day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch{h.textContent=''}
+ const put=(el,value)=>{if(el&&el.textContent!==value)el.textContent=value};
+ put(time,fmt({hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}));
+ put(date,fmt({calendar:'gregory',weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+ if(h)try{put(h,new Intl.DateTimeFormat('ar-OM-u-ca-islamic-umalqura',{timeZone:'Asia/Muscat',day:'numeric',month:'long',year:'numeric'}).format(now))}catch{put(h,'—')}
 }
 function awWeather(){
  const el=document.getElementById('awWeather');if(!el)return;
@@ -87,15 +88,21 @@ function awInit(){
  if(document.getElementById('awUtility'))return;
  const top=document.querySelector('header.topbar');if(!top)return;
  const bar=document.createElement('section');bar.id='awUtility';bar.className='aw-utility';bar.dir='rtl';
- bar.innerHTML='<button type="button" id="awHome" aria-label="الرئيسية">⌂</button>'+
+ bar.innerHTML='<div class="aw-status-line" aria-label="الوقت والتاريخ وإعدادات العرض">'+
+ '<div class="aw-datetime"><div class="aw-date-item aw-hijri"><small>هجري</small><strong id="awHijri"></strong></div>'+
+ '<div class="aw-time-item" aria-label="توقيت سلطنة عُمان"><span aria-hidden="true">🕒</span><strong id="awTime"></strong></div>'+
+ '<button id="awCalendarOpen" class="aw-date-item aw-gregory" type="button" title="فتح التقويم"><small>ميلادي</small><strong id="awDate"></strong></button></div>'+
+ '<div id="awPresenceSlot" class="aw-status-slot"></div><div id="awLanguageSlot" class="aw-status-slot"></div><div id="awWidthSlot" class="aw-status-slot"></div></div>'+
+ '<div class="aw-search-tools"><button type="button" id="awHome" aria-label="الرئيسية">⌂</button>'+
  '<form id="awSearchForm" class="aw-search"><button type="submit" aria-label="بحث">⌕</button>'+
  '<input id="awSearchInput" type="search" placeholder="ابحث في أكاديمية آفاق التعليمية الشاملة...">'+
  '<div id="awSearchResults" class="aw-search-results" hidden></div></form>'+
- '<div class="aw-datetime"><span>🕒 <strong id="awTime"></strong></span>'+
- '<button id="awCalendarOpen" type="button">📅 <span id="awDate"></span></button>'+
- '<small>هجري: <span id="awHijri"></span></small></div>'+
- '<div id="awWeather" class="aw-weather"><span>🌤️ الطقس المباشر</span></div>';
+ '<div id="awWeather" class="aw-weather"><span>🌤️ الطقس المباشر</span></div></div>';
  top.before(bar);
+ // Move already-mounted controls, preserving their listeners, values and authenticated states.
+ for(const [id,slot] of [['afaq130-online-bar','awPresenceSlot'],['afaqLanguagePicker','awLanguageSlot'],['afaqPageWidthToggle','awWidthSlot']]){
+  const node=document.getElementById(id);if(node)document.getElementById(slot).append(node);
+ }
  const modal=document.createElement('dialog');modal.id='awCalendarDialog';modal.className='aw-calendar-dialog';
  modal.innerHTML='<button id="awClose" type="button" class="aw-close">×</button><div id="awCalendar"></div>';
  document.body.appendChild(modal);
@@ -115,6 +122,6 @@ function awInit(){
  document.getElementById('awSearchForm').addEventListener('submit',ev=>{
   ev.preventDefault();const hits=awSearch();if(hits.length===1)route(hits[0][1]);
  });
- awDates();awWeather();window.setInterval(awDates,45000);window.setInterval(awWeather,30000);
+ awDates();awWeather();window.setInterval(awDates,1000);window.setInterval(awWeather,30000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',awInit);else awInit();
