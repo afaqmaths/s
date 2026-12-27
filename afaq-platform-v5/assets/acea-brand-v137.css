@@ -36,3 +36,8 @@
 html[data-afaq-language]:not([data-afaq-language="ar"]) .acea-official-identity .acea-original-ar,html[data-afaq-language]:not([data-afaq-language="ar"]) .acea-full-identity .acea-motto-original-ar{display:block}
 .acea-full-identity .acea-motto-en{font:600 clamp(12px,1.35vw,17px)/1.5 system-ui,Arial,sans-serif;color:#f5dcaa;margin:3px auto 0!important}
 html[data-afaq-language="en"] .acea-official-identity .acea-full-english,html[data-afaq-language="en"] .acea-full-identity .acea-motto-en{display:none}
+
+/* V146: the academy's eight-letter monogram in the primary identity panel. */
+.acea-full-identity .acea-identity-mark{display:inline-flex;align-items:center;justify-content:center;gap:9px;vertical-align:middle;padding:4px 11px 4px 5px}
+.acea-full-identity .acea-identity-mark .acea-identity-logo{display:block;width:48px;height:48px;flex:none;object-fit:contain;border-radius:10px;box-shadow:0 2px 9px #071b3f60}
+@media(max-width:480px){.acea-full-identity .acea-identity-mark{gap:6px;padding:3px 8px 3px 4px}.acea-full-identity .acea-identity-mark .acea-identity-logo{width:36px;height:36px}}

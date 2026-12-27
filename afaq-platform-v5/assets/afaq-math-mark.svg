@@ -1,8 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Afaq Comprehensive Educational Academy">
-<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#234baa"/><stop offset="1" stop-color="#119f9c"/></linearGradient></defs>
-<rect x="2" y="2" width="124" height="124" rx="29" fill="url(#b)"/>
-<circle cx="93" cy="36" r="17" fill="#b9f7ed" opacity=".22"/>
-<path d="M28 33h72M28 96h72" stroke="#b7ebeb" opacity=".38" stroke-width="3" stroke-linecap="round"/>
-<path d="M86 28H44L62 62 44 100h44" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>
-<circle cx="99" cy="93" r="7" fill="#ffd16e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">ACEA-DESE · Afaq Comprehensive Educational Academy for Digital Excellence and Smart Education</title>
+  <desc id="desc">Eight-letter academy monogram: ACEA above DESE, with a golden open-book horizon on a deep blue and teal field.</desc>
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#112a52"/>
+      <stop offset=".55" stop-color="#16476b"/>
+      <stop offset="1" stop-color="#087e79"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1b2"/>
+      <stop offset=".48" stop-color="#f5d16f"/>
+      <stop offset="1" stop-color="#c99a37"/>
+    </linearGradient>
+  </defs>
+  <rect x="2.5" y="2.5" width="123" height="123" rx="24" fill="url(#field)" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M19 17H109" stroke="#fff2bd" stroke-opacity=".2" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- ACEA — individually constructed geometric letterforms for resolution-independent clarity. -->
+  <g fill="none" stroke="#fff8e6" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 52 26 29 35 52M20.5 43H31.5"/>
+    <path d="M60 33C57 29 54 29 51 29C45 29 41.5 34 41.5 40.5S45 52 51 52C54.5 52 57.5 51 60 48"/>
+    <path d="M85 29H68V52H85M68 40.5H81"/>
+    <path d="M93 52 102 29 111 52M96.5 43H107.5"/>
+  </g>
+  <!-- Golden open-book / rising horizon divider. -->
+  <path d="M17 63H49Q57 63 64 68Q71 63 79 63H111" fill="none" stroke="url(#gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- DESE — second row, balanced against the upper lettering. -->
+  <g fill="none" stroke="url(#gold)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 77H25C31.5 77 35 82 35 88.5S31.5 100 25 100H17Z"/>
+    <path d="M60 77H43V100H60M43 88.5H56"/>
+    <path d="M85 80C82.5 77.5 79.5 76.5 76.5 77C72 77 68 79.5 68 83.5C68 91 85 85.5 85 93.5C85 97.5 81 100 76.5 100C73 100 69.5 98.5 67 96"/>
+    <path d="M111 77H94V100H111M94 88.5H107"/>
+  </g>
+  <path d="M42 112H86" stroke="#e8bd62" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
 </svg>

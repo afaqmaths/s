@@ -67,7 +67,7 @@ function themeBlock(id,override=null){
 /* Two synchronized images on the academy homepage; educational photo and the academy mark for the national introduction. */
 Object.assign(themes,{arabic:['اللغة العربية','#60415e','#b07991',['القراءة','النحو','الأدب','البلاغة']],social:['الدراسات الاجتماعية','#20594c','#549d7b',['التاريخ','الجغرافيا','المواطنة']],life:['المهارات الحياتية','#315d45','#70a274',['الصحة','البيئة','المهارات الشخصية']],music:['المهارات الموسيقية','#68457a','#ad85bd',['♫','الإيقاع','الأناشيد']],sport:['الرياضة المدرسية','#215b75','#55a1a9',['اللياقة','الألعاب الرياضية']]});
 const HOME_INTRO_DEFAULT='assets/afaq-classroom-intro-v145.webp';
-const HOME_INTRO_MARK='assets/afaq-math-mark.svg?v=20261220-brand-v129';
+const HOME_INTRO_MARK='assets/afaq-math-mark.svg?v=146';
 const HOME_INTRO_TITLE='أكاديمية آفاق التعليمية الشاملة';
 const HOME_INTRO_FULL_TITLE='أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي';
 const homeIntroCustom=cfg=>https(cfg.home_intro_image_v145);
