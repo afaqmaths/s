@@ -415,3 +415,81 @@
  .hub-home .honor-layout-v160 .honor-heading-message{grid-template-columns:1fr;gap:4px}
  .hub-home .honor-layout-v160 .honor-academy-motto,.hub-home .honor-layout-v160 .honor-heading-message p{text-align:center!important}
 }
+
+
+/* V161 — Arabic and English wings with a single golden star and larger matching seals. */
+.hub-home .honor-layout-v161 .honor-head{
+ padding:15px clamp(8px,1.3vw,24px) 12px!important;gap:10px!important;
+ background:radial-gradient(ellipse at 50% 45%,#235e8d 0,transparent 60%),linear-gradient(110deg,#102d56,#174d7a 50%,#102d56)!important
+}
+.hub-home .honor-layout-v161 .honor-brand-row{
+ grid-template-columns:clamp(72px,10vw,158px) minmax(0,1fr) clamp(88px,8.5vw,125px) minmax(0,1fr) clamp(72px,10vw,158px);
+ gap:clamp(7px,1.05vw,17px);align-items:center
+}
+.hub-home .honor-layout-v161 .honor-academy-emblem{max-width:158px;box-shadow:0 0 0 4px #e8bc6229,0 0 27px #e8bc6270,inset 0 0 8px #f7d991}
+.hub-home .honor-layout-v161 .honor-language{
+ display:grid;justify-items:center;align-content:start;align-self:stretch;min-width:0;gap:4px;padding-top:5px;text-align:center;line-height:1.4;color:#fffdf5
+}
+.hub-home .honor-layout-v161 .honor-language .honor-main-title{
+ display:block!important;font-size:clamp(26px,2.25vw,37px)!important;font-weight:950!important;line-height:1.22!important;
+ margin:0!important;color:#ffe3a2!important;text-align:center
+}
+.hub-home .honor-layout-v161 .honor-language .honor-academy-name{
+ font-size:clamp(21px,1.75vw,27px)!important;line-height:1.42;font-weight:850;overflow-wrap:normal
+}
+.hub-home .honor-layout-v161 .honor-language .honor-academy-specialty{
+ font-size:clamp(17px,1.34vw,22px)!important;line-height:1.38;color:#e4effb;font-weight:750;overflow-wrap:normal
+}
+.hub-home .honor-layout-v161 .honor-language-en{font-family:Arial,Tahoma,sans-serif}
+.hub-home .honor-layout-v161 .honor-language-en .honor-academy-name{font-size:clamp(18px,1.48vw,24px)!important}
+.hub-home .honor-layout-v161 .honor-language-en .honor-academy-specialty{font-size:clamp(16px,1.22vw,20px)!important}
+.hub-home .honor-layout-v161 .honor-star-center{display:grid;justify-items:center;align-items:center;gap:3px;min-width:0}
+.hub-home .honor-layout-v161 .honor-gold-star{
+ position:relative;display:grid;place-items:center;isolation:isolate;
+ width:clamp(84px,8.5vw,125px);aspect-ratio:1;filter:drop-shadow(0 0 9px #ffdb7f88)
+}
+.hub-home .honor-layout-v161 .honor-gold-star:before,.hub-home .honor-layout-v161 .honor-gold-star:after{
+ content:"";position:absolute;inset:0;clip-path:polygon(50% 0%,61% 33%,97% 35%,69% 57%,79% 93%,50% 72%,21% 93%,31% 57%,3% 35%,39% 33%);
+ background:linear-gradient(145deg,#fff2ac 0%,#eab94c 48%,#987125 100%);z-index:-2
+}
+.hub-home .honor-layout-v161 .honor-gold-star:after{inset:5px;background:linear-gradient(150deg,#fffbe0,#f7db8f 45%,#dca944 100%);z-index:-1}
+.hub-home .honor-layout-v161 .honor-gold-star>span{font-size:clamp(21px,1.8vw,28px);font-weight:950;color:#59380b;line-height:1.1;transform:translateY(1px)}
+.hub-home .honor-layout-v161 .honor-brand-acronym{
+ font:950 clamp(16px,1.35vw,22px)/1.2 Arial,Tahoma,sans-serif;color:#ffe39c;letter-spacing:.025em;white-space:nowrap
+}
+.hub-home .honor-layout-v161 .honor-heading-message{
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ gap:8px 12px;align-items:center;padding-top:8px!important
+}
+.hub-home .honor-layout-v161 .honor-heading-message .honor-pride-line{
+ margin:0;color:#ffe3a2;font-size:clamp(19px,1.5vw,24px)!important;
+ font-weight:950;text-align:center;line-height:1.4;white-space:nowrap
+}
+.hub-home .honor-layout-v161 .honor-heading-message .honor-academy-motto{font-size:clamp(17px,1.25vw,21px)!important;text-align:right!important}
+.hub-home .honor-layout-v161 .honor-heading-message p{font-size:clamp(17px,1.25vw,21px)!important;text-align:left!important}
+@media(max-width:930px){
+ .hub-home .honor-layout-v161 .honor-brand-row{grid-template-columns:clamp(64px,9vw,92px) minmax(0,1fr) 88px minmax(0,1fr) clamp(64px,9vw,92px);gap:7px}
+ .hub-home .honor-layout-v161 .honor-language .honor-main-title{font-size:26px!important}
+ .hub-home .honor-layout-v161 .honor-language .honor-academy-name{font-size:20px!important}
+ .hub-home .honor-layout-v161 .honor-language-en .honor-academy-name{font-size:18px!important}
+ .hub-home .honor-layout-v161 .honor-language .honor-academy-specialty{font-size:17px!important}
+ .hub-home .honor-layout-v161 .honor-heading-message .honor-academy-motto,.hub-home .honor-layout-v161 .honor-heading-message p{font-size:17px!important}
+}
+@media(max-width:700px){
+ .hub-home .honor-layout-v161 .honor-brand-row{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"logoRight star logoLeft" "arabic arabic arabic" "english english english";
+  align-items:center;gap:7px 5px
+ }
+ .hub-home .honor-layout-v161 .honor-emblem-right{grid-area:logoRight}
+ .hub-home .honor-layout-v161 .honor-emblem-left{grid-area:logoLeft}
+ .hub-home .honor-layout-v161 .honor-academy-emblem{width:clamp(74px,18vw,100px)!important}
+ .hub-home .honor-layout-v161 .honor-star-center{grid-area:star}
+ .hub-home .honor-layout-v161 .honor-language-ar{grid-area:arabic;border-top:1px solid #efd49340;padding-top:6px}
+ .hub-home .honor-layout-v161 .honor-language-en{grid-area:english;padding-top:5px;border-top:1px solid #efd49330}
+ .hub-home .honor-layout-v161 .honor-language .honor-main-title{font-size:25px!important}
+ .hub-home .honor-layout-v161 .honor-language .honor-academy-name{font-size:21px!important}
+ .hub-home .honor-layout-v161 .honor-language .honor-academy-specialty{font-size:17px!important}
+ .hub-home .honor-layout-v161 .honor-heading-message{grid-template-columns:1fr;gap:4px}
+ .hub-home .honor-layout-v161 .honor-heading-message .honor-pride-line{grid-row:1}
+ .hub-home .honor-layout-v161 .honor-heading-message .honor-academy-motto,.hub-home .honor-layout-v161 .honor-heading-message p{text-align:center!important}
+}
