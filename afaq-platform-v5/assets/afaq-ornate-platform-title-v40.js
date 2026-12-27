@@ -19,7 +19,7 @@ function headingMarkup(){
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--br" aria-hidden="true">❧</span>'+
  '<span class="afaq-gilded-ornament afaq-gilded-ornament--bl" aria-hidden="true">❧</span>'+
  '<div class="acea-banner-top" translate="no">'+
- '<img class="acea-banner-emblem" src="assets/afaq-math-mark.svg?v=148" alt="شعار أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي" width="112" height="112">'+
+ '<img class="acea-banner-emblem" src="assets/afaq-math-mark.svg?v=149" alt="شعار أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي" width="112" height="112">'+
  '<div class="acea-banner-primary"><h1 class="acea-full-title acea-banner-title" lang="ar" dir="rtl">'+esc(titleAr)+'</h1><p class="acea-banner-motto" lang="ar" dir="rtl">'+esc(mottoAr)+'</p></div></div>'+
  '<div class="afaq-gilded-motion" aria-hidden="true" translate="no">'+
  '<div class="afaq-gilded-celestial" aria-hidden="true">'+
