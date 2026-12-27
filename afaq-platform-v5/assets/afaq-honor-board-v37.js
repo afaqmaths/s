@@ -6,9 +6,13 @@ const C=['academic','a_plus','rising','afaq','noor','math_club'];
 const icons=['🏅','🌟','🚀','🏆','💻','🔢'];
 const labels=['المتفوقون دراسيًا','المتفوقون في A+','النجوم الصاعدون','المتفوقون في منصة آفاق','المتفوقون في منصة نور','النجوم البارزون في جماعة الرياضيات'];
 const descriptions=['تفوق دراسي وتحصيل متميز','المشاركة والتفاعل الإيجابي','الإصرار والتقدم المستمر','إنجازات وتحديات أكاديمية آفاق التعليمية الشاملة','الواجبات والتعلم في منصة نور','المبادرات والابتكار الرياضي'];
-const stateHonor={settings:{title:'لوحة الشرف — نجوم آفاق الرياضيات',subtitle:'نحتفي بالتميز والعطاء',image_url:''},categories:[],entries:[],admin:[],loaded:false,loading:false,working:false,error:'',message:'',selected:'academic',editing:null,automatic:{academic:[],a_plus:[]},automaticCounts:{},visibility:{mode:'hidden',allowed:false},serverOffset:0,publicLoaded:false};
+const HONOR_TITLE='لوحة الشرف — نجوم أكاديمية آفاق التعليمية الشاملة',HONOR_SUBTITLE='نحتفي بالتميز العلمي والسلوكي والمبادرة والابتكار';
+const stateHonor={settings:{title:HONOR_TITLE,subtitle:HONOR_SUBTITLE,image_url:''},categories:[],entries:[],admin:[],loaded:false,loading:false,working:false,error:'',message:'',selected:'academic',editing:null,automatic:{academic:[],a_plus:[]},automaticCounts:{},visibility:{mode:'hidden',allowed:false},serverOffset:0,publicLoaded:false};
 const openCategories=new Set();
-const PREVIEW_LIMIT=6;
+const PREVIEW_LIMIT=6,EMPTY_SLOTS=5;
+/* Migrate the old stock wording without overriding supervisor-authored titles or descriptions. */
+const honorTitle=()=>!stateHonor.settings.title||stateHonor.settings.title==='لوحة الشرف — نجوم آفاق الرياضيات'?HONOR_TITLE:stateHonor.settings.title;
+const honorSubtitle=()=>{const s=String(stateHonor.settings.subtitle||'');return !s||['نحتفي بالتميز والعطاء','نحتفي بالتميز العلمي والسلوكي والمبادرة والإبداع','نحتفي بالتميز العلمي والسلوكي والمبادرة والابتكار'].includes(s.replace(/[\u064B-\u065F\u0670]/g,''))?HONOR_SUBTITLE:s;};
 /* Preserve supervisor-authored custom descriptions; expand the original stock descriptions. */
 const honorBriefs=[
  'نكرّم الطلاب المتميزين في التحصيل الدراسي والفهم والتطبيق وحل المسائل الرياضية.',
@@ -69,33 +73,38 @@ function honorList(arr){
   return '<li><span class="honor-preview-rank" title="'+(Number.isInteger(s.rank)&&s.rank>0?'المركز الفعلي':'ترتيب العرض')+'">'+e(rank)+'</span><strong>'+e(s.student_name)+'</strong></li>';
  }).join('')+'</ol>';
 }
+function honorVacancy(index){
+ return '<article class="honor-person honor-vacancy" aria-label="بطاقة شاغرة '+(index+1)+'"><div class="honor-vacancy-symbol" aria-hidden="true">☆</div><strong>مكان شاغر</strong><p>بانتظار اعتماد طالب للتكريم</p></article>';
+}
 function board(){
  const allowed=openNow(),v=stateHonor.visibility;
  const sets=C.map((code,i)=>({code,i,c:category(code),arr:publicHonorStudents(code,allowed)}));
- const hasEntries=allowed&&sets.some(x=>x.arr.length);
- return '<section class="afaq-honor-board honor-layout-v158" dir="rtl" aria-label="لوحة الشرف لطلاب أكاديمية آفاق التعليمية الشاملة">'+
- '<header class="honor-head"><div class="honor-head-image">'+portrait(stateHonor.settings.image_url,'شعار لوحة الشرف')+'</div>'+
- '<div><span>طلاب نفخر بهم</span><h2>'+e(stateHonor.settings.title)+'</h2><p>'+e(stateHonor.settings.subtitle||'')+'</p></div>'+
+ return '<section class="afaq-honor-board honor-layout-v158 honor-layout-v159" dir="rtl" aria-label="لوحة الشرف لطلاب أكاديمية آفاق التعليمية الشاملة">'+
+ '<header class="honor-head">'+
+ '<div class="honor-head-image honor-academy-emblem"><img src="assets/afaq-math-mark.svg?v=153" alt="شعار أكاديمية آفاق التعليمية الشاملة" width="100" height="100"></div>'+
+ '<div class="honor-heading-main"><h2>'+e(honorTitle())+'</h2><div class="honor-heading-meta"><span>طلاب نفخر بهم</span><b lang="en" dir="ltr">ACEA-DESE</b></div></div>'+
+ '<div class="honor-heading-message"><p>'+e(honorSubtitle())+'</p><span class="honor-academy-motto">تعليم شامل، ابتكار مستدام، مستقبل ذكي</span></div>'+
+ (https(stateHonor.settings.image_url)?'<div class="honor-head-image honor-custom-emblem">'+portrait(stateHonor.settings.image_url,'صورة لوحة الشرف المعتمدة')+'</div>':'')+
  (supervisor()?'<button type="button" data-honor-admin>⚙️ إدارة لوحة الشرف والأذونات</button>':'')+'</header>'+
- (allowed?'<div class="honor-controls">'+(hasEntries?'<button type="button" data-honor-toggle-all="open">فتح جميع الخانات</button><button type="button" data-honor-toggle-all="close">طي جميع الخانات</button>':'')+
+ (allowed?'<div class="honor-controls"><button type="button" data-honor-toggle-all="open">فتح جميع الخانات</button><button type="button" data-honor-toggle-all="close">طي جميع الخانات</button>'+
  '<small>'+(v.mode==='scheduled'?'متاحة حتى '+e(omanDate(v.public_until))+' بتوقيت السلطنة':'العرض متاح')+'</small></div>':
  '<p class="honor-closed honor-board-status" role="status">'+(!stateHonor.publicLoaded?'جارٍ التحقق من إذن العرض…':'عرض أسماء الطلاب غير متاح حاليًا؛ يحدد المشرف فترة الإتاحة.')+'</p>')+
  '<div class="honor-six">'+sets.map(({code,i,c,arr})=>{
-  const busy=openCategories.has(code)&&allowed&&arr.length>0;
+  const expanded=openCategories.has(code)&&allowed;
+  const openLabel='عرض بطاقات المتفوقين ('+arr.length+')';
   return '<article class="honor-category honor-preview-tile honor-theme-'+(i+1)+'" data-honor-tile="'+code+'">'+
    '<header class="honor-tile-head"><span class="honor-fold-icon" aria-hidden="true">'+icons[i]+'</span><div><h3>'+e(c.title)+'</h3><p>'+e(honorBrief(c,i))+'</p></div></header>'+
-   (allowed?(arr.length?honorList(arr)+
-    '<button type="button" class="honor-preview-toggle" data-honor-fold="'+code+'" aria-expanded="'+(busy?'true':'false')+'" aria-controls="honor-panel-'+code+'" data-honor-open-label="'+e(arr.length>PREVIEW_LIMIT?'عرض بقية المتفوقين ('+(arr.length-PREVIEW_LIMIT)+')':'عرض بطاقات المتفوقين ('+arr.length+')')+'"><span class="honor-toggle-label">'+
-    e(busy?'طي بطاقات المتفوقين':(arr.length>PREVIEW_LIMIT?'عرض بقية المتفوقين ('+(arr.length-PREVIEW_LIMIT)+')':'عرض بطاقات المتفوقين ('+arr.length+')'))+
-    '</span><span class="honor-fold-arrow" aria-hidden="true">⌄</span></button>':
-    '<p class="honor-category-empty">لا توجد أسماء معتمدة للنشر في هذه الفئة حاليًا.</p>'):'')+
+   (allowed?(arr.length?honorList(arr):'<p class="honor-category-empty">لا توجد أسماء معتمدة للنشر حاليًا.</p>')+
+    '<button type="button" class="honor-preview-toggle" data-honor-fold="'+code+'" aria-expanded="'+String(expanded)+'" aria-controls="honor-panel-'+code+'" data-honor-open-label="'+e(openLabel)+'"><span class="honor-toggle-label">'+
+    e(expanded?'طي بطاقات المتفوقين':openLabel)+
+    '</span><span class="honor-fold-arrow" aria-hidden="true">⌄</span></button>':'')+
    '</article>';
  }).join('')+'</div>'+
- (hasEntries?'<div class="honor-expanded-list">'+sets.filter(({arr})=>arr.length).map(({code,i,c,arr})=>{
-  const expanded=openCategories.has(code);
+ (allowed?'<div class="honor-expanded-list">'+sets.map(({code,i,c,arr})=>{
+  const expanded=openCategories.has(code),vacancies=Math.max(0,EMPTY_SLOTS-arr.length);
   return '<section class="honor-expanded-panel honor-theme-'+(i+1)+'" id="honor-panel-'+code+'" data-honor-panel="'+code+'" aria-label="'+e(c.title)+'"'+(expanded?'':' hidden')+'>'+
-   '<header class="honor-expanded-head"><h3>'+icons[i]+' '+e(c.title)+' <span>('+arr.length+')</span></h3><button type="button" data-honor-close="'+code+'">طي الخانة ×</button></header>'+
-   '<div class="honor-people">'+arr.map(studentCard).join('')+'</div></section>';
+   '<header class="honor-expanded-head"><h3>'+icons[i]+' '+e(c.title)+' <span>('+arr.length+')</span></h3><button type="button" data-honor-close="'+code+'">طي بطاقات المتفوقين ×</button></header>'+
+   '<div class="honor-people">'+arr.map(studentCard).join('')+Array.from({length:vacancies},(_,index)=>honorVacancy(index)).join('')+'</div></section>';
  }).join('')+'</div>':'')+
  '<p class="honor-consent-public">تُنشر بيانات الطلاب وصورهم وكلماتهم بعد اعتماد المشرف وتوثيق موافقة ولي الأمر، خلال فترة الإتاحة.</p></section>';
 }
@@ -119,8 +128,8 @@ function adminForm(){
  const optionList=C.map(v=>'<option value="'+v+'"'+((current?.category_code||code)===v?' selected':'')+'>'+e(category(v).title)+'</option>').join('');
  return '<div class="honor-admin-forms">'+
  '<form class="honor-form" id="honorSettings"><h3>عنوان لوحة الشرف والصورة المجاورة له</h3>'+
- '<label>عنوان اللوحة<input name="title" type="text" required maxlength="140" value="'+e(s.title)+'"></label>'+
- '<label>وصف اللوحة<textarea name="subtitle" maxlength="300">'+e(s.subtitle)+'</textarea></label>'+
+ '<label>عنوان اللوحة<input name="title" type="text" required maxlength="140" value="'+e(honorTitle())+'"></label>'+
+ '<label>وصف اللوحة<textarea name="subtitle" maxlength="300">'+e(honorSubtitle())+'</textarea></label>'+
  imageFields({...s,image_url:s.image_url})+
  '<button type="submit" class="honor-save">حفظ عنوان وصورة لوحة الشرف</button></form>'+
  '<form class="honor-form" id="honorStudent"><h3>'+(current?'تعديل بيانات الطالب':'إضافة طالب مكرم')+'</h3>'+

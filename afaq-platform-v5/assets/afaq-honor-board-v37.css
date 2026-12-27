@@ -260,3 +260,78 @@
  .hub-home .honor-layout-v158 .honor-head{flex-wrap:wrap}
 }
 @media(max-width:420px){.hub-home .honor-layout-v158 .honor-preview-names{grid-template-columns:1fr}}
+
+
+/* V159 — Academy identity, clear type, and uniform expandable honor categories. */
+.hub-home .honor-layout-v159 .honor-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:wrap;gap:12px 18px!important;padding:14px 18px!important
+}
+.hub-home .honor-layout-v159 .honor-academy-emblem{
+ flex:0 0 clamp(76px,6.1vw,110px)!important;width:clamp(76px,6.1vw,110px)!important;height:clamp(76px,6.1vw,110px)!important;
+ border-radius:50%;background:radial-gradient(circle,#fff 45%,#fff1bf 100%);border:2px solid #f5d284;
+ box-shadow:0 0 16px #eac77499;overflow:hidden
+}
+.hub-home .honor-layout-v159 .honor-academy-emblem img{width:100%;height:100%;object-fit:contain}
+.hub-home .honor-layout-v159 .honor-heading-main{flex:1 1 390px!important;min-width:0}
+.hub-home .honor-layout-v159 .honor-head h2{
+ font-size:clamp(27px,2.45vw,38px)!important;line-height:1.35!important;margin:0 0 4px!important
+}
+.hub-home .honor-layout-v159 .honor-heading-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px}
+.hub-home .honor-layout-v159 .honor-heading-meta>span{color:#ffe2a4;font-size:22px!important;font-weight:900;line-height:1.45}
+.hub-home .honor-layout-v159 .honor-heading-meta>b{color:#fff;font-size:21px!important;font-weight:850;letter-spacing:.035em}
+.hub-home .honor-layout-v159 .honor-heading-message{
+ flex:0 1 390px;min-width:0;text-align:left;align-self:center;margin-inline-start:auto
+}
+.hub-home .honor-layout-v159 .honor-heading-message p{
+ color:#fffdf5!important;font-size:clamp(21px,1.55vw,25px)!important;line-height:1.5!important;font-weight:800!important;margin:0!important
+}
+.hub-home .honor-layout-v159 .honor-academy-motto{
+ color:#ffe0a0;font-size:19px!important;line-height:1.6;font-weight:850
+}
+.hub-home .honor-layout-v159 .honor-custom-emblem{flex:0 0 64px;width:64px;height:64px}
+.hub-home .honor-layout-v159 .honor-head>button[data-honor-admin]{flex:0 0 auto;margin-inline-start:auto}
+.hub-home .honor-layout-v159 .honor-controls button,.hub-home .honor-layout-v159 .honor-controls small{font-size:17px!important}
+.hub-home .honor-layout-v159 .honor-tile-head h3{font-size:clamp(21px,1.6vw,25px)!important;line-height:1.4!important}
+.hub-home .honor-layout-v159 .honor-tile-head p{font-size:20px!important;line-height:1.55!important}
+.hub-home .honor-layout-v159 .honor-preview-names{grid-template-columns:1fr;gap:4px}
+.hub-home .honor-layout-v159 .honor-preview-names li{padding:4px 7px;gap:7px}
+.hub-home .honor-layout-v159 .honor-preview-names li>strong{font-size:21px!important;line-height:1.45!important}
+.hub-home .honor-layout-v159 .honor-preview-rank{font-size:17px!important;min-width:26px;height:26px}
+.hub-home .honor-layout-v159 .honor-preview-toggle{
+ font-size:18px!important;min-height:43px;line-height:1.4!important;padding:8px 10px;text-align:right
+}
+.hub-home .honor-layout-v159 .honor-category-empty{font-size:18px!important;line-height:1.5!important;margin:3px 0!important}
+.hub-home .honor-layout-v159 .honor-expanded-head h3{font-size:23px!important}
+.hub-home .honor-layout-v159 .honor-expanded-head button{font-size:17px!important}
+.hub-home .honor-layout-v159 .honor-person>strong{font-size:22px!important;line-height:1.5!important}
+.hub-home .honor-layout-v159 .honor-person>p,.hub-home .honor-layout-v159 .honor-quote span{font-size:19px!important;line-height:1.6!important}
+.hub-home .honor-layout-v159 .honor-quote b,.hub-home .honor-layout-v159 .honor-card-actions button{font-size:17px!important}
+.hub-home .honor-layout-v159 .honor-avatar-caption{font-size:15px!important}
+.hub-home .honor-layout-v159 .honor-consent-public{font-size:17px!important}
+.hub-home .honor-layout-v159 .honor-vacancy{
+ display:flex;justify-content:center;gap:6px;min-height:138px;border:2px dashed var(--honor-rim);
+ background:#ffffff85!important;box-shadow:none;align-self:stretch;padding:12px
+}
+.hub-home .honor-layout-v159 .honor-vacancy-symbol{
+ display:grid;place-items:center;width:46px;height:46px;margin:0 auto;color:var(--honor-ink);font-size:37px;
+ border:1px solid var(--honor-rim);border-radius:50%;background:var(--honor-bg);line-height:1
+}
+.hub-home .honor-layout-v159 .honor-vacancy>strong{color:var(--honor-ink)!important;font-size:20px!important}
+.hub-home .honor-layout-v159 .honor-vacancy>p{font-size:17px!important;color:#526676!important}
+@media(min-width:1650px){.hub-home .honor-layout-v159 .honor-preview-names{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){
+ .hub-home .honor-layout-v159 .honor-heading-main{flex:1 1 65%!important}
+ .hub-home .honor-layout-v159 .honor-heading-message{flex:1 1 100%;text-align:left;margin:0}
+}
+@media(max-width:580px){
+ .hub-home .honor-layout-v159 .honor-head{gap:10px!important;padding:12px!important}
+ .hub-home .honor-layout-v159 .honor-academy-emblem{flex-basis:64px!important;width:64px!important;height:64px!important}
+ .hub-home .honor-layout-v159 .honor-heading-main{flex:1 1 60%!important}
+ .hub-home .honor-layout-v159 .honor-head h2{font-size:23px!important}
+ .hub-home .honor-layout-v159 .honor-heading-meta>span,.hub-home .honor-layout-v159 .honor-heading-meta>b{font-size:18px!important}
+ .hub-home .honor-layout-v159 .honor-heading-message p{font-size:20px!important}
+ .hub-home .honor-layout-v159 .honor-academy-motto{font-size:17px!important}
+ .hub-home .honor-layout-v159 .honor-tile-head p{font-size:19px!important}
+ .hub-home .honor-layout-v159 .honor-preview-names li>strong{font-size:20px!important}
+}
