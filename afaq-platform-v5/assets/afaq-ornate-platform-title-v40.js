@@ -32,7 +32,7 @@ function headingMarkup(){
  '<div class="afaq-gilded-impact" aria-hidden="true"></div>'+
  '<div class="afaq-gilded-motion" aria-label="'+esc(titleAr)+' — '+esc(titleEn)+'">'+
  '<h2 class="afaq-gilded-ar">'+esc(animatedTitle)+'</h2>'+
- '<span class="afaq-gilded-english acea-animated-mark" lang="en" dir="ltr" title="'+esc(titleEn)+'">ACEA</span>'+
+ '<span class="afaq-gilded-english acea-animated-mark" lang="en" dir="ltr" title="'+esc(titleEn)+'">ACEA-DESE</span>'+
  '</div>'+
  '<div class="afaq-gilded-bottom-label acea-full-identity"><h1 class="acea-full-title">'+esc(titleAr)+'</h1><span class="acea-full-english" lang="en" dir="ltr" translate="no">'+esc(titleEn)+'</span><p class="acea-motto">تعليم شامل، ابتكار مستدام، مستقبل ذكي</p></div>'+
  '</div>'+

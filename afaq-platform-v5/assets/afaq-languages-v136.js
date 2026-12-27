@@ -215,7 +215,7 @@ function choose(next,fromGesture=false){
  document.documentElement.lang=lang==='zh'?'zh-Hans':lang;
  document.documentElement.dataset.afaqLanguage=lang;
  // Localized full brand title for the main app tab, not a translation of user data.
- if(document.body?.matches('[data-afaq-width-page="index"]')){const titleRow=WORDS[0];document.title=titleRow[languages.findIndex(x=>x[0]===lang)]+' (ACEA)';}
+ if(document.body?.matches('[data-afaq-width-page="index"]')){const titleRow=WORDS[0];document.title=titleRow[languages.findIndex(x=>x[0]===lang)]+' (ACEA-DESE)';}
  // Keep the app's RTL layout and table column order intact. Individual translated text gets its reading direction.
  if(select){select.value=lang;select.setAttribute('aria-label',lang==='ar'?'اختر اللغة':(local('اختر اللغة',lang)||'Language'))}
  if(lang!=='ar')schedule(document.body);

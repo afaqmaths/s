@@ -1,4 +1,4 @@
-/* V138 — ACEA public live lessons and additional-class requests.
+/* V138 — ACEA-DESE public live lessons and additional-class requests.
    Uses the established supervisor content API and private support-ticket service.
    It never modifies the authenticated school-class schedule. */
 (function(){
@@ -120,7 +120,7 @@ document.addEventListener('submit',async e=>{
  try{
   if(f.id==='acea-live-request'){
    if(requestBusy)return;requestBusy=true;requestTicket='';requestNotice='';
-   const message=['طلب الاشتراك في الحصص الإضافية (ACEA)','الصف: '+data.grade,'المادة / الحصة: '+data.subject,'الموعد المفضل / التفاصيل: '+(data.details||'يُنسق لاحقًا')].join('\n');
+   const message=['طلب الاشتراك في الحصص الإضافية (ACEA-DESE)','الصف: '+data.grade,'المادة / الحصة: '+data.subject,'الموعد المفضل / التفاصيل: '+(data.details||'يُنسق لاحقًا')].join('\n');
    const r=await hubCall('support_submit',{kind:'support',sender:data.sender,contact_email:data.contact_email||'',message,visitor_id:hubVisitorKey()});
    if(!r.ticket)throw Error('تعذر تأكيد استلام الطلب . حاول مرة أخرى لاحقًا .');
    requestTicket=String(r.ticket);f.reset();selectedLesson='';

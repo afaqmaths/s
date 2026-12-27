@@ -17,3 +17,5 @@
 .acea-language-links a[aria-current="page"]{background:#183f65;color:#fff;border-color:#183f65}.acea-language-links a:hover{border-color:#bd962d;background:#fff6d7;color:#27445c}
 .acea-intl-footer{background:#e5edf4;color:#35536d;padding:20px 0;font-size:14px}.acea-intl-footer p{margin:3px 0 0}.acea-intl a:focus-visible{outline:3px solid #c99a32;outline-offset:4px}
 @media(max-width:800px){.acea-card-grid{grid-template-columns:1fr}.acea-intl-wrap{padding-inline:16px}.acea-intl-top{margin-bottom:24px}.acea-intl-hero{padding-bottom:30px}}
+
+.acea-wordmark strong,.acea-inline-mark{font-size:clamp(16px,3vw,23px);overflow-wrap:anywhere}
