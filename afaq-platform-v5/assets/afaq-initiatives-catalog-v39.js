@@ -248,7 +248,7 @@ window.afaqTeacherInitiativesFull=function(){return fullMarkup()};
 window.afaqTeacherInitiativesEducational=function(){
  return '<div class="afaq-teacher-initiatives" data-init99-educational="1" dir="rtl">'+
  '<header class="afaq-initiatives-main-heading"><h2>المبادرات التعليمية للأستاذ سعيد البريكي</h2><p>مبادرات الرياضيات العلمية والتفاعلية.</p></header>'+scientificBlock()+
- '<div class="init99-directory-link"><a class="outline" href="bader.html#bader-initiatives">دليل جميع مجالات المبادرات في بادر ↗</a></div></div>';
+ '<div class="init99-directory-link"><a class="outline" href="bader.html#bader-initiatives">دليل مبادراتي ↗</a></div></div>';
 };
 window.afaqTeacherInitiativesSummary=function(){
  const data=initState.publicLoaded?currentItems('scientific'):placeholders;

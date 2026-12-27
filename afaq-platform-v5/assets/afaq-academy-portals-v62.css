@@ -306,3 +306,13 @@ html.afaq-wide-v60 .academy-portal{max-width:none!important;width:100%!important
 #app .hub-home .academy101-fold #academy-subject-directory .academy-section-head{margin:0 0 8px!important;text-align:start}
 #app .hub-home .academy101-fold #academy-subject-directory h2{font-size:17px!important}
 @media(max-width:720px){#app .hub-home .academy101-fold-pair{grid-template-columns:1fr}#app .hub-home .academy101-fold .academy-journey-grid,#app .hub-home .academy101-family-links{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* V142: general personal initiatives entry; use live text instead of the old election image. */
+.hub-home .academy-home-carousel.academy-four-cards>.academy-bader-card{border-color:#e2bc67;background:linear-gradient(140deg,#152e54,#075759);color:#fff0ba;box-shadow:inset 0 0 0 2px #ffffff15;transition:box-shadow .2s,filter .2s}
+.hub-home .academy-home-carousel.academy-four-cards>.academy-bader-card:hover{box-shadow:inset 0 0 0 2px #fff0bc80,0 3px 12px #0c344b30;filter:brightness(1.1)}
+.academy-my-initiatives-mark{width:100%;height:100%;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.academy-my-initiatives-mark>strong{font:900 clamp(21px,3.2vw,40px)/1.15 Tahoma,Arial,sans-serif;color:#ffedaa;max-width:100%;overflow-wrap:anywhere;text-shadow:0 2px 4px #091d31}
+.academy-my-initiatives-mark>span[lang=en]{font:700 clamp(11px,1.25vw,17px)/1.2 system-ui,Arial,sans-serif;color:#fff;letter-spacing:.03em}
+.academy-my-initiatives-mark>.academy-my-initiatives-arrow{font-size:clamp(14px,1.7vw,22px);line-height:1;color:#ffdc83;margin-top:3px}
+
+html[data-afaq-language="en"] .academy-my-initiatives-mark>span[lang=en]{display:none}
