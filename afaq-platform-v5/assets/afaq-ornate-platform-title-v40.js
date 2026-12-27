@@ -39,8 +39,8 @@ function headingMarkup(){
  '</div>'+
  '<div class="afaq-gilded-blackhole" aria-hidden="true"><span></span></div>'+
  '<div class="afaq-gilded-impact" aria-hidden="true"></div>'+
- '<img class="acea150-scene-logo acea150-scene-logo--right" src="assets/afaq-math-mark.svg?v=149" alt="" width="360" height="360" draggable="false">'+
- '<img class="acea150-scene-logo acea150-scene-logo--left" src="assets/afaq-math-mark.svg?v=149" alt="" width="360" height="360" draggable="false">'+
+ '<img class="acea150-scene-logo acea150-scene-logo--right" src="assets/afaq-math-mark.svg?v=151" alt="" width="360" height="360" draggable="false">'+
+ '<img class="acea150-scene-logo acea150-scene-logo--left" src="assets/afaq-math-mark.svg?v=151" alt="" width="360" height="360" draggable="false">'+
  '</div>'+
  '<div class="acea-banner-localized"><p class="acea-banner-title">'+esc(titleAr)+'</p><p class="acea-banner-motto">'+esc(mottoAr)+'</p></div>'+
  '<div class="acea-banner-english" lang="en" dir="ltr" translate="no"><p class="acea-banner-title acea-full-english">'+esc(titleEn)+'</p><p class="acea-banner-motto">'+esc(mottoEn)+'</p></div>'+
