@@ -79,13 +79,22 @@ function honorVacancy(index){
 function board(){
  const allowed=openNow(),v=stateHonor.visibility;
  const sets=C.map((code,i)=>({code,i,c:category(code),arr:publicHonorStudents(code,allowed)}));
- return '<section class="afaq-honor-board honor-layout-v158 honor-layout-v159" dir="rtl" aria-label="لوحة الشرف لطلاب أكاديمية آفاق التعليمية الشاملة">'+
+ const title=honorTitle(),stockTitle=title===HONOR_TITLE;
+ const academyEmblem=(side,alt)=>'<div class="honor-head-image honor-academy-emblem honor-emblem-'+side+'"><img src="assets/afaq-math-mark.svg?v=153" alt="'+alt+'" width="124" height="124"></div>';
+ return '<section class="afaq-honor-board honor-layout-v158 honor-layout-v159 honor-layout-v160" dir="rtl" aria-label="لوحة الشرف لطلاب أكاديمية آفاق التعليمية الشاملة">'+
  '<header class="honor-head">'+
- '<div class="honor-head-image honor-academy-emblem"><img src="assets/afaq-math-mark.svg?v=153" alt="شعار أكاديمية آفاق التعليمية الشاملة" width="100" height="100"></div>'+
- '<div class="honor-heading-main"><h2>'+e(honorTitle())+'</h2><div class="honor-heading-meta"><span>طلاب نفخر بهم</span><b lang="en" dir="ltr">ACEA-DESE</b></div></div>'+
- '<div class="honor-heading-message"><p>'+e(honorSubtitle())+'</p><span class="honor-academy-motto">تعليم شامل، ابتكار مستدام، مستقبل ذكي</span></div>'+
+ '<div class="honor-brand-row">'+
+ academyEmblem('right','شعار أكاديمية آفاق التعليمية الشاملة')+
+ '<div class="honor-heading-main">'+
+ '<h2 class="honor-main-title">'+(stockTitle?'<span class="honor-title-label">لوحة الشرف</span> <span class="honor-stars-dome">نجوم</span> <span class="honor-title-academy">أكاديمية آفاق التعليمية الشاملة</span>':e(title))+'</h2>'+
+ (stockTitle?'<div class="honor-ar-brand">للتميز الرقمي والتعليم الذكي</div>':'')+
+ '<div class="honor-en-brand" lang="en" dir="ltr"><strong>ACEA-DESE</strong><span>Afaq Comprehensive Educational Academy</span><span>for Digital Excellence and Smart Education</span></div>'+
+ '<div class="honor-pride-line">طلاب نفخر بهم</div></div>'+
+ academyEmblem('left','')+'</div>'+
+ '<div class="honor-heading-message"><span class="honor-academy-motto">تعليم شامل، ابتكار مستدام، مستقبل ذكي</span><p>'+e(honorSubtitle())+'</p></div>'+
+ (https(stateHonor.settings.image_url)||supervisor()?'<div class="honor-heading-tools">'+
  (https(stateHonor.settings.image_url)?'<div class="honor-head-image honor-custom-emblem">'+portrait(stateHonor.settings.image_url,'صورة لوحة الشرف المعتمدة')+'</div>':'')+
- (supervisor()?'<button type="button" data-honor-admin>⚙️ إدارة لوحة الشرف والأذونات</button>':'')+'</header>'+
+ (supervisor()?'<button type="button" data-honor-admin>⚙️ إدارة لوحة الشرف والأذونات</button>':'')+'</div>':'')+'</header>'+
  (allowed?'<div class="honor-controls"><button type="button" data-honor-toggle-all="open">فتح جميع الخانات</button><button type="button" data-honor-toggle-all="close">طي جميع الخانات</button>'+
  '<small>'+(v.mode==='scheduled'?'متاحة حتى '+e(omanDate(v.public_until))+' بتوقيت السلطنة':'العرض متاح')+'</small></div>':
  '<p class="honor-closed honor-board-status" role="status">'+(!stateHonor.publicLoaded?'جارٍ التحقق من إذن العرض…':'عرض أسماء الطلاب غير متاح حاليًا؛ يحدد المشرف فترة الإتاحة.')+'</p>')+
