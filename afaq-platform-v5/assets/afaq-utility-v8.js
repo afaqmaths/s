@@ -28,7 +28,21 @@ function awSearch(){
  results.innerHTML=value?(found.length?found.map(([name,page])=>
   '<button type="button" data-aw-route="'+page+'">'+aeEsc(name)+'</button>').join(''):
   '<p>لا توجد نتيجة مطابقة.</p>'):'';
- results.hidden=!value;return found;
+ results.hidden=!value;if(value)awAlignSearchResults();return found;
+}
+// The results list is outside the horizontally scrollable toolbar so it cannot be clipped.
+function awAlignSearchResults(){
+ const results=document.getElementById('awSearchResults'),form=document.getElementById('awSearchForm'),
+ bar=document.getElementById('awUtility'),line=bar?.querySelector('.aw-status-line');
+ if(!results||results.hidden||!form||!bar||!line)return;
+ const f=form.getBoundingClientRect(),b=bar.getBoundingClientRect(),s=line.getBoundingClientRect();
+ const visibleLeft=Math.max(s.left,0),visibleRight=Math.min(s.right,document.documentElement.clientWidth);
+ if(f.right<=visibleLeft||f.left>=visibleRight){results.hidden=true;return}
+ const margin=6,available=Math.max(0,Math.min(b.right,document.documentElement.clientWidth)-Math.max(b.left,0)-2*margin);
+ if(available<100){results.hidden=true;return}
+ const w=Math.min(Math.max(230,f.width),available);
+ const left=Math.max(Math.max(b.left,0)+margin,Math.min(f.right-w,Math.min(b.right,document.documentElement.clientWidth)-w-margin));
+ results.style.width=w+'px';results.style.left=(left-b.left)+'px';
 }
 function awCalendar(){
  const today=new Date(),date=new Date(Date.UTC(today.getFullYear(),today.getMonth()+aw.month,1));
@@ -88,16 +102,17 @@ function awInit(){
  if(document.getElementById('awUtility'))return;
  const top=document.querySelector('header.topbar');if(!top)return;
  const bar=document.createElement('section');bar.id='awUtility';bar.className='aw-utility';bar.dir='rtl';
- bar.innerHTML='<div class="aw-status-line" aria-label="الوقت والتاريخ وإعدادات العرض">'+
+ bar.innerHTML='<div class="aw-status-line" aria-label="الوقت والتاريخ والمتصلون والطقس والبحث وإعدادات العرض">'+
  '<div class="aw-datetime"><div class="aw-date-item aw-hijri"><small>هجري</small><strong id="awHijri"></strong></div>'+
  '<div class="aw-time-item" aria-label="توقيت سلطنة عُمان"><span aria-hidden="true">🕒</span><strong id="awTime"></strong></div>'+
  '<button id="awCalendarOpen" class="aw-date-item aw-gregory" type="button" title="فتح التقويم"><small>ميلادي</small><strong id="awDate"></strong></button></div>'+
- '<div id="awPresenceSlot" class="aw-status-slot"></div><div id="awLanguageSlot" class="aw-status-slot"></div><div id="awWidthSlot" class="aw-status-slot"></div></div>'+
+ '<div id="awPresenceSlot" class="aw-status-slot"></div>'+
+ '<div id="awWeather" class="aw-weather"><span>🌤️ الطقس المباشر</span></div>'+
  '<div class="aw-search-tools"><button type="button" id="awHome" aria-label="الرئيسية">⌂</button>'+
  '<form id="awSearchForm" class="aw-search"><button type="submit" aria-label="بحث">⌕</button>'+
- '<input id="awSearchInput" type="search" placeholder="ابحث في أكاديمية آفاق التعليمية الشاملة...">'+
- '<div id="awSearchResults" class="aw-search-results" hidden></div></form>'+
- '<div id="awWeather" class="aw-weather"><span>🌤️ الطقس المباشر</span></div></div>';
+ '<input id="awSearchInput" type="search" aria-label="بحث الأكاديمية" placeholder="بحث الأكاديمية"></form></div>'+
+ '<div id="awLanguageSlot" class="aw-status-slot"></div><div id="awWidthSlot" class="aw-status-slot"></div></div>'+
+ '<div id="awSearchResults" class="aw-search-results" hidden></div>';
  top.before(bar);
  // Move already-mounted controls, preserving their listeners, values and authenticated states.
  for(const [id,slot] of [['afaq130-online-bar','awPresenceSlot'],['afaqLanguagePicker','awLanguageSlot'],['afaqPageWidthToggle','awWidthSlot']]){
@@ -116,11 +131,19 @@ function awInit(){
   aw.month+=Number(x.dataset.awMonth);document.getElementById('awCalendar').innerHTML=awCalendar();
  });
  document.getElementById('awSearchInput').addEventListener('input',awSearch);
+ bar.querySelector('.aw-status-line').addEventListener('scroll',awAlignSearchResults,{passive:true});
+ window.addEventListener('resize',awAlignSearchResults,{passive:true});
+ document.addEventListener('click',ev=>{
+  if(!ev.target.closest('#awSearchForm,#awSearchResults'))document.getElementById('awSearchResults').hidden=true;
+ });
+ document.getElementById('awSearchInput').addEventListener('keydown',ev=>{
+  if(ev.key==='Escape')document.getElementById('awSearchResults').hidden=true;
+ });
  document.getElementById('awSearchResults').addEventListener('click',ev=>{
   const x=ev.target.closest('[data-aw-route]');if(x){document.getElementById('awSearchResults').hidden=true;route(x.dataset.awRoute)}
  });
  document.getElementById('awSearchForm').addEventListener('submit',ev=>{
-  ev.preventDefault();const hits=awSearch();if(hits.length===1)route(hits[0][1]);
+  ev.preventDefault();const hits=awSearch();if(hits.length===1){document.getElementById('awSearchResults').hidden=true;route(hits[0][1])}
  });
  awDates();awWeather();window.setInterval(awDates,1000);window.setInterval(awWeather,30000);
 }

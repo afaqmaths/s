@@ -1,37 +1,35 @@
-/* V143 • the main-page information strip, in RTL reading order. */
-body[data-afaq-width-page="index"] #awUtility{display:flex!important;flex-direction:column;align-items:stretch!important;gap:5px!important;padding:6px clamp(8px,1.25vw,20px)!important}
-body[data-afaq-width-page="index"] .aw-status-line{width:100%;display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:clamp(6px,1vw,16px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;padding:3px 3px 6px;scrollbar-width:thin;scrollbar-color:#a2b9cc transparent;box-sizing:border-box}
-body[data-afaq-width-page="index"] .aw-status-line .aw-datetime{display:grid!important;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);flex:1 0 auto;flex-wrap:nowrap!important;order:0!important;gap:7px;font-size:13px;padding:0!important;min-height:39px;min-width:395px;white-space:nowrap}
-.aw-status-line .aw-date-item,.aw-status-line .aw-time-item{display:flex;flex-flow:row nowrap;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;white-space:nowrap!important;padding:7px 10px;border-radius:9px;background:#fff;color:#244a64;min-height:37px;border:1px solid #c6d9e7;font:700 13px/1.35 Tahoma,Arial,sans-serif}
-.aw-status-line .aw-date-item strong{font-size:13px;color:#214e70;font-weight:800}
-.aw-status-line .aw-date-item small{color:#58758d;font:700 11px/1.35 Tahoma,Arial,sans-serif}
+/* V144 • one compact, horizontally scrollable information and search toolbar. */
+body[data-afaq-width-page="index"] #awUtility{display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important;padding:5px clamp(6px,.65vw,12px)!important;min-height:0!important;position:relative}
+body[data-afaq-width-page="index"] .aw-status-line{width:100%;display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:clamp(5px,.5vw,10px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;padding:3px 2px 5px;scrollbar-width:thin;scrollbar-color:#a2b9cc transparent;box-sizing:border-box;font-size:16px;white-space:nowrap}
+body[data-afaq-width-page="index"] .aw-status-line .aw-datetime{display:grid!important;grid-template-columns:auto auto auto;flex:0 0 auto;flex-wrap:nowrap!important;order:0!important;gap:5px;font-size:16px;padding:0!important;min-height:37px;min-width:0;white-space:nowrap}
+.aw-status-line .aw-date-item,.aw-status-line .aw-time-item{display:flex;flex-flow:row nowrap;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;white-space:nowrap!important;padding:6px 7px;border-radius:9px;background:#fff;color:#244a64;min-height:37px;border:1px solid #c6d9e7;font:700 16px/1.35 Tahoma,Arial,sans-serif}
+body[data-afaq-width-page="index"] .aw-status-line .aw-date-item strong{font-size:16px!important;color:#214e70;font-weight:800}
+body[data-afaq-width-page="index"] .aw-status-line .aw-date-item small{color:#58758d;font:700 16px/1.35 Tahoma,Arial,sans-serif!important}
 .aw-status-line .aw-time-item{color:#fff;background:#194e71;border-color:#194e71;font-size:16px;font-variant-numeric:tabular-nums}
-.aw-status-line .aw-time-item strong{white-space:nowrap;min-width:96px;text-align:center}
-.aw-status-line #awCalendarOpen{cursor:pointer;padding:7px 10px!important;background:#fff!important;border:1px solid #c6d9e7!important}
+.aw-status-line .aw-time-item strong{white-space:nowrap;min-width:91px;text-align:center;font-size:16px!important}
+body[data-afaq-width-page="index"] .aw-status-line #awCalendarOpen{cursor:pointer;padding:6px 7px!important;background:#fff!important;border:1px solid #c6d9e7!important;font-size:16px!important}
 .aw-status-line #awCalendarOpen:focus-visible,.aw-search-tools #awHome:focus-visible{outline:2px solid #d9a526;outline-offset:2px}
 .aw-status-slot{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:0}
 .aw-status-slot:empty{display:none}
 .aw-status-line #afaq130-online-bar{background:transparent!important;border:0!important;padding:0!important;min-height:0!important;justify-content:center!important}
-.aw-status-line #afaq130-online-bar .afaq130-badge{gap:6px;border-radius:10px;font-size:13px;padding:7px 8px;white-space:nowrap;min-height:37px}
-.aw-status-line #afaq130-online-number{font-size:17px}
-.aw-status-line #afaq130-online-status{font-size:10px}
-.aw-status-line .afaq-language-picker{min-height:37px;flex:none!important}
-.aw-status-line #afaqPageWidthToggle{min-height:37px;white-space:nowrap!important;font-size:13px!important;padding:6px 10px!important}
-body[data-afaq-width-page="index"] .aw-search-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 3px 4px}
-.aw-search-tools #awHome{border:0;border-radius:10px;width:38px;height:35px;background:#15528e;color:#fff;font-size:24px;font-weight:850;flex:none;cursor:pointer}
-.aw-search-tools #awSearchForm{height:35px;flex:1 1 220px;max-width:640px}
-.aw-search-tools #awWeather{margin-inline-start:auto;order:0!important;flex:0 1 auto;gap:5px}
-.aw-search-tools #awWeather>span{padding:5px 9px}
+body[data-afaq-width-page="index"] .aw-status-line #afaq130-online-bar .afaq130-badge{gap:4px;border-radius:10px;font-size:16px!important;padding:6px;white-space:nowrap;min-height:37px;box-sizing:border-box}
+.aw-status-line #afaq130-online-number{font-size:16px!important;min-width:1.1em}
+.aw-status-line #afaq130-online-status{font-size:16px!important}
+body[data-afaq-width-page="index"] .aw-status-line #awWeather{display:flex;align-items:center;flex-wrap:nowrap!important;order:0!important;flex:0 0 auto;gap:4px;margin:0!important}
+body[data-afaq-width-page="index"] #awUtility .aw-status-line #awWeather>span{font-size:16px!important;padding:6px 7px!important;white-space:nowrap;min-height:37px;display:flex;align-items:center;gap:3px;box-sizing:border-box;border-radius:10px}
+body[data-afaq-width-page="index"] .aw-status-line .aw-search-tools{display:flex;flex:1 0 155px;flex-wrap:nowrap!important;align-items:center;gap:4px;padding:0;min-width:155px;max-width:420px}
+.aw-search-tools #awHome{border:0;border-radius:9px;width:33px;height:37px;background:#15528e;color:#fff;font-size:23px;font-weight:850;flex:none;cursor:pointer}
+body[data-afaq-width-page="index"] .aw-status-line .aw-search-tools #awSearchForm{height:37px;flex:1 1 130px;min-width:118px;max-width:none;padding:3px 5px;gap:3px;box-sizing:border-box;border-radius:9px}
+body[data-afaq-width-page="index"] #awUtility .aw-status-line #awSearchInput{font-size:16px!important;padding:3px 2px;min-width:0}
+.aw-search-tools #awSearchForm>button{padding:0 1px;font-size:23px}
+body[data-afaq-width-page="index"] #awUtility>#awSearchResults{position:absolute;top:100%;right:auto;inset-inline-start:auto;min-width:0;box-sizing:border-box;z-index:60;white-space:normal}
+.aw-status-line .afaq-language-picker{min-height:37px;flex:none!important;padding:3px 4px!important;gap:3px!important}
+body[data-afaq-width-page="index"] .aw-status-line .afaq-language-picker select.afaq-language-select{font-size:16px!important;width:105px!important;min-width:70px!important;padding:3px!important}
+body[data-afaq-width-page="index"] .aw-status-line #afaqPageWidthToggle{min-height:37px;white-space:nowrap!important;font-size:16px!important;padding:6px 7px!important}
 body[data-afaq-width-page="index"]>header.topbar{height:auto!important;min-height:62px;padding-block:7px!important;gap:10px!important}
 body[data-afaq-width-page="index"]>header.topbar .header-actions{align-items:center;gap:8px}
-@media(max-width:900px){
- body[data-afaq-width-page="index"] .aw-status-line{justify-content:flex-start}
- body[data-afaq-width-page="index"] .aw-status-line .aw-datetime{flex:0 0 auto;min-width:0;grid-template-columns:auto auto auto}
- .aw-status-line .aw-date-item,.aw-status-line .aw-time-item{padding:6px 7px;font-size:12px}
- .aw-status-line .aw-date-item strong{font-size:12px}
- .aw-status-line .aw-time-item strong{min-width:85px}
-}
-@media(max-width:600px){.aw-search-tools #awWeather{flex:1 1 100%;justify-content:flex-start}.aw-search-tools #awSearchForm{max-width:none}body[data-afaq-width-page="index"]>header.topbar{flex-wrap:wrap}}
+@media(max-width:1450px){body[data-afaq-width-page="index"] .aw-status-line{justify-content:flex-start}}
+@media(max-width:600px){body[data-afaq-width-page="index"]>header.topbar{flex-wrap:wrap}}
 @media print{body[data-afaq-width-page="index"] #awUtility{display:none!important}}
 /* Academy identity comes before the carousel at its full width. */
 #app .hub-home>.afaq-gilded-platform-title.afaq-gilded-collision{width:100%!important;max-width:none!important;margin:5px 0 10px!important;min-width:0;grid-column:1/-1!important}
