@@ -34,7 +34,7 @@ function headingMarkup(){
  '<h2 class="afaq-gilded-ar">'+esc(animatedTitle)+'</h2>'+
  '<span class="afaq-gilded-english acea-animated-mark" lang="en" dir="ltr" title="'+esc(titleEn)+'">ACEA-DESE</span>'+
  '</div>'+
- '<div class="afaq-gilded-bottom-label acea-full-identity"><h1 class="acea-full-title">'+esc(titleAr)+'</h1><span class="acea-full-english" lang="en" dir="ltr" translate="no">'+esc(titleEn)+'</span><p class="acea-motto">تعليم شامل، ابتكار مستدام، مستقبل ذكي</p></div>'+
+ '<div class="afaq-gilded-bottom-label acea-full-identity'+(titleAr==='أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي'?' acea-official-identity':'')+'"><span class="acea-identity-mark" lang="en" dir="ltr" translate="no">ACEA-DESE</span><h1 class="acea-full-title">'+esc(titleAr)+'</h1><span class="acea-original-ar" lang="ar" dir="rtl" translate="no">'+esc(titleAr)+'</span><span class="acea-full-english" lang="en" dir="ltr" translate="no">'+esc(titleEn)+'</span><p class="acea-motto">تعليم شامل، ابتكار مستدام، مستقبل ذكي</p><p class="acea-motto-original-ar" lang="ar" dir="rtl" translate="no">تعليم شامل، ابتكار مستدام، مستقبل ذكي</p><p class="acea-motto-en" lang="en" dir="ltr" translate="no">Comprehensive Education, Sustainable Innovation, Smart Future</p></div>'+
  '</div>'+
  (isSupervisor()?'<button type="button" class="afaq-gilded-edit-shortcut" data-afaq-platform-title-manage>⚙️ تعديل العنوان من حساب المشرف</button>':'')+
  '</section>';
