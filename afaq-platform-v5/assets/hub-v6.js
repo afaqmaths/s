@@ -1044,7 +1044,7 @@ function hubSetLogin(role){
  if(!select)return;
  if(typeof selectEntryGate==='function'){
   const group=['supervisor','supervisor_assistant','it_viewer'].includes(role)?'supervision':
-   ['director','deputy'].includes(role)?'management':role==='demo'?'other_students':'student';
+   ['director','deputy'].includes(role)?'management':role==='teacher'?'teacher':role==='demo'?'other_students':'student';
   selectEntryGate(group);
  }else document.getElementById('authDialog')?.showModal();
  select.value=role;

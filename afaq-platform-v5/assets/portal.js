@@ -19,6 +19,14 @@ const isStaff=()=>staffRoles.includes(auth.user?.role);
 const getRole=()=>auth.user?.role||'guest';
 /* V104: one account choice and only the fields required for that role. */
 let loginUiPreviousRole='';
+function afaqStudentClassField(){
+ const role=document.getElementById('loginRole'),input=document.getElementById('loginUser'),wrap=document.getElementById('loginClassWrap'),cls=document.getElementById('loginClass');
+ if(!role||!input||!wrap||!cls)return;
+ const student=role.value==='student',serial=student&&/^[0-9٠-٩۰-۹]{1,2}$/.test(input.value.trim());
+ wrap.hidden=!serial;
+ if(!serial)cls.value='';
+ const help=document.getElementById('loginStudentHelp');if(help)help.hidden=!student;
+}
 function loginUi(){
  const r=document.getElementById('loginRole').value;
  const input=document.getElementById('loginUser'),lbl=document.getElementById('loginUserLabel');
@@ -27,7 +35,7 @@ function loginUi(){
  const changed=loginUiPreviousRole!==r;
  if(changed){input.value='';password.value='';status.textContent='';loginUiPreviousRole=r;}
  document.getElementById('loginGradeWrap').hidden=r!=='demo';
- document.getElementById('loginClassWrap').hidden=r!=='student';
+ afaqStudentClassField();
  const grade=document.getElementById('loginGrade');
  [...grade.options].forEach(o=>{o.hidden=r==='demo'&&o.value==='6';o.disabled=r==='demo'&&o.value==='6';});
  if(r==='demo'&&!['5','7','8'].includes(grade.value))grade.value='5';
@@ -37,7 +45,7 @@ function loginUi(){
  if(fixed){input.value=r==='supervisor'?'':r;}
  else{
   lbl.textContent=r==='it_viewer'?'اسم مستخدم تقنية المعلومات':r==='teacher'?'اسم المستخدم للمعلم':'اسم المستخدم';
-  input.placeholder=r==='it_viewer'?'IT01 أو IT02 أو IT03':r==='student'?'اسم دخول الطالب ، مثل 641 أو الرقم التسلسلي':'أدخل اسم المستخدم';
+  input.placeholder=r==='it_viewer'?'IT01 أو IT02 أو IT03':r==='student'?'أدخل اسم المستخدم الخاص بك':'أدخل اسم المستخدم';
  }
 }
 function selectEntryGate(gate){
@@ -49,7 +57,7 @@ function selectEntryGate(gate){
   teacher:{roles:['teacher'],start:'teacher',title:'دخول المعلم'},
   other_students:{roles:['demo'],start:'demo',title:'دخول طلاب الصفوف الأخرى'},
   supervision:{roles:['supervisor','supervisor_assistant','it_viewer'],start:'supervisor',title:'دخول المشرفين'},
-  management:{roles:['director','deputy'],start:'director',title:'دخول الإدارة المدرسية'}
+  management:{roles:['director','deputy'],start:'director',title:'دخول إدارة مدرسة الحسين بن علي'}
  };
  const dialog=document.getElementById('authDialog');
  if(gate==='guest'){if(dialog?.open)dialog.close();route('home');return;}
@@ -60,9 +68,10 @@ function selectEntryGate(gate){
  roleSelect.hidden=options.roles.length===1;
  const caption=document.getElementById('loginGroupCaption');caption.hidden=options.roles.length===1;caption.textContent='نوع الحساب';
  document.getElementById('loginDialogTitle').textContent=options.title;
- document.getElementById('loginChangeGate').hidden=gate==='all';
- loginUi();document.getElementById('loginPass').value='';document.getElementById('loginStatus').textContent='';
+ document.getElementById('loginChangeGate').hidden=true;
+ loginUi();document.getElementById('loginClass').value='';afaqStudentClassField();document.getElementById('loginPass').value='';document.getElementById('loginStatus').textContent='';
  if(!dialog.open)dialog.showModal();
+ const user=document.getElementById('loginUser');if(!user.disabled)user.focus();else if(!roleSelect.hidden)roleSelect.focus();else document.getElementById('loginPass').focus();
 }
 /* V105: teachers authenticate with the same existing teacher service and isolated session as teacher.html. */
 let teacherLoginBusy=false;
@@ -94,7 +103,7 @@ async function doLogin(){
  const r=document.getElementById('loginRole').value,status=document.getElementById('loginStatus'),button=document.getElementById('demoBtn');
  const pin=document.getElementById('loginPass').value,user=document.getElementById('loginUser').value.trim();
  if(r==='teacher')return loginTeacherFromDialog(user,pin);if(v121LoginBusy)return;
- const grade=+document.getElementById('loginGrade').value,cls=document.getElementById('loginClass').value;
+ afaqStudentClassField();const grade=+document.getElementById('loginGrade').value,cls=document.getElementById('loginClass').value;
  if(r==='student'){
   if(!user){status.textContent='أدخل اسم دخول الطالب أو رقمه التسلسلي .';return;}
   if(/^[0-9٠-٩۰-۹]{1,2}$/.test(user)&&!cls){status.textContent='اختر الشعبة عند استخدام الرقم التسلسلي .';return;}
@@ -218,5 +227,5 @@ document.querySelectorAll('[data-login-gate]').forEach(b=>b.setAttribute('aria-p
 // The shared top-bar entry must not inherit a previous student-only gate.
 document.getElementById('accountBtn')?.addEventListener('click',()=>selectEntryGate('all'));
 document.getElementById('authDialog')?.addEventListener('close',()=>{document.getElementById('loginPass').value='';document.getElementById('loginStatus').textContent=''});
-document.getElementById('loginRole').addEventListener('change',loginUi);document.getElementById('loginGrade').addEventListener('change',loginUi);document.getElementById('demoBtn').addEventListener('click',doLogin);document.getElementById('loginPass').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();doLogin()}});loginUi();
+document.getElementById('loginUser').addEventListener('input',afaqStudentClassField);document.getElementById('loginUser').addEventListener('change',afaqStudentClassField);document.getElementById('loginRole').addEventListener('change',loginUi);document.getElementById('loginGrade').addEventListener('change',loginUi);document.getElementById('demoBtn').addEventListener('click',doLogin);document.getElementById('loginPass').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();doLogin()}});loginUi();
 (async()=>{if(auth.token)try{const me=await api('me');auth.user=me.user;if(AFAQ_TEACHER_MODE&&auth.user.role!=='teacher')throw Error('invalid_teacher_session');document.getElementById('accountBtn').textContent='حسابي • '+roleLabel[auth.user.role];await reloadDashboard();if(AFAQ_TEACHER_MODE&&typeof window.afaqEnterTeacherWorkspace==='function')window.afaqEnterTeacherWorkspace(new URLSearchParams(location.search).get('section')||'overview')}catch{auth.token='';sessionStorage.removeItem(AFAQ_SESSION_KEY)}await publicContent()})();
