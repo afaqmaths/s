@@ -19,7 +19,7 @@ const secondary=[
  ['visitor','التصفح كزائر','دون تسجيل دخول',icons.visitor,'data-route="visitor"'],
  ['passwords','إدارة كلمات مرور الطلاب','للمشرف الرئيسي فقط',icons.lock,'data-v121-open']
 ];
-function markup(){return '<section id="afaq171-entry" class="v78-entry v171-entry" dir="rtl" aria-labelledby="afaq171-title"><header class="v171-entry-header hub-heading"><h2 id="afaq171-title">بوابات الدخول</h2></header><div class="hub-gate-grid v171-grid v171-primary">'+primary.map(x=>tile(...x)).join('')+'</div><div class="hub-gate-grid v171-grid v171-secondary">'+secondary.map(x=>tile(...x)).join('')+'</div></section>'}
+function markup(){return '<section id="afaq171-entry" class="v78-entry v171-entry" dir="rtl" aria-labelledby="afaq171-title"><header class="v171-entry-header hub-heading"><h2 id="afaq171-title">بوابات الدخول</h2></header><div class="hub-gate-grid v171-grid v171-single-row">'+primary.concat(secondary).map(x=>tile(...x)).join('')+'</div></section>'}
 const previous=hubHome;
 hubHome=function(...args){
  const html=previous.apply(this,args);
