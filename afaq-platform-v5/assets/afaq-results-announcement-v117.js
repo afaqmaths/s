@@ -5,14 +5,14 @@
  const STOP=0;
  const LABEL={60:'الأعمال الفصلية',40:'الاختبار النهائي',100:'المجموع الكلي'};
  const NUMBER={60:'٦٠',40:'٤٠',100:'١٠٠'};
- const NOTE='النتائج حاليًا غير متوفرة ، وستظهر قريبًا .';
+ const NOTE='درجات النهائي من ٤٠ والمجموع من ١٠٠ محجوبة حتى اعتماد مدير المدرسة وإذن النشر . أقرب موعد للاعتماد ٣٠ ديسمبر ٢٠٢٦ .';
  const KEY='afaq_results_entry_v117';
  let modal=null, generation=0, modalToken='', modalRole='';
  function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  const num=v=>v===null||v===undefined||v===''?'—':new Intl.NumberFormat('ar-OM',{maximumFractionDigits:2}).format(Number(v));
  function flashing(n,now=Date.now()){return now>=START[n]&&now<STOP;}
  function board(){
-  return '<section id="afaq117-results" class="afaq117-results" aria-label="نتائج الفصل الدراسي الأول"><h2>إعلان نتائج الفصل الدراسي الأول</h2><div class="afaq117-result-grid">'+[60,40,100].map(n=>'<button type="button" class="afaq117-result" data-afaq117-result="'+n+'"><span class="afaq117-alert" aria-hidden="true">●</span><span>نتائج الطلاب</span><strong>من '+NUMBER[n]+'</strong><small>'+LABEL[n]+'</small><time datetime="2026-12-28">٢٨ ديسمبر ٢٠٢٦</time></button>').join('')+'</div><p class="afaq117-dates">تُعرض الدرجات الفردية بعد تسجيل الدخول بالحساب المصرح له .</p><button type="button" class="afaq169-summary-btn" data-afaq169-summary>الإحصاءات العامة والمستويات المعرفية</button><p class="afaq117-dates">العام الدراسي ٢٠٢٦ / ٢٠٢٧ • أكاديمية آفاق التعليمية الشاملة</p></section>';
+  return '<section id="afaq117-results" class="afaq117-results" aria-label="نتائج الفصل الدراسي الأول"><h2>إعلان نتائج الفصل الدراسي الأول</h2><div class="afaq117-result-grid">'+[60,40,100].map(n=>'<button type="button" class="afaq117-result" data-afaq117-result="'+n+'"><span class="afaq117-alert" aria-hidden="true">●</span><span>نتائج الطلاب</span><strong>من '+NUMBER[n]+'</strong><small>'+LABEL[n]+'</small>'+(n===60?'<time datetime="2026-12-28">٢٨ ديسمبر ٢٠٢٦</time>':'<time data-v170-release-label>🔒 بانتظار الاعتماد والنشر</time>')+'</button>').join('')+'</div><p class="afaq117-dates">تُعرض الدرجات الفردية بعد تسجيل الدخول بالحساب المصرح له .</p><button type="button" class="afaq169-summary-btn" data-afaq169-summary>الإحصاءات العامة والمستويات المعرفية</button><p class="afaq117-dates">العام الدراسي ٢٠٢٦ / ٢٠٢٧ • أكاديمية آفاق التعليمية الشاملة</p></section>';
  }
  const previousHome=hubHome;
  hubHome=function(...args){
@@ -74,7 +74,7 @@
   }catch(err){if(valid(seq,role,t))modal.querySelector('main').textContent=typeof ofError==='function'?ofError(err):'تعذّر تحميل النتائج .';}
  }
  function guest(n){
-  shell(n,'<p>سجّل الدخول بحسابك للاطلاع على النتيجة المصرّح بها .</p><div class="afaq117-login"><button type="button" data-afaq117-login="student" data-afaq117-value="'+n+'">دخول الطالب</button><button type="button" data-afaq117-login="parent" data-afaq117-value="'+n+'">دخول ولي الأمر</button><button type="button" data-afaq117-login="teacher" data-afaq117-value="'+n+'">دخول المعلم</button><button type="button" data-afaq117-login="supervision" data-afaq117-value="'+n+'">دخول المشرف</button><button type="button" data-afaq117-login="management" data-afaq117-value="'+n+'">دخول مدير المدرسة</button></div>');
+  shell(n,(n!==60&&!window.__afaq170Published?'<p class="afaq117-notice">'+NOTE+'</p>':'')+'<p>سجّل الدخول بحسابك للاطلاع على النتيجة المصرّح بها .</p><div class="afaq117-login"><button type="button" data-afaq117-login="student" data-afaq117-value="'+n+'">دخول الطالب</button><button type="button" data-afaq117-login="parent" data-afaq117-value="'+n+'">دخول ولي الأمر</button><button type="button" data-afaq117-login="teacher" data-afaq117-value="'+n+'">دخول المعلم</button><button type="button" data-afaq117-login="supervision" data-afaq117-value="'+n+'">دخول المشرف</button><button type="button" data-afaq117-login="management" data-afaq117-value="'+n+'">دخول مدير المدرسة</button></div>');
  }
  function choose(n){
   if(auth.user?.role==='director'){route('dashboard');return;}
