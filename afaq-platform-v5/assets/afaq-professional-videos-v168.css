@@ -1,0 +1,31 @@
+/* V168 professional video shelf */
+.av168-panel{margin:16px 0 24px;padding:20px;border:1px solid #bcd0dd;border-radius:19px;background:linear-gradient(160deg,#fff,#eef5f8);box-shadow:0 8px 24px #112e4720;color:#15384f;direction:rtl}
+.av168-header{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:18px;border-bottom:2px solid #cfad62;padding:0 0 15px}
+.av168-header img{width:64px;height:64px;object-fit:contain}
+.av168-header h2{color:#143951;font-size:clamp(21px,2.1vw,30px);margin:0 0 5px;line-height:1.45;font-weight:850}
+.av168-header p{color:#45667b;font-size:16px;font-weight:650;margin:0}
+.av168-access{margin-inline-start:auto;border:1px solid #bdd9d6;border-radius:8px;color:#145d58;background:#e6f6f4;padding:7px 11px;font-size:14px;font-weight:750}
+.av168-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.av168-card{background:#fff;border:1px solid #d3e3e8;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.av168-thumb{position:relative;width:100%;min-height:0;aspect-ratio:16/9;display:grid;place-items:center;border:0;border-radius:0;margin:0;background:radial-gradient(ellipse at center,#1d6670,#103550 70%,#0c273e);cursor:pointer}
+.av168-thumb:hover{filter:brightness(1.1)}
+.av168-play{width:58px;height:58px;border:2px solid #f8de9f;border-radius:50%;display:grid;place-items:center;background:#113e59;color:#fff1c9;font-size:26px;padding-inline-start:3px;box-shadow:0 5px 22px #0004}
+.av168-duration{position:absolute;inset:auto 12px 10px auto;background:#061c2cdb;border-radius:6px;padding:3px 9px;color:white;font-size:14px;font-weight:700}
+.av168-content{display:flex;flex-direction:column;flex:1;padding:12px}
+.av168-content h3{font-size:18px;line-height:1.5;color:#15384f;margin:0 0 7px;font-weight:850}
+.av168-content p{font-size:15px;line-height:1.7;color:#4b6476;margin:0 0 12px;flex:1}
+.av168-actions{display:flex;flex-wrap:wrap;gap:7px}
+.av168-actions button,.av168-close{font-size:15px;font-weight:750;min-height:40px;padding:8px 12px;border-radius:9px;cursor:pointer}
+.av168-main{color:white!important;background:#126b71!important;border:1px solid #126b71!important;flex:1}
+.av168-secondary{color:#153c57!important;background:#ebf4f7!important;border:1px solid #bcd3e0!important;flex:1}
+.av168-panel button:focus-visible,.av168-dialog button:focus-visible{outline:3px solid #dcad4f;outline-offset:2px}
+.av168-status{font-size:15px;color:#28586b;margin:10px 0 0;min-height:1.4em}
+.av168-dialog{width:min(92vw,960px);max-width:960px;border:1px solid #b9cedb;border-radius:16px;background:#f5f9fa;color:#133850;padding:16px;box-shadow:0 16px 80px #0006}
+.av168-dialog::backdrop{background:#06192de0}
+.av168-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:12px}
+.av168-dialog-head h3{font-size:clamp(18px,2vw,25px);margin:0;line-height:1.5;color:#133850;font-weight:850}
+.av168-close{min-width:40px;background:white!important;border:1px solid #b8cbd5!important;color:#193a4f!important;font-size:24px;line-height:1}
+.av168-dialog video{display:block;width:100%;max-height:68vh;aspect-ratio:16/9;object-fit:contain;background:#061a2e;border-radius:10px}
+.av168-player-info{font-size:15px;color:#456779;line-height:1.6;margin:12px 0 0}
+@media(max-width:1100px){.av168-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.av168-panel{padding:12px}.av168-grid{grid-template-columns:1fr}.av168-header{gap:8px}.av168-header img{width:48px;height:48px}.av168-access{margin-inline-start:0}.av168-content h3{font-size:17px}}
