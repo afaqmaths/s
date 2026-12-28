@@ -192,7 +192,9 @@ function ownerTeacherHome(){
  const refs='<section class="teacher92-section"><h2>مرجعياتي وروابط المنصة</h2><p>تفتح هذه الروابط القسم الأصلي في آفاق، مع استبعاد بوابات المواد الأخرى.</p><div class="teacher92-refgrid">'+teacherReferences.map(button).join('')+'</div></section>';
  const lessonRows=ssState.loadedYear===ssState.year?ssState.records.filter(r=>r.record_type==='lesson_plan'&&!ssIsLessonSample(r)).sort(ssCurriculumSort):null;
  const saved='<details class="teacher92-group teacher92-saved"><summary>الدروس المحفوظة — فتح وتحرير'+(lessonRows?' ('+lessonRows.length+')':'')+'</summary>'+(lessonRows?(lessonRows.length?lessonRows.map(r=>'<article class="lp56-section"><h3>'+safe(r.title)+'</h3><div class="teacher92-inline"><button type="button" data-afaq-teach-edit="'+safe(r.id)+'">تحرير التحضير</button><button type="button" data-lp56-open="'+safe(r.id)+'">عرض وإدارة الحصة</button></div></article>').join(''):'<p>لا توجد دروس محفوظة لهذا العام.</p>'):'<p>'+safe(ssState.error||'جارٍ جلب الدروس…')+'</p>')+'</details>';
- return '<div class="container teacher92-home" dir="rtl">'+ssBanner('لوحة معلم الرياضيات','التخطيط والتدريس والتقويم • مصدر بيانات واحد')+profile+priority+saved+groups+ownInitiatives+refs+'</div>';
+ const portfolio=window.AfaqPortfolio162?.render?.()||'';
+ const existing=priority+saved+groups+ownInitiatives+refs;
+ return '<div class="container teacher92-home" dir="rtl">'+ssBanner('لوحة معلم الرياضيات','التخطيط والتدريس والتقويم • مصدر بيانات واحد')+profile+(portfolio?portfolio+'<details class="pf-legacy"><summary>الأدوات والسجلات والمرجعيات الأصلية</summary>'+existing+'</details>':existing)+'</div>';
 }
 const teacherNav=()=>'<div class="hub-staff-nav">'+teacherRoutes.map(([id,label])=>'<button type="button" data-tab="'+id+'" class="'+(auth.section===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
 hubStaffNav=function(){return teaching&&allowed()?(auth.section==='overview'?'':''):prevNav()};
