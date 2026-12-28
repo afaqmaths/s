@@ -5,7 +5,7 @@ const hub={
  catalog:[], visitorCount:null,visitPinged:false,fetching:false,error:'',
  libraryCat:'all',funCat:'all',trial:null,trialAnswers:{},trialBusy:false,
  trialStarted:false,trialLoaded:false,supportTickets:[],supportTicketResult:null,
- parentToken:sessionStorage.getItem('afaq_parent_access_v6')||'',
+ parentToken:window.AFAQ_STORAGE.session.getItem('afaq_parent_access_v6')||'',
  parentProfile:null,parentStatus:'',parentBusy:false,
  adminItems:[],adminLoaded:false,adminEdit:null,
  inbox:[],legacyInbox:[],inboxLoaded:false,
@@ -242,8 +242,8 @@ async function hubCall(action,payload={},token=''){
  return data;
 }
 function hubVisitorKey(){
- let id=localStorage.getItem('afaq_public_visitor_v6');
- if(!id){id=crypto.randomUUID();localStorage.setItem('afaq_public_visitor_v6',id)}
+ let id=window.AFAQ_STORAGE.local.getItem('afaq_public_visitor_v6');
+ if(!id){id=crypto.randomUUID();window.AFAQ_STORAGE.local.setItem('afaq_public_visitor_v6',id)}
  return id;
 }
 async function hubLoadCatalog(){
@@ -509,7 +509,7 @@ async function hubSubmitSupport(form){
   const d=await hubCall('support_submit',{...fields,visitor_id:hubVisitorKey()});
   hub.supportTicketResult=d.ticket;
   hub.supportTickets=[...new Set([...hub.supportTickets,d.ticket])].slice(-15);
-  localStorage.setItem('afaq_support_tickets_v6',JSON.stringify(hub.supportTickets));
+  window.AFAQ_STORAGE.local.setItem('afaq_support_tickets_v6',JSON.stringify(hub.supportTickets));
   hub.error='';render();
  }catch(err){window.alert(err.message)}
 }
@@ -560,7 +560,7 @@ async function hubParentLogin(form){
   const fields=Object.fromEntries(new FormData(form));
   const result=await hubCall('parent_login',fields);
   hub.parentToken=result.token;
-  sessionStorage.setItem('afaq_parent_access_v6',result.token);
+  window.AFAQ_STORAGE.session.setItem('afaq_parent_access_v6',result.token);
   hub.parentStatus='';await hubLoadParent();
  }catch(err){hub.parentStatus=err.message;render()}
  finally{hub.parentBusy=false}
@@ -570,7 +570,7 @@ async function hubLoadParent(){
  try{
   const result=await hubCall('parent_profile',{},hub.parentToken);
   hub.parentProfile=result;hub.parentStatus='';if(state.page==='parent')render();
- }catch(err){hub.parentToken='';sessionStorage.removeItem('afaq_parent_access_v6');hub.parentProfile=null;
+ }catch(err){hub.parentToken='';window.AFAQ_STORAGE.session.removeItem('afaq_parent_access_v6');hub.parentProfile=null;
   hub.parentStatus=err.message;if(state.page==='parent')render()}
 }
 async function hubParentMessage(form){
@@ -582,7 +582,7 @@ async function hubParentMessage(form){
 }
 async function hubParentLogout(){
  try{if(hub.parentToken)await hubCall('parent_logout',{},hub.parentToken)}catch{}
- hub.parentToken='';hub.parentProfile=null;sessionStorage.removeItem('afaq_parent_access_v6');render();
+ hub.parentToken='';hub.parentProfile=null;window.AFAQ_STORAGE.session.removeItem('afaq_parent_access_v6');render();
 }
 
 
@@ -1192,7 +1192,7 @@ function hubTopNavigation(){
  if(mainBtn)mainBtn.textContent=auth.user?'حسابي • '+(roleLabel?.[auth.user.role]||'مستخدم'):'دخول المنصة';
 }
 function hubInitial(){
- try{hub.supportTickets=JSON.parse(localStorage.getItem('afaq_support_tickets_v6')||'[]').filter(x=>typeof x==='string').slice(-15)}catch{}
+ try{hub.supportTickets=JSON.parse(window.AFAQ_STORAGE.local.getItem('afaq_support_tickets_v6')||'[]').filter(x=>typeof x==='string').slice(-15)}catch{}
  hubTopNavigation();
  hubLoadCatalog();
  hubVisit();

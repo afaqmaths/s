@@ -8,7 +8,7 @@ const cpQR=cpSite+'assets/afaq-login-qr.svg';
 const cpClasses=['السادس / ٤','السادس / ٥','السادس / ٦'];
 const CP={className:cpClasses[0],layout:'single',token:'',role:'',roster:[],loaded:false,loading:false,attempted:false,
  pins:new Map(),issuedAt:0,message:'',error:''};
-const cpEsc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',">":'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const afaqClassPrintEscV172=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',">":'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const cpStaff=()=>['supervisor','supervisor_assistant'].includes(auth.user?.role);
 const cpSupervisor=()=>auth.user?.role==='supervisor';
 function cpExpirePins(){
@@ -42,9 +42,9 @@ function cpClassStudents(){
 function cpCard(student){
  const code=CP.pins.get(student.student_id);
  return '<article class="cp-slip"><div class="cp-slip-info">'+
- '<div class="cp-slip-name">'+cpEsc(student.full_name||student.display_name||'طالب')+'</div>'+
- '<div><span>اسم المستخدم:</span><b dir="ltr">'+cpEsc(student.login_name)+'</b></div>'+
- '<div><span>الرقم السري:</span><b class="cp-pass" dir="ltr">'+(code?cpEsc(code):'________')+'</b></div>'+
+ '<div class="cp-slip-name">'+afaqClassPrintEscV172(student.full_name||student.display_name||'طالب')+'</div>'+
+ '<div><span>اسم المستخدم:</span><b dir="ltr">'+afaqClassPrintEscV172(student.login_name)+'</b></div>'+
+ '<div><span>الرقم السري:</span><b class="cp-pass" dir="ltr">'+(code?afaqClassPrintEscV172(code):'________')+'</b></div>'+
  '</div><div class="cp-slip-qr"><img src="'+cpQR+'" alt="رمز QR لأكاديمية آفاق التعليمية الشاملة">'+
  '<a href="'+cpSite+'"><span>https://afaqmaths.github.io/s/</span><span>afaq-platform-v5/</span></a>'+
  '</div></article>';
@@ -61,7 +61,7 @@ function cpPanel(){
  '<button type="button" data-tab="overview">العودة إلى لوحة المشرف</button></header>'+
  '<section class="cp-workarea"><div class="cp-inputs">'+
  '<label>اختر الشعبة<select id="cpChooseClass"'+(CP.loading?' disabled':'')+'>'+cpClasses.map(x=>
- '<option value="'+cpEsc(x)+'"'+(x===CP.className?' selected':'')+'>'+cpEsc(x)+'</option>').join('')+'</select></label>'+
+ '<option value="'+afaqClassPrintEscV172(x)+'"'+(x===CP.className?' selected':'')+'>'+afaqClassPrintEscV172(x)+'</option>').join('')+'</select></label>'+
  '<label>تنسيق ورقة الطباعة<select id="cpChooseLayout"'+(CP.loading?' disabled':'')+'>'+
  '<option value="single"'+(CP.layout==='single'?' selected':'')+'>صفحة واحدة: A3 أفقي — ٣ بطاقات بكل صف</option>'+
  '<option value="double"'+(CP.layout==='double'?' selected':'')+'>صفحتان: A4 أفقي — ٣ بطاقات بكل صف</option>'+
@@ -69,9 +69,9 @@ function cpPanel(){
  '<div class="cp-actions"><button type="button" id="cpUpdate">تحديث قائمة الطلاب</button>'+
  '<button type="button" id="cpPreview"'+(!CP.loaded||CP.loading?' disabled':'')+'>🖨️ معاينة وطباعة / حفظ PDF</button>'+
  (cpSupervisor()?'<button class="cp-sensitive" type="button" id="cpIssue"'+(!CP.loaded?' disabled':'')+'>🔐 إصدار أرقام سرية مؤقتة للشعبة</button>':'')+'</div>'+
- '<p class="cp-status" role="status">'+cpEsc(CP.error||CP.message||'')+'</p>'+
+ '<p class="cp-status" role="status">'+afaqClassPrintEscV172(CP.error||CP.message||'')+'</p>'+
  '<div class="cp-summary"><strong>'+students.length+' طالبًا</strong>'+
- '<span>الشعبة: '+cpEsc(CP.className)+'</span><span>رموز مؤقتة جاهزة للطباعة: '+issued+'</span></div>'+
+ '<span>الشعبة: '+afaqClassPrintEscV172(CP.className)+'</span><span>رموز مؤقتة جاهزة للطباعة: '+issued+'</span></div>'+
  '<p class="cp-safety">لا يمكن قراءة الأرقام السرية الحالية من قاعدة البيانات. الكشف العادي يطبع خانة فارغة للرقم السري؛ ويمكن للمشرف الرئيسي فقط إصدار أرقام جديدة بعد تأكيد صريح. هذا سيُبطل الأرقام القديمة ويستلزم تغيير الطالب لرقمه بعد الدخول. لا تسلّم كشف الشعبة كاملًا؛ قص البطاقات وقدّم كل بطاقة لصاحبها بسرية.</p>'+
  '<div class="cp-sample"><h2>معاينة إحدى بطاقات الشعبة</h2>'+
  (students.length?cpCard(students[0]):'<p>لا توجد أسماء محمّلة حاليًا.</p>')+'</div></section></div>';
@@ -79,7 +79,7 @@ function cpPanel(){
 function cpSheet(rows,page,total){
  return '<section class="cp-print-sheet"><header class="cp-print-head"><div>'+
  '<h1>بيانات دخول أكاديمية آفاق التعليمية الشاملة <small lang="en">Afaq Comprehensive Educational Academy</small></h1>'+
- '<p>الشعبة '+cpEsc(CP.className)+' • قص كل بطاقة على امتداد الإطار المنقّط</p></div>'+
+ '<p>الشعبة '+afaqClassPrintEscV172(CP.className)+' • قص كل بطاقة على امتداد الإطار المنقّط</p></div>'+
  '<div class="cp-print-page-number">صفحة '+page+' من '+total+'</div></header>'+
  '<div class="cp-print-grid">'+rows.map(cpCard).join('')+'</div>'+
  '<footer class="cp-print-footer"><strong>إعداد وإشراف الأستاذ سعيد البريكي</strong>'+
@@ -93,7 +93,7 @@ function cpPrintDocument(rows){
  const sensitive=rows.some(s=>CP.pins.has(s.student_id));
  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+
  '<meta name="viewport" content="width=device-width,initial-scale=1">'+
- '<title>كشف الدخول '+cpEsc(CP.className)+' — أكاديمية آفاق التعليمية الشاملة</title>'+
+ '<title>كشف الدخول '+afaqClassPrintEscV172(CP.className)+' — أكاديمية آفاق التعليمية الشاملة</title>'+
  '<link rel="stylesheet" href="'+cpSite+'assets/afaq-class-print-v19.css">'+
  '<style>'+pageStyle+'</style></head><body class="cp-preview-body">'+
  '<nav class="cp-print-tools"><button type="button" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>'+

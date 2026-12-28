@@ -60,13 +60,13 @@ const prevPanel=staffPanel;staffPanel=function(...args){if(auth.section===SECTIO
 const prevRender=render;render=function(...args){
  if(owner!==auth.token||!eligible())clear();const x=prevRender.apply(this,args);
  if(eligible()&&state.page==='dashboard'){
-  try{const pending=Number(sessionStorage.getItem(PENDING)||0);if(pending&&Date.now()-pending<600000){sessionStorage.removeItem(PENDING);if(auth.section!==SECTION){auth.section=SECTION;queueMicrotask(()=>render());}}else if(pending)sessionStorage.removeItem(PENDING);}catch{}
+  try{const pending=Number(window.AFAQ_STORAGE.session.getItem(PENDING)||0);if(pending&&Date.now()-pending<600000){window.AFAQ_STORAGE.session.removeItem(PENDING);if(auth.section!==SECTION){auth.section=SECTION;queueMicrotask(()=>render());}}else if(pending)window.AFAQ_STORAGE.session.removeItem(PENDING);}catch{}
  }
  if(here()){populate();if(!data&&!busy&&!error)Promise.resolve().then(load);}
  return x;
 };
 document.addEventListener('click',ev=>{
- const home=ev.target.closest('[data-v121-open]');if(home){if(eligible())openPanel();else{try{sessionStorage.setItem(PENDING,String(Date.now()))}catch{}selectEntryGate('student_security');}return;}
+ const home=ev.target.closest('[data-v121-open]');if(home){if(eligible())openPanel();else{try{window.AFAQ_STORAGE.session.setItem(PENDING,String(Date.now()))}catch{}selectEntryGate('student_security');}return;}
  const from=ev.target.closest('[data-v121-from-inventory]');if(from&&eligible()){const [cls,serial]=from.dataset.v121FromInventory.split('|');selected={cls,serial:Number(serial)};if(data){const r=rows().find(same);if(r){filter.cls=cls;filter.q=r.login_name||serial;}selected=null;}openPanel();return;}
  if(!here())return;
  const cls=ev.target.closest('[data-v121-class]');if(cls){filter.cls=cls.dataset.v121Class;populate();return;}

@@ -9,9 +9,10 @@ const fullTime=v=>{if(!v)return '—';try{return new Intl.DateTimeFormat('ar-OM'
 const roles={guest:'زائر',student:'طالب',parent:'ولي أمر',teacher:'معلم',supervisor:'المشرف الرئيسي',supervisor_assistant:'المشرف المساعد',director:'مدير المدرسة',deputy:'مساعد المدير',it_viewer:'مشرف تقنية المعلومات',demo:'حساب تجريبي',jana:'مشارك'};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function getId(storage,key){try{const s=storage.getItem(key);if(uuid.test(s||''))return s;const v=crypto.randomUUID();storage.setItem(key,v);return v}catch{return crypto.randomUUID()}}
-const browserId=getId(localStorage,'afaq_public_visitor_v6'),tabId=getId(sessionStorage,'afaq_live_tab_v130');
+const safeStore=name=>{try{return window.AFAQ_STORAGE?.[name==='localStorage'?'local':'session']||window[name]}catch{return null}};
+const browserId=getId(safeStore('localStorage'),'afaq_public_visitor_v6'),tabId=getId(safeStore('sessionStorage'),'afaq_live_tab_v130');
 let failed=false,period='today',lastResult=null,lastSuccess=0,inFlight=false,lastPing=0,lastToken='',lastDetails=false,revision=0,mountScheduled=false,refreshPending=false;
-const stored=k=>{try{return sessionStorage.getItem(k)||''}catch{return ''}};
+const stored=k=>{try{return safeStore('sessionStorage')?.getItem(k)||''}catch{return ''}};
 function authToken(){
  const page=typeof state!=='undefined'?state.page:'';
  const parent=typeof hub!=='undefined'?hub.parentToken:stored('afaq_parent_access_v6');

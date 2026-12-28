@@ -3,7 +3,7 @@ const STUDY_API='https://xcwuwflggiwkehzquugz.supabase.co/functions/v1/afaq-lear
 const studyEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const studyStaff=()=>['supervisor','supervisor_assistant','director','deputy','teacher'].includes(auth.user?.role);
 async function studyRequest(action,data={}){
- const token=auth.token||sessionStorage.getItem('afaq_access_token_v2')||'';
+ const token=auth.token||window.AFAQ_STORAGE.session.getItem('afaq_access_token_v2')||'';
  const r=await fetch(STUDY_API,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...data}),cache:'no-store'});
  let d;try{d=await r.json()}catch{throw Error('تعذر الاتصال بالخادم.')}
  if(!r.ok||!d.ok)throw Error(({unauthorized:'يرجى تسجيل الدخول أولًا.',forbidden:'هذه البيانات غير متاحة لحسابك.',student_not_found:'لم نجد الطالب في الشعبة المحددة.',threshold_not_met:'لم يبلغ الطالب الحد المطلوب للتكريم.'})[d.error]||d.error||'تعذر تحميل البيانات');

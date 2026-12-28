@@ -83,10 +83,10 @@
   if(current('parent'))return open(n,'parent');
   guest(n);
  }
- function remember(n,role){try{sessionStorage.setItem(KEY,JSON.stringify({n,role,at:Date.now()}))}catch{}}
- function forget(){try{sessionStorage.removeItem(KEY)}catch{}}
+ function remember(n,role){try{window.AFAQ_STORAGE.session.setItem(KEY,JSON.stringify({n,role,at:Date.now()}))}catch{}}
+ function forget(){try{window.AFAQ_STORAGE.session.removeItem(KEY)}catch{}}
  function pending(){
-  let p;try{p=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch{return}
+  let p;try{p=JSON.parse(window.AFAQ_STORAGE.session.getItem(KEY)||'null')}catch{return}
   if(!p)return;
   if(![60,40,100].includes(p.n)||Date.now()-p.at>600000){forget();return}
   const r=p.role==='parent'?'parent':p.role==='student'?'student':'staff';

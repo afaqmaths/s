@@ -6,7 +6,7 @@ const IA_PASS_KEY='afaq_initiative_view_pass_v1';
 const IA_PASS_EXPIRY_KEY=IA_PASS_KEY+'_expires';
 const iaPrivatePages=new Set(['teaching_initiatives','initiatives','afaq_multiples','afaq_prime_sieve','mixer','coordinate_ya','division_key']);
 const iaState={
- pass:sessionStorage.getItem(IA_PASS_KEY)||'',expiresAt:sessionStorage.getItem(IA_PASS_EXPIRY_KEY)||'',loading:false,blocked:false,lastPage:'',lastBearer:'',page:'',html:'',error:'',
+ pass:window.AFAQ_STORAGE.session.getItem(IA_PASS_KEY)||'',expiresAt:window.AFAQ_STORAGE.session.getItem(IA_PASS_EXPIRY_KEY)||'',loading:false,blocked:false,lastPage:'',lastBearer:'',page:'',html:'',error:'',
  requestMsg:'',codeMsg:'',codeError:'',adminBusy:false,adminRows:null,adminMsg:'',issued:null,visibility:'loading',publicUntil:null,
  params:{number:6,index:3,sieveStage:0,answer:'',answerChecked:false}
 };
@@ -111,8 +111,8 @@ function iaClearView(){
 let iaExpiryTimer=null;
 function iaExpirePassIfNeeded(){
  if(!iaState.pass||!iaState.expiresAt||Date.parse(iaState.expiresAt)>Date.now())return false;
- iaState.pass='';iaState.expiresAt='';sessionStorage.removeItem(IA_PASS_KEY);
- sessionStorage.removeItem(IA_PASS_EXPIRY_KEY);iaClearView();
+ iaState.pass='';iaState.expiresAt='';window.AFAQ_STORAGE.session.removeItem(IA_PASS_KEY);
+ window.AFAQ_STORAGE.session.removeItem(IA_PASS_EXPIRY_KEY);iaClearView();
  return true;
 }
 function iaSchedulePassExpiry(){
@@ -140,8 +140,8 @@ async function iaLoadProtected(page){
   if(err.reason==='permission_required')iaState.visibility='permission';
   if(err.reason==='initiative_hidden')iaState.visibility='hidden';
   if(err.reason==='permission_required'){
-   iaState.pass='';iaState.expiresAt='';sessionStorage.removeItem(IA_PASS_KEY);
-   sessionStorage.removeItem(IA_PASS_EXPIRY_KEY);
+   iaState.pass='';iaState.expiresAt='';window.AFAQ_STORAGE.session.removeItem(IA_PASS_KEY);
+   window.AFAQ_STORAGE.session.removeItem(IA_PASS_EXPIRY_KEY);
   }
   iaState.page='';iaState.html='';iaState.blocked=true;
  }finally{
@@ -275,7 +275,7 @@ attach=function(){
   try{
    const res=await iaFetch('redeem',{code});
    iaState.pass=res.token;iaState.expiresAt=res.expires_at;
-   sessionStorage.setItem(IA_PASS_KEY,res.token);sessionStorage.setItem(IA_PASS_EXPIRY_KEY,res.expires_at);
+   window.AFAQ_STORAGE.session.setItem(IA_PASS_KEY,res.token);window.AFAQ_STORAGE.session.setItem(IA_PASS_EXPIRY_KEY,res.expires_at);
    iaSchedulePassExpiry();
    iaState.codeError='';iaState.codeMsg='تمت الموافقة. يمكن الآن مشاهدة المبادرات خلال مدة الجلسة.';
    iaClearView();

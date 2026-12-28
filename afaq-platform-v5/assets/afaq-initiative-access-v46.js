@@ -12,7 +12,7 @@ const PREF_KEY='afaq_pending_initiative_request_v46';
 const opts={data:null,delegates:null,loading:false,error:'',notice:'',approverAuthorized:false,
  lastCheckedToken:'',alertCount:0,alertIds:[],alertsInitialized:false,notifyBusy:false};
 let pending=null;
-try{pending=JSON.parse(sessionStorage.getItem(PREF_KEY)||'null')}catch{}
+try{pending=JSON.parse(window.AFAQ_STORAGE.session.getItem(PREF_KEY)||'null')}catch{}
 let pendingBusy=false,pendingTickTimer=null,notificationTimer=null;
 const E=x=>iaEscape(x);
 const basicBearer=iaBearer;
@@ -138,16 +138,16 @@ async function pollPending(){
   const res=await iaFetch('request_status',{id:pending.id,request_secret:pending.request_secret});
   if(res.token){
    iaState.pass=res.token;iaState.expiresAt=res.expires_at;
-   sessionStorage.setItem(IA_PASS_KEY,res.token);
-   sessionStorage.setItem(IA_PASS_EXPIRY_KEY,res.expires_at);
-   iaSchedulePassExpiry();iaClearView();pending=null;sessionStorage.removeItem(PREF_KEY);
+   window.AFAQ_STORAGE.session.setItem(IA_PASS_KEY,res.token);
+   window.AFAQ_STORAGE.session.setItem(IA_PASS_EXPIRY_KEY,res.expires_at);
+   iaSchedulePassExpiry();iaClearView();pending=null;window.AFAQ_STORAGE.session.removeItem(PREF_KEY);
    iaState.requestMsg='✅ تمت الموافقة وأصبح الدخول إلى المبادرات متاحًا الآن.';
    render();return;
   }
   if(res.status==='rejected'||res.already_delivered){
    iaState.requestMsg=res.status==='rejected'?'تم رفض طلب الإذن من الشخص المخوّل':
     'استُخدم هذا الإذن سابقًا. افتح المبادرات من حسابك أو اطلب إذنًا جديدًا وفق الشروط.';
-   pending=null;sessionStorage.removeItem(PREF_KEY);render();return;
+   pending=null;window.AFAQ_STORAGE.session.removeItem(PREF_KEY);render();return;
   }
   const label=document.querySelector('[data-ia-pending-label]');
   if(label)label.textContent=res.policy_changed?'تغيرت سياسة الإتاحة؛ يرجى مراجعة إدارة المنصة.':
@@ -276,7 +276,7 @@ attach=function(){
    const data=await iaFetch('request',vals);
    pending={id:data.id,request_secret:data.request_secret,approval_mode:data.approval_mode,
     requested_at:data.requested_at,ready_at:data.ready_at};
-   sessionStorage.setItem(PREF_KEY,JSON.stringify(pending));
+   window.AFAQ_STORAGE.session.setItem(PREF_KEY,JSON.stringify(pending));
    iaState.requestMsg='تم تسجيل الطلب. يمكن متابعة النتيجة من العداد.';
    startPendingTimers();
   }catch(e){iaState.requestMsg=e.message}
@@ -284,7 +284,7 @@ attach=function(){
  },true);
  document.querySelector('[data-ia-poll]')?.addEventListener('click',pollPending);
  document.querySelector('[data-ia-cancel-local]')?.addEventListener('click',()=>{
-  pending=null;sessionStorage.removeItem(PREF_KEY);render();
+  pending=null;window.AFAQ_STORAGE.session.removeItem(PREF_KEY);render();
  });
  if(pending){startPendingTimers();tick()}
  if(auth.user?.role==='supervisor'&&state.page==='dashboard'&&auth.section==='teacher_initiatives_admin'&&!opts.data&&!opts.loading)
