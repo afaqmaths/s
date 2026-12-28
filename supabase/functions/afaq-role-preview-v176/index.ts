@@ -104,9 +104,18 @@ async function clubView(t:Target){
  const own=roster.find((x:any)=>x.student_id===t.student_id);
  return own?{ok:true,is_member:true,own,roster,tasks}:{ok:true,is_member:false,own:null,roster:[],tasks:[]};
 }
-async function withScopedRead(t:Target,op:any,endpoint:string,action:string,params:Record<string,unknown>){
+async function withScopedRead(t:Target,op:any,endpoint:string,action:string,params:Record<string,unknown>,simulateResults=false){
  // No activity, login, invitation, PIN, score-writing, presence or export-producing actions.
  if(!Object.hasOwn(reads,endpoint)||!reads[endpoint].includes(action))return {status:403,body:{ok:false,error:"preview_read_only"}};
+ // Simulated release is available only to the authenticated supervisor for the selected real student.
+ if(simulateResults&&t.role==="student"&&endpoint==="afaq-official-math-2026"){
+  const map:Record<string,string>={progress_detail:"supervisor_preview_progress",student_approved:"supervisor_preview_approved",public_term1_summary:"supervisor_preview_summary",progress_file:"supervisor_preview_file"};
+  if(Object.hasOwn(map,action)){
+   const r=await fetch(url+"/functions/v1/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+op.token},body:JSON.stringify({action:map[action],student_id:t.student_id,term:params.term,id:params.id}),redirect:"error",signal:AbortSignal.timeout(25000)});
+   let data:any;try{data=await r.json()}catch{data={ok:false,error:"preview_response_unavailable"}}
+   return {status:r.status===401?403:r.status,body:scrub(data)};
+  }
+ }
  if(endpoint==="afaq-student-club-v1"&&action==="club_view"){
   const body=await clubView(t);return {status:body.ok?200:403,body};
  }
@@ -152,7 +161,7 @@ Deno.serve(async req=>{
   const t=await target(b.target,op);if(!t)return fail(origin,"preview_account_unavailable",404);
   const params=b.params&&typeof b.params==="object"&&!Array.isArray(b.params)?b.params:{};
   if(JSON.stringify(params).length>40000)return fail(origin,"invalid_parameters",400);
-  const r=await withScopedRead(t,op,endpoint,action,params);
+  const r=await withScopedRead(t,op,endpoint,action,params,b.simulate_results===true&&t.role==="student");
   return reply(origin,r.body,r.status);
  }catch(e){console.error("role_preview_error",e instanceof Error?e.name:"database");return fail(origin,"preview_unavailable",503)}
 });
