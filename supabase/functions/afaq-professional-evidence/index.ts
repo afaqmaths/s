@@ -49,6 +49,8 @@ async function ownedRecords(year){
  }
  return result;
 }
+async function activeEvidenceRights(){const q=await db.from("afaq_director_permissions").select("resource_id,expires_at,enabled").eq("owner_username",owner).eq("director_username","director").eq("scope","evidence").eq("enabled",true).limit(3000);if(q.error)throw q.error;return new Map((q.data||[]).filter(r=>!r.expires_at||Date.parse(r.expires_at)>Date.now()).map(r=>[r.resource_id,r]));}
+async function setEvidenceRight(id,enabled){const q=await db.from("afaq_director_permissions").upsert({owner_username:owner,director_username:"director",scope:"evidence",resource_id:id,enabled,expires_at:null,updated_by:"teacher:"+owner,updated_at:new Date().toISOString()},{onConflict:"owner_username,director_username,scope,resource_id"});if(q.error)throw q.error;}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(req.method!=="POST")return fail("method_not_allowed",405);
@@ -74,7 +76,8 @@ Deno.serve(async req=>{
     const q=await query;if(q.error)throw q.error;if((q.data||[]).length>=1000)return fail("evidence_limit",409);
     evidence.push(...(q.data||[]));
    }
-   return response({ok:true,items:evidence.map(x=>({...x,record_type:map.get(String(x.record_id))?.record_type,semester:map.get(String(x.record_id))?.semester}))});
+   const rights=await activeEvidenceRights();
+   return response({ok:true,items:evidence.filter(x=>!director||rights.has(x.id)).map(x=>({...x,shared_with_director:rights.has(x.id),record_type:map.get(String(x.record_id))?.record_type,semester:map.get(String(x.record_id))?.semester}))});
   }
   if(action==="add"){
    const record=map.get(String(body.record_id||""));if(!record)return fail("record_not_found",404);
@@ -95,20 +98,26 @@ Deno.serve(async req=>{
    }
    const ins=await db.from("afaq_professional_evidence").insert({id,owner_username:owner,record_id:record.id,title,source,kind,object_path,external_url,shared_with_director:shared});
    if(ins.error){if(object_path)await db.storage.from(bucket).remove([object_path]);throw ins.error}
+   if(shared)await setEvidenceRight(id,true);
    return response({ok:true,id});
   }
   if(!["open","share","archive"].includes(action)||!/^[0-9a-f-]{36}$/i.test(String(body.id||"")))return fail("invalid_action");
   const q=await db.from("afaq_professional_evidence").select(selected+",external_url,object_path").eq("owner_username",owner).eq("id",body.id).eq("archived",false).maybeSingle();
   if(q.error)throw q.error;
   const row=q.data;if(!row||!map.has(String(row.record_id))||(director&&!row.shared_with_director))return fail("record_not_found",404);
+  const permission=director?(await activeEvidenceRights()).get(row.id):null;
+  if(director&&!permission)return fail("forbidden",403);
   if(action==="open"){
    if(row.kind==="link"){const href=safeLink(row.external_url);return href?response({ok:true,url:href}):fail("invalid_link")}
    if(!row.object_path?.startsWith(owner+"/"+row.record_id+"/"))return fail("record_not_found",404);
-   const signed=await db.storage.from(bucket).createSignedUrl(row.object_path,60,{download:"professional-evidence.pdf"});
+   const secs=permission?.expires_at?Math.min(60,Math.floor((Date.parse(permission.expires_at)-Date.now())/1000)):60;if(secs<1)return fail("forbidden",403);
+   const signed=await db.storage.from(bucket).createSignedUrl(row.object_path,secs,{download:"professional-evidence.pdf"});
    if(signed.error)throw signed.error;
    return response({ok:true,url:signed.data.signedUrl});
   }
-  const updates=action==="archive"?{archived:true,shared_with_director:false}:{shared_with_director:body.shared===true};
+  const share=action!=="archive"&&body.shared===true;
+  await setEvidenceRight(row.id,share);
+  const updates=action==="archive"?{archived:true,shared_with_director:false}:{shared_with_director:share};
   const upd=await db.from("afaq_professional_evidence").update(updates).eq("id",row.id).eq("owner_username",owner).eq("archived",false);
   if(upd.error)throw upd.error;
   return response({ok:true});
