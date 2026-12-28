@@ -45,7 +45,9 @@ async function roster(){
  if(!classes.length)return [];
  return checked(await db.from("competition_students").select("student_id,serial_no,full_name,display_name,class_name").eq("active",true).in("class_name",classes).order("class_name").order("serial_no").limit(500));
 }
-function makeRow(s,g={},p={},notes=[]){
+const talkRemark=v=>/(?:كثير(?:و|ة)?\s*(?:الحديث|الكلام)|كثرة\s*(?:الحديث|الكلام))/.test(v)&&!/(?:ليس|غير|لم يعد|لا يوصف|ليس من)\s*(?:.{0,12})?(?:كثير|كثرة)\s*(?:الحديث|الكلام)/.test(v);
+const behavioral=v=>talkRemark(v)||/ثرثار|مشاغب|مقاطعة الحديث|عدم الانضباط|سلوك غير|سلوك سلبي/.test(v);
+function makeRow(s,g={},p={},notes=[],remarkValid=false){
  const m=Object.fromEntries(cols.map(([k,max])=>{const v=num(g[k]);return [k,v!==null&&Number.isFinite(v)&&v>=0&&v<=max?v:null]}));
  const total=Object.values(m).some(v=>v===null)?null:Object.values(m).reduce((a,b)=>a+b,0);
  const oral=m.oral_1===null||m.oral_2===null?null:m.oral_1+m.oral_2,homework=m.homework_1===null||m.homework_2===null?null:m.homework_1+m.homework_2;
@@ -56,12 +58,13 @@ function makeRow(s,g={},p={},notes=[]){
  const positive=override!==null?override:saved!==null?even(saved):computed;
  const source=override!==null?p.source:saved!==null?"recorded":"estimated";
  const remark=String(g.remarks||"").trim();
- const pending=notes.length>0||/كثير\s*(?:الحديث|الكلام)|كثرة\s*(?:الحديث|الكلام)|ثرثار|سلوك|مشاغب/.test(remark);
+ const pending=notes.length>0||behavioral(remark);
  const negOverride=num(p.negative_override);
- const noteValid=negOverride===null||negOverride===0||notes.some(x=>x.id===p.note_id);
- const draftMinus=negOverride!==null&&noteValid?negOverride:minus!==null?minus:pending?null:0;
+ const noteValid=negOverride===null||negOverride===0||notes.some(x=>x.id===p.note_id)||remarkValid;
+ const proposed=negOverride===null&&minus===null&&talkRemark(remark)?2:null;
+ const draftMinus=negOverride!==null&&noteValid?negOverride:minus!==null?minus:proposed!==null?proposed:pending?null:0;
  const net=positive===null||draftMinus===null?null:Math.max(0,Math.min(100,positive-draftMinus));
- return {student_id:s.student_id,name:s.full_name||s.display_name,class_name:s.class_name,serial_no:s.serial_no,total,oral,homework,recorded_first:first,recorded_second:second,recorded_minus:minus,computed,positive,source,positive_override:override,first:source==="recorded"&&saved===positive?first:positive===null?null:positive/2,second:source==="recorded"&&saved===positive?second:positive===null?null:positive/2,minus:draftMinus,negative_override:noteValid?negOverride:null,note_id:noteValid?p.note_id||null:null,note_count:notes.length,review:pending&&draftMinus===null,minus_source:negOverride!==null&&noteValid?"manual":minus!==null?"recorded":pending?"review":"none",net};
+ return {student_id:s.student_id,name:s.full_name||s.display_name,class_name:s.class_name,serial_no:s.serial_no,total,oral,homework,recorded_first:first,recorded_second:second,recorded_minus:minus,computed,positive,source,positive_override:override,first:source==="recorded"&&saved===positive?first:positive===null?null:positive/2,second:source==="recorded"&&saved===positive?second:positive===null?null:positive/2,minus:draftMinus,negative_override:noteValid?negOverride:null,note_id:noteValid?p.note_id||null:null,remarks_reference:remarkValid,proposed_minus:proposed,note_count:notes.length,review:pending&&(draftMinus===null||proposed!==null),minus_source:negOverride!==null&&noteValid?"manual":minus!==null?"recorded":proposed!==null?"suggested":pending?"review":"none",net};
 }
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
@@ -82,24 +85,32 @@ Deno.serve(async(req)=>{
   ]);
   const grades=new Map(checked(gs).map(x=>[x.student_id,x])),drafts=new Map(checked(ps).map(x=>[x.student_id,x])),notes=new Map();
   for(const x of checked(ns)){if(!notes.has(x.student_id))notes.set(x.student_id,[]);notes.get(x.student_id).push(x)}
-  return response({ok:true,rows:students.map(s=>makeRow(s,grades.get(s.student_id),drafts.get(s.student_id),notes.get(s.student_id)))});
+  const result=await Promise.all(students.map(async s=>{const g=grades.get(s.student_id)||{},p=drafts.get(s.student_id)||{},remark=String(g.remarks||"").trim();const rv=!!p.remarks_hash&&behavioral(remark)&&await sha(remark)===p.remarks_hash;return makeRow(s,g,p,notes.get(s.student_id),rv)}));
+  return response({ok:true,rows:result});
  }
  if(typeof body.student_id!=="string"||!ids.includes(body.student_id))return fail("not_found",404);
  if(body.action==="notes"){
   const ns=checked(await noteQuery().eq("student_id",body.student_id).order("note_date",{ascending:false}).limit(1000));
   const g=checked(await db.from("afaq_official_math_grades").select("remarks").eq("student_id",body.student_id).eq("academic_year",year).eq("term",term).limit(1))[0];
-  return response({ok:true,notes:ns.map(x=>({id:x.id,date:x.note_date,category:x.category,description:x.description})),remarks:g?.remarks||""});
+  return response({ok:true,notes:ns.map(x=>({id:x.id,date:x.note_date,category:x.category,description:x.description})),remarks:g?.remarks||"",remarks_eligible:behavioral(String(g?.remarks||"").trim())});
  }
  const pos=body.positive_override,neg=body.negative_override;
  if(!valid(pos)||!valid(neg))return fail("invalid_points");
- const noteId=neg>0?String(body.note_id||""):null;
+ let noteId=neg>0?String(body.note_id||""):null,remarksHash=null;
  if(neg>0){
-  if(body.confirmed!==true||!/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(noteId))return fail("note_required");
-  if(!checked(await noteQuery().eq("student_id",body.student_id).eq("id",noteId).limit(1)).length)return fail("note_required");
+  if(body.confirmed!==true)return fail("note_required");
+  if(noteId==="remarks"){
+   const g=checked(await db.from("afaq_official_math_grades").select("remarks").eq("student_id",body.student_id).eq("academic_year",year).eq("term",term).limit(1))[0];
+   const remark=String(g?.remarks||"").trim();if(!behavioral(remark))return fail("note_required");
+   remarksHash=await sha(remark);noteId=null;
+  }else{
+   if(!/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(noteId))return fail("note_required");
+   if(!checked(await noteQuery().eq("student_id",body.student_id).eq("id",noteId).limit(1)).length)return fail("note_required");
+  }
  }
  const old=checked(await db.from(table).select("positive_override,source").eq("student_id",body.student_id).eq("academic_year",year).eq("term",term).limit(1))[0];
  const source=old?.positive_override===pos&&old?.source==="teacher_supplied"?"teacher_supplied":"manual_review";
- const q=await db.from(table).upsert({student_id:body.student_id,academic_year:year,term,positive_override:pos,negative_override:neg,note_id:noteId,source,updated_by:actor.role+":"+actor.username,updated_at:new Date().toISOString()},{onConflict:"student_id,academic_year,term"});
+ const q=await db.from(table).upsert({student_id:body.student_id,academic_year:year,term,positive_override:pos,negative_override:neg,note_id:noteId,remarks_hash:remarksHash,source,updated_by:actor.role+":"+actor.username,updated_at:new Date().toISOString()},{onConflict:"student_id,academic_year,term"});
  if(q.error)throw q.error;return response({ok:true});
  }catch(err){console.error("participation preview failed",err?.code||"");return fail("unavailable",500)}
 });

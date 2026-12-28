@@ -1,0 +1,3 @@
+alter table public.afaq_participation_preview_v184 add column remarks_hash text check (remarks_hash is null or remarks_hash ~ '^[a-f0-9]{64}$');
+alter table public.afaq_participation_preview_v184 drop constraint afaq_participation_preview_v184_check;
+alter table public.afaq_participation_preview_v184 add constraint afaq_participation_preview_v184_negative_reference_check check (negative_override is null or negative_override=0 or note_id is not null or remarks_hash is not null);
