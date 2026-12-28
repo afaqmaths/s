@@ -69,12 +69,13 @@ function noorList(title,items,describe){
  const filtered=query?items.filter(x=>describe(x).toLowerCase().includes(query.toLowerCase())):items;
  return '<details class="pf-noor-list"><summary><span>'+esc(title)+'</span><b>'+num(items.length)+'</b></summary>'+simpleList(filtered.map(describe),'لا توجد نتائج مطابقة للبحث.')+'</details>';
 }
+const connectionNote='<section class="pf163-connect"><h4>المزامنة بين آفاق ونور</h4><span class="pf163-badge">غير متصلة حاليًا</span><p>آخر استخراج موثق: 26 ديسمبر 2026. الإحصاءات التالية من الأرشيف المحفوظ، وليست من استعلام مباشر إلى نور.</p><p>الربط الآلي يحتاج واجهة تكامل معتمدة وصلاحيات قراءة مؤسسية. لا تُرسل كلمات مرور المعلم أو رموز جلساته إلى آفاق.</p><details><summary>معاينة تحديث من ملف إحصاءات نور (محليًا)</summary><p>يُقبل ملف JSON يضم year وsemester وextracted وcounts، للمؤشرات الرقمية فقط. تعرض المقارنة مع الأرشيف دون حفظ أو إرسال أي بيانات.</p><input type="file" data-pf163-noor-file accept=".json,application/json" aria-label="ملف إحصاءات نور"><div class="pf163-preview" data-pf163-noor-preview aria-live="polite"></div></details></section>';
 function noorPanel(){
  if(!isOwnerArchive())return '<p class="pf-empty">الأرشيف المتحقق منه متاح للعام الدراسي 2026/2027، الفصل الأول. لا توجد بيانات مستوردة للعام المحدد.</p>';
  if(filterTerm==='2')return '<p class="pf-empty">يتعلق هذا الأرشيف بالفصل الأول فقط؛ لا توجد بيانات موثقة للفصل الثاني بعد.</p>';
  const c=archive.counts;
  const metrics=[['التحاضير الأصلية',c.preparations,'16 وحدة • 322 صفحة PDF'],['المهام الإلكترونية',c.tasks,num(c.task_questions)+' سؤالًا'],['المرفقات المفهرسة',c.attachments,'روابط معاينة بالمصدر'],['الفيديوهات',c.videos,'دون احتساب المكتبة المكررة'],['الاختبارات',c.exams,'فهارس الاختبارات'],['الأنشطة الصفية',c.class_activities,'النشاط الموثق في الفهرس'],['مراجع الألعاب',c.game_references,'منها مرجع محلي'],['الحصص الافتراضية المجدولة',c.virtual_lessons,'Microsoft Teams'],['المدة المجدولة', '12 س و40 د','760 دقيقة بحسب الجدول'],['التسجيلات المتاحة',c.virtual_lessons_recordings_available,'حسب فحص 26 ديسمبر']];
- return '<div class="pf-source-note"><b>مصدر موثّق : أرشيف نور للرياضيات — الصف السادس — الفصل الأول 2026/2027</b><p>تاريخ الاستخراج 26 ديسمبر 2026. التحاضير ملفات PDF أصلية محفوظة في الأرشيف الشخصي؛ بقية المواد فهرس موثق، وبعضها يتطلب تسجيل الدخول. لا تعني الحصص المجدولة أنها نُفذت فعليًا.</p></div>'+
+ return connectionNote+'<div class="pf-source-note"><b>مصدر موثّق : أرشيف نور للرياضيات — الصف السادس — الفصل الأول 2026/2027</b><p>تاريخ الاستخراج 26 ديسمبر 2026. التحاضير ملفات PDF أصلية محفوظة في الأرشيف الشخصي؛ بقية المواد فهرس موثق، وبعضها يتطلب تسجيل الدخول. لا تعني الحصص المجدولة أنها نُفذت فعليًا.</p></div>'+
  '<div class="pf-noor-metrics">'+metrics.map(([label,v,sub])=>metric(label,typeof v==='number'?num(v):v,sub)).join('')+'</div>'+
  '<h4 class="pf-detail-title">استعراض محتويات الأرشيف</h4>'+
  '<div class="pf-noor-details">'+[
@@ -124,7 +125,7 @@ function renderPortfolio(){
  resetContext();const arr=records(true),loaded=ready();
  const general=[['سجلات مهنية موحدة',arr.length],['التحاضير المحفوظة في آفاق',kind(arr,'lesson_plan').length],['الأهداف والمبادرات المكتملة',arr.filter(completed).length],['أهداف إجادة',kind(arr,'egada_goal').length]];
  return '<section class="pf-portfolio" dir="rtl" aria-labelledby="pf-title"><header class="pf-banner"><img src="assets/afaq-math-mark.svg?v=153" alt="شعار أكاديمية آفاق" width="88" height="88"><div><h2 id="pf-title">ملف الأداء والإنجاز المهني الذكي</h2><p lang="en" dir="ltr">Smart Teacher Professional Performance &amp; Achievement Portfolio</p><span>الأستاذ سعيد بن جمعة البريكي • 1MA4 • مدرسة الحسين بن علي للتعليم الأساسي</span></div><strong class="pf-brand" dir="ltr">ACEA-DESE</strong></header>'+
- '<div class="pf-topbar"><div class="pf-years"><label>العام الدراسي <select data-pf-year'+(ssState.loading?' disabled':'')+'>'+['2025/2026','2026/2027','2027/2028','2028/2029'].map(y=>'<option value="'+y+'"'+(ssState.year===y?' selected':'')+'>'+y+'</option>').join('')+'</select></label><label>الفصل <select data-pf-term><option value="all"'+(filterTerm==='all'?' selected':'')+'>العام كاملًا</option><option value="1"'+(filterTerm==='1'?' selected':'')+'>الأول</option><option value="2"'+(filterTerm==='2'?' selected':'')+'>الثاني</option></select></label><label>بحث في تفاصيل السجلات <input type="search" data-pf-query value="'+esc(query)+'" placeholder="ابحث بعنوان العمل"></label></div><div class="pf-toolbar"><button type="button" data-pf-refresh>تحديث السجلات</button><button type="button" data-pf-print>طباعة تقرير مهني / PDF</button></div></div>'+
+ '<div class="pf-topbar"><div class="pf-years"><label>العام الدراسي <select data-pf-year'+(ssState.loading?' disabled':'')+'>'+['2025/2026','2026/2027','2027/2028','2028/2029'].map(y=>'<option value="'+y+'"'+(ssState.year===y?' selected':'')+'>'+y+'</option>').join('')+'</select></label><label>الفصل <select data-pf-term><option value="all"'+(filterTerm==='all'?' selected':'')+'>العام كاملًا</option><option value="1"'+(filterTerm==='1'?' selected':'')+'>الأول</option><option value="2"'+(filterTerm==='2'?' selected':'')+'>الثاني</option></select></label><label>بحث في تفاصيل السجلات <input type="search" data-pf-query value="'+esc(query)+'" placeholder="ابحث بعنوان العمل"></label></div><div class="pf-toolbar"><button type="button" data-pf-refresh>تحديث السجلات</button><button type="button" data-pf-print>معاينة التقرير المهني / PDF</button></div></div>'+
  '<div class="pf-summary">'+general.map(([label,value])=>metric(label,loaded?num(value):'—','من سجل آفاق الأصلي')).join('')+(isOwnerArchive()?metric('تحاضير نور الموثقة',num(archive.counts.preparations),'أرشيف 26 ديسمبر 2026'):'')+'</div>'+
  '<div class="pf-heading"><h3>بوابات الملف المهني</h3><p>اختر الأيقونة لعرض التفاصيل والسجلات والشواهد؛ ترتبط جميع الأدوات بمصادرها الأصلية.</p></div>'+
  '<div class="pf-grid">'+tabs.map(d=>'<button type="button" class="pf-tile pf-'+d.color+'" data-pf-category="'+d.id+'" aria-expanded="'+String(selected===d.id)+'" aria-controls="pf-detail-'+d.id+'"><span class="pf-icon" aria-hidden="true">'+d.icon+'</span><span class="pf-tile-copy"><strong>'+esc(d.title)+'</strong><span>'+esc(d.desc)+'</span><small>'+esc(countsFor(d.id,records()))+'</small></span><span class="pf-chevron" aria-hidden="true">⌄</span></button>').join('')+'</div>'+
@@ -156,14 +157,13 @@ function action(kind,target){
 }
 function printReport(){
  if(!access())return;
- const arr=records(true).filter(r=>filterTerm==='all'||!r.semester||Number(r.semester)===Number(filterTerm)),loaded=ready(),count=keys=>kind(arr,...keys).length;
- const noor=isOwnerArchive()&&filterTerm!=='2';
- const items=[['السجلات المهنية الموثقة',arr.length],['تحاضير آفاق',count(['lesson_plan'])],['أهداف إجادة',count(['egada_goal'])],['المبادرات المسجلة',count(['initiative'])],['الأهداف والمبادرات المكتملة',arr.filter(completed).length],['الموارد والاختبارات',count(['resource','exam_resource'])]];
- const c=archive?.counts;const noorItems=noor?[['التحاضير',c.preparations],['الوحدات',c.units],['المهام الإلكترونية',c.tasks],['أسئلة المهام',c.task_questions],['المرفقات المفهرسة',c.attachments],['الفيديوهات',c.videos],['الاختبارات',c.exams],['الحصص الافتراضية المجدولة',c.virtual_lessons],['المدة المجدولة',c.virtual_lessons_scheduled_minutes+' دقيقة'],['التسجيلات المتاحة عند الاستخراج',c.virtual_lessons_recordings_available]]:[];
- const row=(label,value)=>'<tr><th>'+esc(label)+'</th><td>'+esc(value)+'</td></tr>';
- const win=window.open('','_blank');if(!win){alert('اسمح بفتح نافذة التقرير ثم أعد المحاولة.');return}win.opener=null;
- const doc=win.document;doc.open();doc.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير الأداء والإنجاز المهني</title><style>body{font:18px/1.6 Tahoma,Arial,sans-serif;color:#173c60;margin:28px}header{text-align:center;border-bottom:2px solid #bd984a;margin-bottom:15px}h1{font-size:26px}h2{font-size:22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #aabdd0;padding:6px;text-align:right}th{background:#eef4f8}button{font:inherit;padding:8px 16px;color:white;background:#245a86;border:none;border-radius:6px;cursor:pointer}@media print{button{display:none}body{margin:0}table{break-inside:avoid}}</style><body><header><h1>تقرير الأداء والإنجاز المهني الذكي</h1><p>أكاديمية آفاق التعليمية الشاملة للتميز الرقمي والتعليم الذكي — ACEA-DESE</p><strong>سعيد بن جمعة البريكي — 1MA4</strong><p>مدرسة الحسين بن علي للتعليم الأساسي • '+esc(ssState.year)+' • '+esc(filterTerm==='all'?'العام الدراسي كاملًا':'الفصل '+filterTerm)+'</p></header><button id="pf-print-now">طباعة / حفظ PDF</button><h2>السجل المهني من آفاق</h2><table>'+items.map(([k,v])=>row(k,loaded?num(v):'غير متاح')).join('')+'</table>'+(noor?'<h2>منصة نور — الفصل الأول</h2><p>مصدر الإحصاءات: أرشيف 26 ديسمبر 2026. الحصص مجدولة وليست دليلًا على التنفيذ. فهرس الموارد لا يمثل ملفات مستقلة متاحة بلا دخول.</p><table>'+noorItems.map(([k,v])=>row(k,typeof v==='number'?num(v):v)).join('')+'</table>':'')+'<h2>الأهداف والمبادرات بحسب حالة السجل</h2><table>'+['مخطط','قيد التنفيذ','مكتمل','يحتاج متابعة'].map(st=>row(st,loaded?num(arr.filter(x=>['egada_goal','initiative'].includes(x.record_type)&&clean(x.body?.status)===st).length):'غير متاح')).join('')+'</table><p>ملخص للمراجعة المهنية، وليس اعتمادًا إداريًا للإنجازات. لا يتضمن درجات أو أسماء الطلاب. راجع الشواهد في البوابة الأصلية قبل اعتماد التقرير.</p></body></html>');doc.close();doc.getElementById('pf-print-now').addEventListener('click',()=>win.print());
+ if(!window.AfaqReport163){alert('لم تُحمّل وحدة معاينة التقرير. أعد تحميل الصفحة.');return}
+ const loaded=ready(),arr=records(true).filter(r=>filterTerm==='all'||!r.semester||Number(r.semester)===Number(filterTerm));
+ const counts=Object.fromEntries(Object.keys(types).map(t=>[t,loaded?arr.filter(r=>r.record_type===t).length:null]));
+ const status_counts=Object.fromEntries(['مخطط','قيد التنفيذ','مكتمل','يحتاج متابعة'].map(st=>[st,loaded?arr.filter(r=>['egada_goal','initiative'].includes(r.record_type)&&clean(r.body?.status)===st).length:null]));
+ window.AfaqReport163.preview({academic_year:ssState.year,term:filterTerm,as_of:new Date().toISOString(),total:loaded?arr.length:null,counts,status_counts});
 }
+
 document.addEventListener('click',ev=>{
  const e=ev.target.closest?.('[data-pf-category],[data-pf-close],[data-pf-action],[data-pf-refresh],[data-pf-print],[data-pf-enter]');
  if(!e)return;
@@ -177,6 +177,23 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('change',ev=>{
  const t=ev.target;if(!access()||!t.closest?.('.pf-portfolio'))return;
+ if(t.matches('[data-pf163-noor-file]')){
+ const file=t.files?.[0],host=t.closest('.pf163-connect')?.querySelector('[data-pf163-noor-preview]');
+ if(!file||!host)return;
+ if(file.size>100000){host.textContent='الملف أكبر من الحد المسموح (100 كيلوبايت).';return;}
+ const token=auth.token;
+ void file.text().then(raw=>{
+  if(!access()||auth.token!==token||!host.isConnected)return;
+  const v=JSON.parse(raw),keys=Object.keys(archive.counts);
+  if(!v||v.year!==archive.year||v.semester!==archive.semester||!/^\d{4}-\d{2}-\d{2}$/.test(v.extracted)||!v.counts||typeof v.counts!=='object')throw Error();
+  if(Object.keys(v.counts).some(k=>!keys.includes(k))||Object.keys(v).some(k=>!['year','semester','extracted','counts'].includes(k)))throw Error();
+  const names={preparations:'التحاضير',units:'الوحدات',pdf_pages:'صفحات PDF',tasks:'المهام',task_questions:'أسئلة المهام',attachments:'المرفقات',videos:'الفيديوهات',exams:'الاختبارات',class_activities:'الأنشطة الصفية',game_references:'مراجع الألعاب',embedded_image_references:'مراجع الصور',lesson_link_references:'مراجع الروابط',virtual_lessons:'الحصص الافتراضية المجدولة',virtual_lessons_scheduled_minutes:'الزمن المجدول بالدقائق',virtual_lessons_recordings_available:'التسجيلات المتاحة'};
+  const changes=Object.entries(v.counts).map(([k,val])=>{if(!Number.isSafeInteger(val)||val<0||val>10000000)throw Error();return names[k]+': '+num(archive.counts[k])+' ← '+num(val)+(val===archive.counts[k]?' (دون تغيير)':' (فرق '+(val-archive.counts[k])+')')});
+  if(!changes.length)throw Error();
+  host.textContent='معاينة فقط — تاريخ الملف '+v.extracted+'\n'+changes.join('\n')+'\nلم تُحفظ أو تُرسل البيانات إلى أي جهة.';
+ }).catch(()=>{if(host.isConnected)host.textContent='ملف غير صالح. يجب أن يحتوي على مؤشرات رقمية معتمدة فقط، للفصل الأول 2026/2027.'});
+ return;
+ }
  if(t.matches('[data-pf-year]')&&['2025/2026','2026/2027','2027/2028','2028/2029'].includes(t.value)){ssState.year=t.value;ssState.loadedYear='';ssState.editing=null;ssState.lessonDraft=null;void ssLoadRecords()}
  else if(t.matches('[data-pf-term]')){filterTerm=['1','2'].includes(t.value)?t.value:'all';render()}
  else if(t.matches('[data-pf-query]')){query=clean(t.value).slice(0,180);updatePanel()}
