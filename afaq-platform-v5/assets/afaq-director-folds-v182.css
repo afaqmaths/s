@@ -1,0 +1,20 @@
+/* Accessible director report disclosure controls. */
+.afaq182-fold{border:1px solid #c7d8e4;border-radius:13px;margin:9px 0;background:#fff;overflow:hidden;direction:rtl}
+.afaq182-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;padding:14px 16px;background:#edf5fc;color:#173e62;font-size:18px;font-weight:800;line-height:1.5}
+.afaq182-fold>summary::-webkit-details-marker{display:none}
+.afaq182-fold>summary:hover{background:#e2eff9}
+.afaq182-fold>summary:focus-visible{outline:3px solid #b77723;outline-offset:-3px}
+.afaq182-title{min-width:0;overflow-wrap:anywhere}
+.afaq182-count{display:inline-block;border-radius:30px;background:#d6e9f8;color:#154265;font-size:14px;padding:2px 10px;margin-inline:6px;font-weight:800}
+.afaq182-state{flex:none;font-size:15px;font-weight:800;color:#17637d;white-space:nowrap}
+.afaq182-fold[open]>summary{border-bottom:1px solid #c7d8e4}
+.afaq182-fold:not([open])>summary .afaq182-hide,.afaq182-fold[open]>summary .afaq182-show{display:none}
+.afaq182-content{padding:12px;min-width:0}
+.afaq182-content>.panel{margin:0;box-shadow:none}
+.afaq182-group{min-width:0}
+.afaq182-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin:7px 0 10px}
+.afaq182-actions button{padding:8px 14px;font-size:15px;font-weight:800;border:1px solid #b7cddd;border-radius:8px;color:#174762;background:#f4f9fd;cursor:pointer}
+.afaq182-actions button:hover{background:#e1eff9}
+.afaq182-actions button:focus-visible{outline:2px solid #b77723;outline-offset:2px}
+.afaq182-fold .da166-table{max-width:100%;overflow:auto}
+@media(max-width:580px){.afaq182-fold>summary{font-size:17px;padding:12px}.afaq182-state{font-size:14px}.afaq182-content{padding:8px}}
