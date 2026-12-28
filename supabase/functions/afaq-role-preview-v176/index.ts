@@ -18,6 +18,7 @@ const sha=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest("SHA-25
 const staffRoles=["director","deputy","supervisor_assistant","it_viewer"];
 const roles=new Set(["supervisor",...staffRoles,"teacher","student","demo","parent","visitor"]);
 const reads:Record<string,string[]>={
+ "afaq-top20-results-v179":["status","list"],
  "afaq-platform-api":["me","dashboard","public_content","content_list","public_roster","students","profile","class_assessments","teacher_records","teacher_record_history","staff_directory","published_lessons","assessment_audit","it_overview"],
  "afaq-contest-v2":["catalog","contest_gate_status","my_certificates","my_results","staff_summary","staff_results","supervisor_reminders","model_assignment_list","model_bank_summary","question_list"],
  "afaq-director-access":["final_release_status","manage","view","open"],
@@ -34,6 +35,7 @@ const reads:Record<string,string[]>={
  "afaq-initiative-access":["visibility_status","audience_status","delegates_list","admin_list"]
 };
 const publicReads:Record<string,string[]>={
+ "afaq-top20-results-v179":["status"],
  "afaq-platform-api":["public_content","public_roster","published_lessons"],
  "afaq-contest-v2":["catalog","contest_gate_status"],
  "afaq-public-hub":["public_catalog","audio_list","home_promos_public","honor_board_public","honor_board_basis","teacher_initiatives_public","platform_title_public"],
@@ -109,7 +111,7 @@ async function withScopedRead(t:Target,op:any,endpoint:string,action:string,para
   const body=await clubView(t);return {status:body.ok?200:403,body};
  }
  if(t.role==="visitor"||t.role==="parent"){
-  const isParentRead=t.role==="parent"&&endpoint==="afaq-public-hub"&&action==="parent_profile";
+  const isParentRead=t.role==="parent"&&((endpoint==="afaq-public-hub"&&action==="parent_profile")||(endpoint==="afaq-top20-results-v179"&&action==="list"));
   if(!isParentRead&&!(publicReads[endpoint]||[]).includes(action))return {status:403,body:{ok:false,error:"preview_role_forbidden"}};
  }
  let token=t.role==="supervisor"?op.token:"",hash="",table="";
