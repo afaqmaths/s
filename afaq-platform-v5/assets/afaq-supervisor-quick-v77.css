@@ -12,7 +12,7 @@ html.afaq-wide-v60 #app .sq77{width:100%!important;max-width:none!important;padd
 #app .sq77.sq132{padding:7px 9px!important;border:1px solid #a7d0db!important;border-radius:14px!important;
  background:linear-gradient(150deg,#f5fbfe,#eaf5f9)!important;min-width:0!important;box-sizing:border-box!important}
 #app .sq77.sq132 .sq77-grid.sq132-row{
- display:grid!important;grid-template-columns:minmax(122px,142px) repeat(var(--sq132-count),minmax(128px,154px)) minmax(128px,146px)!important;
+ display:grid!important;grid-template-columns:minmax(110px,134px) repeat(var(--sq132-count),minmax(109px,1fr)) minmax(108px,128px)!important;
  grid-auto-flow:column!important;grid-auto-rows:auto!important;align-items:stretch!important;gap:6px!important;
  justify-content:safe center!important;min-width:0!important;width:100%!important;max-width:100%!important;
  overflow-x:auto!important;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:3px 2px 6px!important;box-sizing:border-box!important;
@@ -57,7 +57,7 @@ html.afaq-wide-v60 #app .sq77{width:100%!important;max-width:none!important;padd
 
 /* Same readable title motion and golden shimmer as the login gates. */
 #app .sq132-row .sq77-item .sq77-copy strong{
- font-size:20px!important;line-height:1.25!important;transform-origin:center center;
+ font-size:18px!important;line-height:1.32!important;transform-origin:center center;
  animation:afaq124TitleOrbit 10s ease-in-out infinite!important;
  animation-delay:calc(var(--sq132-i,0)*1.3s)!important;
 }
@@ -70,3 +70,8 @@ html.afaq-wide-v60 #app .sq77{width:100%!important;max-width:none!important;padd
  #app .sq132-row .sq77-item .sq77-copy strong{animation:none!important;transform:none!important}
  #app .sq132-row>.sq77-item::after{animation:none!important;border-color:#d9b35f;opacity:.45}
 }
+
+/* V174: five additional choices, with a clear selection status and disabled save. */
+#app .sq77-settings .sq174-count{font-size:16px!important;font-weight:800;color:#24577d}
+#app .sq77-settings [data-sq77-save]:disabled{opacity:.48;cursor:not-allowed}
+#app .sq77-settings .sq77-choices label{font-size:16px}

@@ -1,4 +1,4 @@
-/* Main supervisor shortcuts: private UI only, existing authorized destinations. */
+/* V174: five fixed and five customizable supervisor shortcuts, private UI only. */
 (function(){
 'use strict';
 const eligible=()=>!!auth.token&&auth.user?.role==='supervisor'&&!(typeof window.afaqTeacherNavigationView==='function'&&window.afaqTeacherNavigationView());
@@ -13,7 +13,7 @@ const fixed=[
 const optional=[
  {id:'results',kind:'tab',target:'class_results',name:'كشوف الشعب والنتائج',desc:'الترتيب والإحصائيات',icon:'chart',color:'blue'},
  {id:'feedback',kind:'tab',target:'study_reports',name:'التغذية الراجعة',desc:'العلاج والإثراء وقياس الأثر',icon:'chart',color:'green'},
- {id:'visibility',kind:'tab',target:'teacher_initiatives_admin',name:'إعدادات ظهور المبادرات',desc:'الفئات وسياسة الأذونات',icon:'key',color:'gold'},
+ {id:'visibility',kind:'tab',target:'teacher_initiatives_admin',name:'إدارة المبادرات',desc:'المبادرات والفئات وسياسة الظهور',icon:'key',color:'gold'},
  {id:'content',kind:'tab',target:'content',name:'إدارة المحتوى',desc:'المواد التعليمية والموارد',icon:'book',color:'purple'},
  {id:'club',kind:'tab',target:'afaq_student_club',name:'جماعة آفاق',desc:'المعلم الصغير والمهام',icon:'users',color:'green'},
  {id:'home',kind:'tab',target:'home_promos',name:'إعلانات الرئيسية',desc:'الإعلانات والروابط',icon:'home',color:'purple'},
@@ -23,7 +23,9 @@ const optional=[
  {id:'dashboard',kind:'tab',target:'overview',name:'لوحة المشرف الرئيسية',desc:'مراكز الإدارة السبعة',icon:'home',color:'blue'}
 ];
 const all=[...fixed,...optional];
-const shortNames={studentPasswords:'كلمات مرور الطلاب',accounts:'إدارة الحسابات',results:'كشوف النتائج',visibility:'ظهور المبادرات',dashboard:'لوحة المشرف'};
+const extraCount=5;
+const defaults=['results','feedback','visibility','content','print'];
+const shortNames={studentPasswords:'كلمات مرور الطلاب',accounts:'إدارة الحسابات',results:'كشوف النتائج',visibility:'إدارة المبادرات',dashboard:'لوحة المشرف'};
 const paths={
  key:'<circle cx="8" cy="8" r="5"/><path d="m12 12 9 9m-4-4 3-3m-6 0 3-3"/>',
  chart:'<path d="M3 3v18h18M8 17v-5m5 5V8m5 9V4"/>',
@@ -33,9 +35,11 @@ const paths={
 };
 const icon=k=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[k]+'</svg>';
 const key=()=> 'afaq_v5_supervisor_quick_v77:'+encodeURIComponent(String(auth.user?.username||auth.user?.id||'main'));
-const clean=ids=>Array.isArray(ids)?[...new Set(ids.filter(id=>optional.some(x=>x.id===id)))]:[];
+const validIds=ids=>Array.isArray(ids)?[...new Set(ids.filter(id=>optional.some(x=>x.id===id)))]:[];
+// Preserve valid saved choices; fill older, incomplete preferences with default shortcuts.
+const clean=ids=>[...new Set([...validIds(ids),...defaults])].slice(0,extraCount);
 let prefsKey='',volatile=[];
-function chosen(){const k=key();if(k!==prefsKey){prefsKey=k;volatile=[];try{volatile=clean(JSON.parse(localStorage.getItem(k)||'[]'))}catch{}}return [...volatile]}
+function chosen(){const k=key();if(k!==prefsKey){prefsKey=k;volatile=clean([]);try{volatile=clean(JSON.parse(localStorage.getItem(k)||'[]'))}catch{}}return [...volatile]}
 function store(ids){volatile=clean(ids);try{localStorage.setItem(key(),JSON.stringify(volatile));return true}catch{return false}}
 function markup(){
  if(!eligible())return '';
@@ -44,7 +48,7 @@ function markup(){
  '<header class="sq132-heading"><h2 id="sq77-title">اختصاصات المشرف السريعة</h2><span class="sq132-arrow" aria-hidden="true">←</span></header>'+
  items.map((x,i)=>'<button type="button" class="sq77-item sq77-'+x.color+'" style="--sq132-i:'+i+'" data-sq77-go="'+esc(x.id)+'" title="'+esc(x.name+' — '+x.desc)+'" aria-label="'+esc(x.name+' — '+x.desc)+'"><span class="sq77-icon">'+icon(x.icon)+'</span><span class="sq77-copy"><strong>'+esc(shortNames[x.id]||x.name)+'</strong></span></button>').join('')+
  '<button type="button" class="sq77-customize sq132-customize" data-sq77-config aria-expanded="false" aria-controls="sq77-settings"><span class="sq132-control-icon" aria-hidden="true">⚙</span><strong>تخصيص الاختصارات</strong></button></div>'+
- '<div class="sq77-settings" id="sq77-settings" hidden><h3>إضافة اختصاصات سريعة</h3><p>الأذونات والدرجات والتحضير ثابتة. اختر الاختصاصات الإضافية التي تريد ظهورها هنا.</p><form data-sq77-form><div class="sq77-choices">'+optional.map(x=>'<label><input type="checkbox" name="shortcut" value="'+esc(x.id)+'"'+(active.includes(x.id)?' checked':'')+'><span>'+esc(x.name)+'</span></label>').join('')+'</div><div class="sq77-actions"><button type="submit" class="primary">حفظ الاختصارات</button><button type="button" class="outline" data-sq77-reset>استعادة الاختصارات الأساسية</button><button type="button" class="outline" data-sq77-config>إغلاق</button></div><small>تُحفظ الاختصارات لهذا الحساب على هذا المتصفح. لا يغيّر التخصيص صلاحيات الوصول.</small></form></div></section>';
+ '<div class="sq77-settings" id="sq77-settings" hidden><h3>تخصيص الاختصاصات السريعة</h3><p>الاختصاصات الخمسة الأساسية ثابتة. اختر خمسة اختصاصات إضافية ليظل المجموع عشرة.</p><p class="sq174-count" data-sq77-count role="status" aria-live="polite">المختار: '+active.length+' من '+extraCount+'</p><form data-sq77-form><div class="sq77-choices">'+optional.map(x=>'<label><input type="checkbox" name="shortcut" value="'+esc(x.id)+'"'+(active.includes(x.id)?' checked':'')+'><span>'+esc(x.name)+'</span></label>').join('')+'</div><div class="sq77-actions"><button type="submit" class="primary" data-sq77-save>حفظ الاختصارات</button><button type="button" class="outline" data-sq77-reset>استعادة الاختصارات الافتراضية</button><button type="button" class="outline" data-sq77-config>إغلاق</button></div><small>تُحفظ الاختصارات لهذا الحساب على هذا المتصفح. لا يغيّر التخصيص صلاحيات الوصول.</small></form></div></section>';
 }
 const oldHome=hubHome;
 hubHome=function(...args){
@@ -70,9 +74,13 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-sq77-config]')){const p=root.querySelector('.sq77-settings');p.hidden=!p.hidden;root.querySelector('.sq132-customize[data-sq77-config]').setAttribute('aria-expanded',String(!p.hidden));return}
  if(ev.target.closest('[data-sq77-reset]')){store([]);render()}
 });
+function syncCount(form){const count=form.querySelectorAll('input[name="shortcut"]:checked').length;const status=form.closest('.sq77-settings')?.querySelector('[data-sq77-count]');if(status)status.textContent='المختار: '+count+' من '+extraCount+(count===extraCount?'':' — اختر خمسة بالضبط');const save=form.querySelector('[data-sq77-save]');if(save)save.disabled=count!==extraCount;return count===extraCount}
+document.addEventListener('change',ev=>{if(!eligible()||state.page!=='home'||!ev.target.matches?.('input[name="shortcut"]'))return;const form=ev.target.closest('[data-sq77-form]');if(form)syncCount(form)});
 document.addEventListener('submit',ev=>{
  if(!eligible()||state.page!=='home'||!ev.target.matches('[data-sq77-form]'))return;ev.preventDefault();
- const persisted=store(new FormData(ev.target).getAll('shortcut'));render();if(!persisted)alert('حُفظت الاختصارات لهذه الجلسة فقط؛ المتصفح لا يسمح بالتخزين المحلي.');
+ if(!syncCount(ev.target))return;
+ const ids=validIds(new FormData(ev.target).getAll('shortcut'));if(ids.length!==extraCount)return;
+ const persisted=store(ids);render();if(!persisted)alert('حُفظت الاختصارات لهذه الجلسة فقط؛ المتصفح لا يسمح بالتخزين المحلي.');
 });
-window.afaqSupervisorQuickTest={fixed,optional,clean,eligible,markup};
+window.afaqSupervisorQuickTest={fixed,optional,defaults,clean,eligible,markup};
 })();
