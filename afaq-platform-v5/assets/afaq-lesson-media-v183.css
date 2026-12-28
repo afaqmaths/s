@@ -1,0 +1,42 @@
+/* V183: teacher/supervisor lesson evidence and permission-scoped director viewer. */
+.lm183-entry{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:16px 0;padding:20px;border:1px solid #b2cde2;border-right:5px solid #226984;border-radius:15px;background:linear-gradient(115deg,#fff,#ecf7fb);color:#153d59}
+.lm183-entry h3{font-size:23px;margin:0 0 6px;line-height:1.45;color:#163f65}
+.lm183-entry p{font-size:17px;margin:0;line-height:1.6;color:#345b70}
+.lm183-entry button,.lm183-dialog button{border:1px solid #0c6478;border-radius:9px;background:#176680;color:#fff;font:800 16px system-ui,sans-serif;padding:10px 15px;cursor:pointer}
+.lm183-entry button{font-size:18px;flex:none;max-width:100%;white-space:normal}
+.lm183-dialog{width:min(1120px,96vw);max-height:90vh;border:1px solid #b6d0df;border-radius:18px;padding:0;background:#f4f9fc;color:#173d5b;overflow:auto;box-shadow:0 18px 60px #0b254b65}
+.lm183-dialog::backdrop{background:#071b38ac}
+.lm183-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#143f65;color:white;padding:18px 23px;position:sticky;top:0;z-index:1}
+.lm183-dialog>header h2{font-size:24px;color:white;margin:0;line-height:1.5}
+.lm183-dialog>header p{font-size:15px;color:#e2f1f8;margin:4px 0 0;line-height:1.5}
+.lm183-dialog>header button{background:#fff;color:#164c67;border-color:#d6e6ef;white-space:nowrap}
+.lm183-dialog>main{padding:16px 22px 25px;min-width:0}
+.lm183-status{margin:0;padding:9px 22px;color:#0d6371;font-size:16px;font-weight:750;min-height:1.8em}
+.lm183-guide,.lm183-form-panel,.lm183-group{border:1px solid #c8dce9;border-radius:12px;background:white;margin:0 0 14px;padding:13px 16px}
+.lm183-guide strong{font-size:18px}.lm183-guide p{font-size:16px;line-height:1.6;margin:6px 0}
+.lm183-form-panel>summary,.lm183-group>summary{font-size:20px;font-weight:850;cursor:pointer;color:#164d68;line-height:1.5;padding:5px 0}
+.lm183-group>summary span{margin-inline-start:10px;color:#315d76;background:#e7f1f7;border-radius:20px;padding:3px 9px;font-size:15px}
+.lm183-form-panel form{padding-top:14px}
+.lm183-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px}
+.lm183-dialog label{display:grid;gap:4px;margin:7px 0;font-size:16px;font-weight:750}
+.lm183-dialog input,.lm183-dialog select{box-sizing:border-box;width:100%;min-width:0;padding:10px 11px;min-height:42px;border:1px solid #abc5d8;border-radius:8px;background:white;color:#173d5b;font:500 16px system-ui,sans-serif}
+.lm183-dialog input[type=file]{padding:8px}
+.lm183-note,.lm183-empty{color:#4b6474;font-size:15px;line-height:1.7;margin:8px 0}
+.lm183-empty{background:#fff;border:1px dashed #bfd3df;padding:20px;border-radius:9px}
+.lm183-actions,.lm183-tools,.lm183-share{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.lm183-tools{margin:18px 0 10px}.lm183-tools h3{font-size:20px;flex:1 1 220px;margin:0;color:#173e61}
+.lm183-tools label{flex:1 1 190px}
+.lm183-tools input,.lm183-tools select{min-width:160px}
+.lm183-dialog .lm183-alt{background:#f5f9fc;border-color:#b3cbd8;color:#17627b}
+.lm183-dialog button:disabled{opacity:.55;cursor:wait}
+.lm183-dialog button:focus-visible,.lm183-dialog summary:focus-visible,.lm183-entry button:focus-visible{outline:3px solid #b68528;outline-offset:2px}
+.lm183-items{display:grid;gap:9px;margin-top:10px}
+.lm183-items article{display:flex;justify-content:space-between;gap:15px;align-items:start;border:1px solid #d8e5ed;border-radius:10px;padding:12px;background:#f8fbfd}
+.lm183-item-main{min-width:0;flex:1}.lm183-item-main strong{font-size:18px;color:#173e61;overflow-wrap:anywhere}.lm183-item-main p{font-size:16px;margin:6px 0;line-height:1.6;overflow-wrap:anywhere}
+.lm183-item-main small{display:block;font-size:14px;color:#466678;margin:5px 0;overflow-wrap:anywhere}
+.lm183-item-main .lm183-perm{color:#176a7a;font-weight:700}
+.lm183-type{display:inline-block;background:#e0f0f2;color:#215860;font-weight:800;margin-inline-end:7px;border-radius:7px;padding:4px 9px;font-size:14px}
+.lm183-item-controls{display:flex;align-items:flex-end;flex-wrap:wrap;justify-content:flex-end;gap:7px;max-width:50%}
+.lm183-share select{width:auto;min-width:90px;flex:1;font-size:15px}
+.lm183-dialog [hidden]{display:none!important}
+@media(max-width:720px){.lm183-entry{align-items:flex-start;flex-direction:column;padding:14px}.lm183-entry button{width:100%}.lm183-dialog>header{padding:12px 15px}.lm183-dialog>header h2{font-size:20px}.lm183-dialog>main{padding:12px}.lm183-items article{flex-direction:column}.lm183-item-controls{max-width:100%;width:100%;justify-content:flex-start}.lm183-grid{grid-template-columns:1fr}.lm183-status{padding-inline:12px}}
