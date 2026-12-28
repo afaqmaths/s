@@ -39,8 +39,9 @@ function form(kind){
 function teacherContent(loaded=true){
  const rows=Object.entries(types).map(([kind,[title,tab]])=>{
   const count=savedRecords.filter(r=>r.record_type===kind).length;
-  const ev=items===null?'—':num(items.filter(x=>x.record_type===kind).length);
-  return '<tr><th scope="row">'+esc(title)+'</th><td>'+(!loaded?'—':count?num(count):'<span class="ev165-zero">٠ · غير موثّق</span>')+'</td><td>'+ev+'</td><td><div class="ev165-actions"><button type="button" data-pf-action="work" data-pf-target="'+tab+'">'+(kind==='custom_lesson'?'فتح فهرس الدروس':'إضافة سجل أصلي')+'</button><button type="button" data-ev-select="'+kind+'"'+(!count?' disabled':'')+'>'+((active===kind)?'طي الشواهد':'إرفاق / عرض الشواهد')+'</button></div></td></tr>';
+  const evidenceCount=items===null?null:items.filter(x=>x.record_type===kind).length;
+  const ev=items===null?'—':evidenceCount?num(evidenceCount):'بانتظار الإرفاق';
+  return '<tr><th scope="row">'+esc(title)+'</th><td>'+(!loaded?'—':count?num(count):'<span class="ev165-zero">قيد التوثيق</span>')+'</td><td>'+ev+'</td><td><div class="ev165-actions"><button type="button" data-pf-action="work" data-pf-target="'+tab+'">'+(kind==='custom_lesson'?'فتح فهرس الدروس':'إضافة سجل أصلي')+'</button><button type="button" data-ev-select="'+kind+'"'+(!count?' disabled':'')+'>'+((active===kind)?'طي الشواهد':'إرفاق / عرض الشواهد')+'</button></div></td></tr>';
  }).join('');
  return '<div class="ev165-table"><table><thead><tr><th>المؤشر المهني</th><th>السجلات الأصلية</th><th>الشواهد المرفقة</th><th>إجراءات التوثيق</th></tr></thead><tbody>'+rows+'</tbody></table></div><div data-ev-detail>'+ (active?form(active)+attachments(active):'')+'</div>';
 }
