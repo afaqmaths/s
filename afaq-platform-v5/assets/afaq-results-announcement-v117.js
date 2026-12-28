@@ -1,8 +1,8 @@
 /* V117: first-term results announcement; all scores retrieved only after account authentication. */
 (function(){
  'use strict';
- const START={60:Date.parse('2026-12-20T00:00:00+04:00'),40:Date.parse('2026-12-21T00:00:00+04:00'),100:Date.parse('2026-12-21T00:00:00+04:00')};
- const STOP=Date.parse('2026-12-25T00:00:00+04:00');
+ const START={60:0,40:0,100:0};
+ const STOP=0;
  const LABEL={60:'الأعمال الفصلية',40:'الاختبار النهائي',100:'المجموع الكلي'};
  const NUMBER={60:'٦٠',40:'٤٠',100:'١٠٠'};
  const NOTE='النتائج حاليًا غير متوفرة ، وستظهر قريبًا .';
@@ -12,7 +12,7 @@
  const num=v=>v===null||v===undefined||v===''?'—':new Intl.NumberFormat('ar-OM',{maximumFractionDigits:2}).format(Number(v));
  function flashing(n,now=Date.now()){return now>=START[n]&&now<STOP;}
  function board(){
-  return '<section id="afaq117-results" class="afaq117-results" aria-label="نتائج الفصل الدراسي الأول"><h2>نتائج الفصل الدراسي الأول</h2><div class="afaq117-result-grid">'+[60,40,100].map(n=>'<button type="button" class="afaq117-result'+(flashing(n)?' afaq117-flash':'')+'" data-afaq117-result="'+n+'"><span class="afaq117-alert" aria-hidden="true">●</span><span>نتائج الطلاب</span><strong>من '+NUMBER[n]+'</strong><small>'+LABEL[n]+'</small><time datetime="2026-12-'+(n===60?'20':'21')+'">'+(n===60?'٢٠ ديسمبر':'٢١ ديسمبر')+'</time></button>').join('')+'</div><p class="afaq117-dates">الأعمال الفصلية : ٢٠ ديسمبر ؛ ترقّب النتائج النهائية والمجموع : ٢١ ديسمبر .</p><p class="afaq117-dates">العام الدراسي ٢٠٢٦ / ٢٠٢٧ • إعلان النتائج بدعم من أكاديمية آفاق التعليمية الشاملة</p></section>';
+  return '<section id="afaq117-results" class="afaq117-results" aria-label="نتائج الفصل الدراسي الأول"><h2>إعلان نتائج الفصل الدراسي الأول</h2><div class="afaq117-result-grid">'+[60,40,100].map(n=>'<button type="button" class="afaq117-result" data-afaq117-result="'+n+'"><span class="afaq117-alert" aria-hidden="true">●</span><span>نتائج الطلاب</span><strong>من '+NUMBER[n]+'</strong><small>'+LABEL[n]+'</small><time datetime="2026-12-28">٢٨ ديسمبر ٢٠٢٦</time></button>').join('')+'</div><p class="afaq117-dates">تُعرض الدرجات الفردية بعد تسجيل الدخول بالحساب المصرح له .</p><button type="button" class="afaq169-summary-btn" data-afaq169-summary>الإحصاءات العامة والمستويات المعرفية</button><p class="afaq117-dates">العام الدراسي ٢٠٢٦ / ٢٠٢٧ • أكاديمية آفاق التعليمية الشاملة</p></section>';
  }
  const previousHome=hubHome;
  hubHome=function(...args){
@@ -49,8 +49,8 @@
  const card=(n,value,detail,selected)=>'<article class="afaq117-score'+(selected?' afaq117-selected':'')+'"><span>'+LABEL[n]+'</span><strong>'+num(value)+' / '+NUMBER[n]+'</strong><small>'+esc(detail)+'</small></article>';
  function personal(d,n,role){
   if(!d.allowed)return '<p>لا يوجد تصريح لعرض نتائج هذا الطالب حاليًا .</p>';
-  if(role==='student'&&n!==60&&d.final_released!==true)return '<p class="afaq117-notice" role="status">'+NOTE+'</p><button type="button" data-afaq117-result="60">عرض نتيجتي من ٦٠</button>';
-  const marks=d.marks||{},c=ofCourse(marks),released=role==='parent'||d.final_released===true,level=OF_STAGE_COLORS[d.stage?.level]||OF_STAGE_COLORS.none;
+  if(n!==60&&d.final_released!==true)return '<p class="afaq117-notice" role="status">'+NOTE+'</p><button type="button" data-afaq117-result="60">عرض نتيجتي من ٦٠</button>';
+  const marks=d.marks||{},c=ofCourse(marks),released=d.final_released===true,level=OF_STAGE_COLORS[d.stage?.level]||OF_STAGE_COLORS.none;
   return '<div class="afaq117-person" style="background:'+level[2]+'"><strong>'+esc(d.student.full_name)+'</strong><span>'+esc(d.student.class_name)+' • رقم '+num(d.student.serial_no)+' • المستوى '+esc(level[0])+'</span></div><div class="afaq117-score-grid">'+
    card(60,c.seen?c.sum:null,c.complete?'مكتملة':c.seen?'رصد جزئي':'لم تُرصد',n===60)+
    (released?card(40,marks.final_exam,marks.final_exam==null?'لم تُرصد':'مرصودة',n===40)+card(100,c.total,c.total===null?'غير مكتملة':'مجموع فعلي',n===100):
@@ -74,9 +74,10 @@
   }catch(err){if(valid(seq,role,t))modal.querySelector('main').textContent=typeof ofError==='function'?ofError(err):'تعذّر تحميل النتائج .';}
  }
  function guest(n){
-  shell(n,(n!==60?'<p class="afaq117-notice">'+NOTE+' (للطالب)</p>':'')+'<p>سجّل الدخول بحسابك للاطلاع على النتيجة المصرّح بها .</p><div class="afaq117-login"><button type="button" data-afaq117-login="student" data-afaq117-value="'+n+'">دخول الطالب</button><button type="button" data-afaq117-login="parent" data-afaq117-value="'+n+'">دخول ولي الأمر</button><button type="button" data-afaq117-login="teacher" data-afaq117-value="'+n+'">دخول المعلم</button><button type="button" data-afaq117-login="supervision" data-afaq117-value="'+n+'">دخول المشرف</button><button type="button" data-afaq117-login="management" data-afaq117-value="'+n+'">دخول مدير المدرسة</button></div>');
+  shell(n,'<p>سجّل الدخول بحسابك للاطلاع على النتيجة المصرّح بها .</p><div class="afaq117-login"><button type="button" data-afaq117-login="student" data-afaq117-value="'+n+'">دخول الطالب</button><button type="button" data-afaq117-login="parent" data-afaq117-value="'+n+'">دخول ولي الأمر</button><button type="button" data-afaq117-login="teacher" data-afaq117-value="'+n+'">دخول المعلم</button><button type="button" data-afaq117-login="supervision" data-afaq117-value="'+n+'">دخول المشرف</button><button type="button" data-afaq117-login="management" data-afaq117-value="'+n+'">دخول مدير المدرسة</button></div>');
  }
  function choose(n){
+  if(auth.user?.role==='director'){route('dashboard');return;}
   if(current('staff'))return open(n,'staff');
   if(current('student'))return open(n,'student');
   if(current('parent'))return open(n,'parent');
@@ -98,7 +99,7 @@
   if(b.dataset.afaq117Account){const role=b.dataset.afaq117Account;close();route(role==='parent'?'parent':'dashboard');setTimeout(()=>document.getElementById('pr75OwnResults')?.scrollIntoView({block:'start',behavior:'smooth'}),150);return;}
   if(b.dataset.afaq117Login){
    const n=Number(b.dataset.afaq117Value),gate=b.dataset.afaq117Login;close();remember(n,gate);
-   if(gate==='parent'){route('parent');pending()}else selectEntryGate(gate);
+   if(gate==='parent'){route('parent');pending()}else if(gate==='management'){forget();selectEntryGate(gate)}else selectEntryGate(gate);
   }
  });
  const previousRender=render;
