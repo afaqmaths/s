@@ -1,14 +1,14 @@
-/* V188: scoped academy identity settings UI. */
+/* V189: scoped academy identity settings UI. */
 .afaq187-logo-launch{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:17px 20px;margin:12px 0;border:1px solid #bfa66a;border-radius:14px;background:#fff8e6;color:#24394c}
 .afaq187-logo-launch h2{font-size:19px;margin:0 0 5px;color:#24394c}
 .afaq187-logo-launch p{margin:0;font-size:14px}
 .afaq187-logo-launch button,.afaq187-logo-dialog button{cursor:pointer;background:#173b58;color:white;border:1px solid #173b58;border-radius:9px;font:700 15px/1.5 system-ui,Tahoma,Arial,sans-serif;padding:10px 16px;white-space:normal}
-.afaq187-logo-dialog{width:min(1100px,95vw);max-height:90vh;box-sizing:border-box;overflow:auto;border:2px solid #bfa66a;border-radius:18px;background:#fcfaf5;color:#22374b;padding:22px;z-index:99999;font:400 16px/1.6 system-ui,Tahoma,Arial,sans-serif;box-shadow:0 20px 75px #0007}
+.afaq187-logo-dialog{width:min(1200px,95vw);max-height:90vh;box-sizing:border-box;overflow:auto;border:2px solid #bfa66a;border-radius:18px;background:#fcfaf5;color:#22374b;padding:22px;z-index:99999;font:400 16px/1.6 system-ui,Tahoma,Arial,sans-serif;box-shadow:0 20px 75px #0007}
 .afaq187-logo-dialog::backdrop{background:#0b1b2bd9}
 .afaq187-logo-dialog header,.afaq187-logo-dialog footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:transparent;color:inherit;padding:0}
 .afaq187-logo-dialog h2{font-size:23px;margin:0;color:#22374b}
 .afaq187-logo-dialog header button{padding:3px 13px;font-size:22px}
-.afaq187-logo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
+.afaq187-logo-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:16px 0}
 .afaq187-logo-card{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;background:#fff;color:#22374b;border:2px solid #dce1e4;border-radius:12px;padding:12px 8px;text-align:center;min-width:0}
 .afaq187-logo-card:has(input:checked){border-color:#ae8527;background:#fff7de;box-shadow:0 0 0 2px #cfae533b}
 .afaq187-logo-card input{accent-color:#ae8527;width:20px;height:20px;flex:none;margin:0}
@@ -18,7 +18,7 @@
 .afaq187-logo-dialog [data-kind="error"]{color:#a32020}.afaq187-logo-dialog [data-kind="success"]{color:#247145}
 .afaq187-logo-dialog button:disabled{opacity:.55;cursor:wait}
 .afaq187-logo-dialog [data-v187-close]{background:#eef1f5;color:#24394c;border-color:#ccd5dd}
-@media(min-width:701px) and (max-width:950px){.afaq187-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:701px) and (max-width:1020px){.afaq187-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.afaq187-logo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.afaq187-logo-dialog{padding:14px}.afaq187-logo-dialog h2{font-size:19px}}
 @media print{.afaq187-logo-launch,.afaq187-logo-dialog{display:none!important}}
 

@@ -5,7 +5,7 @@ let key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 try { key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default || key; } catch {}
 const db = createClient(project, key, { auth: { persistSession: false, autoRefreshToken: false } });
 const table = "afaq_logo_settings_v187";
-const choices = ["original", "current", "naskh", "kufi", "flag"];
+const choices = ["original", "current", "naskh", "kufi", "flag", "diwani"];
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Access-Control-Allow-Origin": "https://afaqmaths.github.io",
