@@ -19,3 +19,16 @@ function start(){void refresh();setInterval(()=>{if(!document.hidden){if(token()
 window.AfaqMaintenance186={refresh,set(x){if(typeof x?.maintenance==='boolean'){status={maintenance:x.maintenance,message:x.message};managerToken=token();paint();void refresh()}}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
+/* V187: load the independent logo preference on international and legacy academy pages
+   which share this entry point but do not yet declare the logo script themselves. */
+(function(){
+ 'use strict';
+ const base=new URL('.',document.currentScript.src);
+ function loadLogoPreference(){
+  if(window.AfaqLogoV187||document.querySelector('script[src*="afaq-logo-switcher-v187.js"]'))return;
+  if(!document.querySelector('img[src*="afaq-math-mark.svg"],link[rel~="icon"][href*="afaq-math-mark.svg"]'))return;
+  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('afaq-logo-switcher-v187.css?v=187',base).href;document.head.append(css);
+  const script=document.createElement('script');script.src=new URL('afaq-logo-switcher-v187.js?v=187',base).href;document.body.append(script);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadLogoPreference,{once:true});else loadLogoPreference();
+})();

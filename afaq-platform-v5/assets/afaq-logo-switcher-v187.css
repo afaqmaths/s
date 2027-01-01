@@ -20,3 +20,5 @@
 .afaq187-logo-dialog [data-v187-close]{background:#eef1f5;color:#24394c;border-color:#ccd5dd}
 @media(max-width:700px){.afaq187-logo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.afaq187-logo-dialog{padding:14px}.afaq187-logo-dialog h2{font-size:19px}}
 @media print{.afaq187-logo-launch,.afaq187-logo-dialog{display:none!important}}
+
+.afaq187-logo-dialog header,.afaq187-logo-dialog footer{position:static;inset:auto;box-shadow:none;border:0;width:auto;min-height:0}
