@@ -1,4 +1,4 @@
-/* V196: scoped academy identity settings UI. */
+/* V197: scoped academy identity settings UI. */
 .afaq187-logo-launch{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:17px 20px;margin:12px 0;border:1px solid #bfa66a;border-radius:14px;background:#fff8e6;color:#24394c}
 .afaq187-logo-launch h2{font-size:19px;margin:0 0 5px;color:#24394c}
 .afaq187-logo-launch p{margin:0;font-size:14px}
@@ -8,7 +8,7 @@
 .afaq187-logo-dialog header,.afaq187-logo-dialog footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:transparent;color:inherit;padding:0}
 .afaq187-logo-dialog h2{font-size:23px;margin:0;color:#22374b}
 .afaq187-logo-dialog header button{padding:3px 13px;font-size:22px}
-.afaq187-logo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.afaq187-logo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
 .afaq187-logo-card{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;background:#fff;color:#22374b;border:2px solid #dce1e4;border-radius:12px;padding:12px 8px;text-align:center;min-width:0}
 .afaq187-logo-card:has(input:checked){border-color:#ae8527;background:#fff7de;box-shadow:0 0 0 2px #cfae533b}
 .afaq187-logo-card input{accent-color:#ae8527;width:20px;height:20px;flex:none;margin:0}
