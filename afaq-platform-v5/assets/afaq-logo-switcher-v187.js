@@ -1,4 +1,4 @@
-/* V194 — six permanent academy logos; the original source remains intact. */
+/* V195 — six permanent academy logos; the original source remains intact. */
 (function(){
 'use strict';
 if(window.AfaqLogoV187)return;
@@ -10,7 +10,7 @@ const options=[
  {id:'naskh',label:'الطابع النسخي',file:'afaq-math-mark.svg.naskh.webp',type:'image/webp'},
  {id:'kufi',label:'الطابع الكوفي الهندسي',file:'afaq-math-mark.svg.kufi.webp',type:'image/webp'},
  {id:'flag',label:'الإطار المفرد بألوان علم عُمان',file:'afaq-math-mark.svg.flag.webp',type:'image/webp'},
- {id:'diwani',label:'الأزرق البحري والديواني – الشمس والهلال',file:'afaq-math-mark.svg.diwani-v194.webp',type:'image/webp'}
+ {id:'diwani',label:'الأزرق البحري والديواني – الشمس والهلال',file:'afaq-math-mark.svg.diwani-v195.webp',type:'image/webp'}
 ];
 const byId=new Map(options.map(o=>[o.id,{...o,url:new URL(o.file,base).href}]));
 const selector='img[src*="afaq-math-mark.svg"]:not([data-afaq-logo-preview]),link[rel~="icon"][href*="afaq-math-mark.svg"]';
