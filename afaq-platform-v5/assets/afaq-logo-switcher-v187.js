@@ -1,4 +1,4 @@
-/* V187 — four permanent academy logos; the original source remains intact. */
+/* V188 — five permanent academy logos; the original source remains intact. */
 (function(){
 'use strict';
 if(window.AfaqLogoV187)return;
@@ -8,7 +8,8 @@ const options=[
  {id:'original',label:'الشعار الأصلي',file:'afaq-math-mark.svg?v=153',type:'image/svg+xml'},
  {id:'current',label:'الخط المحسّن',file:'afaq-math-mark.svg.current.webp',type:'image/webp'},
  {id:'naskh',label:'الطابع النسخي',file:'afaq-math-mark.svg.naskh.webp',type:'image/webp'},
- {id:'kufi',label:'الطابع الكوفي الهندسي',file:'afaq-math-mark.svg.kufi.webp',type:'image/webp'}
+ {id:'kufi',label:'الطابع الكوفي الهندسي',file:'afaq-math-mark.svg.kufi.webp',type:'image/webp'},
+ {id:'flag',label:'الإطار المفرد بألوان علم عُمان',file:'afaq-math-mark.svg.flag.webp',type:'image/webp'}
 ];
 const byId=new Map(options.map(o=>[o.id,{...o,url:new URL(o.file,base).href}]));
 const selector='img[src*="afaq-math-mark.svg"]:not([data-afaq-logo-preview]),link[rel~="icon"][href*="afaq-math-mark.svg"]';
@@ -81,7 +82,7 @@ async function open(){
  sessionToken=auth.token;
  dlg=document.createElement('dialog');dlg.className='afaq187-logo-dialog';dlg.dir='rtl';
  dlg.setAttribute('aria-label','اختيار شعار الأكاديمية');
- dlg.innerHTML='<form class="afaq187-logo-form"><header><h2>اختيار شعار الأكاديمية</h2><button type="button" aria-label="إغلاق" data-v187-close>×</button></header><p>اختر أحد الشعارات الأربعة . سيظهر الشعار المعتمد لجميع المستخدمين ، وتبقى الخيارات الأخرى محفوظة .</p><div class="afaq187-logo-grid">'+options.map(o=>'<label class="afaq187-logo-card"><input type="radio" name="afaq-logo-v187" value="'+o.id+'"><img data-afaq-logo-preview src="'+byId.get(o.id).url+'" alt="'+o.label+'" width="160" height="160"><strong>'+o.label+'</strong><small data-v187-current></small></label>').join('')+'</div><p role="status" aria-live="polite" data-v187-status></p><footer><button type="submit" data-v187-save>اعتماد الشعار</button><button type="button" data-v187-close>إلغاء</button></footer></form>';
+ dlg.innerHTML='<form class="afaq187-logo-form"><header><h2>اختيار شعار الأكاديمية</h2><button type="button" aria-label="إغلاق" data-v187-close>×</button></header><p>اختر أحد الشعارات الخمسة . سيظهر الشعار المعتمد لجميع المستخدمين ، وتبقى الخيارات الأخرى محفوظة .</p><div class="afaq187-logo-grid">'+options.map(o=>'<label class="afaq187-logo-card"><input type="radio" name="afaq-logo-v187" value="'+o.id+'"><img data-afaq-logo-preview src="'+byId.get(o.id).url+'" alt="'+o.label+'" width="160" height="160"><strong>'+o.label+'</strong><small data-v187-current></small></label>').join('')+'</div><p role="status" aria-live="polite" data-v187-status></p><footer><button type="submit" data-v187-save>اعتماد الشعار</button><button type="button" data-v187-close>إلغاء</button></footer></form>';
  document.body.append(dlg);
  renderSelected();
  const el=dlg,save=el.querySelector('[data-v187-save]');
@@ -116,7 +117,7 @@ if(typeof staffPanel==='function'&&typeof render==='function'){
  const oldPanel=staffPanel;
  staffPanel=function(...args){
   const content=oldPanel.apply(this,args);
-  return can()&&auth.section==='overview'?'<section class="afaq187-logo-launch" dir="rtl"><div><h2>هوية الأكاديمية والشعارات</h2><p>اختر الشعار المعتمد من بين الشعارات الأربعة المحفوظة .</p></div><button type="button" data-v187-open>اختيار شعار الأكاديمية</button></section>'+content:content;
+  return can()&&auth.section==='overview'?'<section class="afaq187-logo-launch" dir="rtl"><div><h2>هوية الأكاديمية والشعارات</h2><p>اختر الشعار المعتمد من بين الشعارات الخمسة المحفوظة .</p></div><button type="button" data-v187-open>اختيار شعار الأكاديمية</button></section>'+content:content;
  };
  const previousRender=render;
  render=function(...args){if(dlg&&(!can()||auth.token!==sessionToken))dismiss();return previousRender.apply(this,args)};
